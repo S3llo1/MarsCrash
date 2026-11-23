@@ -1,0 +1,173 @@
+@use '../../shared/sections/cr1-form' as theme;
+
+$timer: 2200ms; // keep in sync with SUCCESS_TIMER_MS in dialog.service.ts
+
+:host {
+  @include theme.tokens;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(28 38 25 / 0.45);
+  backdrop-filter: blur(2px);
+  animation: fade 150ms ease-out;
+}
+
+.panel {
+  // Per-kind colour
+  --tone: var(--cr-accent);
+  --tone-bg: color-mix(in srgb, var(--cr-accent) 10%, #fff);
+
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 1.75rem 1.6rem 1.35rem;
+  background: #fff;
+  border: 1px solid var(--cr-line);
+  border-top: 4px solid var(--tone);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px -16px rgb(28 38 25 / 0.45);
+  text-align: center;
+  overflow: hidden;
+  animation: pop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+
+  &[data-kind='error'],
+  &[data-kind='danger'] { --tone: var(--cr-red); --tone-bg: #fbeceb; }
+  &[data-kind='warning'] { --tone: var(--cr-amber); --tone-bg: #fdf6e7; }
+  &[data-kind='question'],
+  &[data-kind='info'] { --tone: var(--cr-accent); --tone-bg: var(--cr-tan); }
+}
+
+// ── Icon ──
+.icon {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  margin: 0 auto 0.9rem;
+  background: var(--tone-bg);
+  border-radius: 50%;
+
+  svg { width: 3.25rem; height: 3.25rem; }
+
+  .ring {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 2.5;
+    stroke-dasharray: 145;
+    stroke-dashoffset: 145;
+    animation: draw 420ms ease-out 60ms forwards;
+  }
+
+  .mark {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    animation: fade 200ms ease-out 260ms forwards;
+
+    &.draw {
+      opacity: 1;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: draw 320ms ease-out 360ms forwards;
+    }
+  }
+}
+
+.title {
+  margin: 0;
+  color: var(--cr-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.text {
+  margin: 0.45rem 0 0;
+  color: var(--cr-label);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+// ── Buttons ──
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.35rem;
+}
+
+.btn {
+  min-width: 7.5rem;
+  height: 2.4rem;
+  padding: 0 1.1rem;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 120ms ease, background-color 120ms ease, border-color 120ms ease, transform 60ms ease;
+
+  &:active { transform: translateY(1px); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 28%, transparent); }
+}
+
+.primary {
+  background: var(--tone);
+  border: 1px solid var(--tone);
+  color: #fff;
+
+  &:hover { filter: brightness(1.12); }
+}
+
+.ghost {
+  background: #fff;
+  border: 1px solid var(--cr-box-border);
+  color: var(--cr-ink);
+
+  &:hover { background: color-mix(in srgb, var(--cr-paper) 50%, #fff); border-color: var(--cr-box-border-hover); }
+}
+
+// ── Auto-close bar (success) ──
+.timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--tone);
+  transform-origin: left;
+  animation: shrink $timer linear forwards;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .panel, .backdrop { animation: none; }
+  .icon .ring, .icon .mark, .icon .mark.draw { animation: none; opacity: 1; stroke-dashoffset: 0; }
+}
+
+@media (max-width: 520px) {
+  .overlay { place-items: end stretch; padding: 0; }
+  .panel { max-width: none; border-radius: 14px 14px 0 0; }
+  .actions { flex-direction: column-reverse; .btn { width: 100%; } }
+}

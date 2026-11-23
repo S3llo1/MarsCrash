@@ -1,0 +1,63 @@
+:host {
+  --cell: var(--cr-cell, 1.4rem); // box + gap pitch
+  --gap: var(--cr-gap, 3px);
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+:host(.fill) {
+  display: block;
+  flex: 1 1 auto;
+  min-width: calc(var(--cell) * 4);
+}
+
+.track {
+  position: relative;
+  overflow: clip; // not 'hidden' — hidden lets focus scroll the cells out of alignment
+  height: calc(var(--cell) - var(--gap));
+  width: calc(var(--cells) * var(--cell) - var(--gap));
+  // Layer 1 (top): white cell interior, inset 1px on every side
+  // Layer 2: solid cell = the 1px border showing around the interior
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 1px,
+      var(--cr-box, #fff) 0 calc(var(--cell) - var(--gap) - 1px),
+      transparent 0 var(--cell)
+    ) 0 1px / 100% calc(100% - 2px) no-repeat,
+    repeating-linear-gradient(
+      90deg,
+      var(--cr-box-border, #6b7763) 0 calc(var(--cell) - var(--gap)),
+      transparent 0 var(--cell)
+    );
+
+  &:focus-within {
+    box-shadow: 0 0 0 1.5px #0f3d2e;
+  }
+}
+
+:host(.fill) .track {
+  width: calc(round(down, 100% + var(--gap), var(--cell)) - var(--gap));
+}
+
+input {
+  display: block;
+  box-sizing: border-box;
+  width: calc(100% + 3 * var(--cell)); // headroom so the caret never scrolls the text
+  height: 100%;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #111827;
+  font: 700 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: calc(var(--cell) - 1ch);
+  padding: 0 0 0 calc((var(--cell) - var(--gap) - 1ch) / 2);
+
+  &[readonly] {
+    cursor: default;
+    color: #4b5563;
+  }
+}

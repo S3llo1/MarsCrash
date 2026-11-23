@@ -1,0 +1,260 @@
+<div class="cr1-paper">
+  <div class="cr1-top-instruction">
+    <span>UPLOADS, OFFICIAL USE &amp; SUBMISSION — the official block is completed by a law enforcement official (CR1 page 4, Rules 21 &amp; 27).</span>
+    <strong class="cr1-code-tag">G</strong>
+  </div>
+
+  <!-- ═════════ 1. UPLOADS ═════════ -->
+  <section class="grp-panel block">
+    <div class="bar-title">
+      Scanned CR1 forms, appendices &amp; evidence
+      <span class="bar-hint">PDF, JPG or PNG</span>
+    </div>
+
+    <div class="upload-row">
+      <label class="sub" for="upload-cat">Category</label>
+      <select id="upload-cat" class="cr-select cat" [value]="facade.uploadCategory()" (change)="facade.uploadCategory.set($any($event.target).value)">
+        @for (c of facade.uploadCategories; track c.value) {
+          <option [value]="c.value">{{ c.label }}</option>
+        }
+      </select>
+
+      <label
+        class="dropzone"
+        [class.over]="dragOver()"
+        [class.busy]="facade.uploading()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="dragOver.set(false)"
+        (drop)="onDrop($event)">
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png" [disabled]="facade.uploading()" (change)="facade.onFileSelected($event)" />
+        @if (facade.uploading()) {
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Uploading &amp; verifying SHA-256…</span>
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
+          <span><strong>Choose a file</strong> or drag it here</span>
+        }
+      </label>
+    </div>
+
+    @if (facade.attachments().length > 0) {
+      <div class="att-list">
+        @for (att of facade.attachments(); track att.id) {
+          <div class="att-row">
+            <span class="file-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 00-1 1v16a1 1 0 001 1h10a1 1 0 001-1V7l-4-4z" /><path d="M14 3v4h4" /></svg>
+            </span>
+            <span class="att-name" [title]="att.originalFileName">{{ att.originalFileName }}</span>
+            <span class="att-cat">{{ att.category }}</span>
+            <span class="rev-pill" [attr.data-status]="att.reviewStatus">{{ att.reviewStatus }}</span>
+            <span class="att-date">{{ att.createdAtUtc | date: 'dd/MM/yyyy HH:mm' }}</span>
+            <button type="button" class="btn-tool" (click)="facade.store.downloadAttachment(att.id)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+              Download
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="empty-note">No files uploaded yet.</p>
+    }
+  </section>
+
+  <!-- ═════════ 2. FOR OFFICIAL USE ═════════ -->
+  <div class="official-head">FOR OFFICIAL USE — TO BE COMPLETED BY A LAW ENFORCEMENT OFFICIAL</div>
+
+  @if (!facade.auth.isOfficerOrAdmin()) {
+    <div class="locked">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>
+      <span>This block is locked to authorised <strong>SAPS / MMT officers and admins</strong> after station verification (CR1 Rules 21 &amp; 27).</span>
+    </div>
+  } @else {
+    <div class="official-cols">
+      <!-- LEFT: office where crash occurred + inspected by -->
+      <div class="official-col">
+        <section class="grp-panel">
+          <div class="bar-title">Office in which area the crash occurred</div>
+          <div class="occ-grid">
+            <div class="occ-fields">
+              <div class="cr1-row">
+                <label>Occurrence Book no.</label>
+                <app-cr-boxes [cells]="10" [value]="facade.form().occurredObNumber" (valueChange)="facade.set('occurredObNumber', $event)" />
+              </div>
+              <div class="cr1-row">
+                <label>Accident Register no.</label>
+                <app-cr-boxes [cells]="10" [value]="facade.form().occurredAccidentRegisterNo" (valueChange)="facade.set('occurredAccidentRegisterNo', $event)" />
+              </div>
+              <div class="cr1-row">
+                <label>SAPS CAS no.</label>
+                <app-cr-boxes [cells]="11" [value]="facade.form().occurredSapsCasNo" (valueChange)="facade.set('occurredSapsCasNo', $event)" />
+              </div>
+            </div>
+            <div class="stamp">
+              <span class="stamp-title">Date stamp</span>
+              <div class="stamp-date">
+                <app-cr-boxes [cells]="2" numeric [value]="facade.form().dateStampDay" (valueChange)="facade.set('dateStampDay', $event)" />
+                <span class="sep">/</span>
+                <app-cr-boxes [cells]="2" numeric [value]="facade.form().dateStampMonth" (valueChange)="facade.set('dateStampMonth', $event)" />
+                <span class="sep">/</span>
+                <app-cr-boxes [cells]="4" numeric [value]="facade.form().dateStampYear" (valueChange)="facade.set('dateStampYear', $event)" />
+              </div>
+              <button type="button" class="link-btn" (click)="facade.stampDateToday()">Use today</button>
+            </div>
+          </div>
+          <div class="cr1-row">
+            <label>Name of Department <span class="hint">(Met/Mun Pol / Traffic / SAPS)</span></label>
+            <app-cr-boxes [value]="facade.form().occurredDepartmentName" (valueChange)="facade.set('occurredDepartmentName', $event)" />
+          </div>
+        </section>
+
+        <section class="grp-panel">
+          <div class="bar-title">Inspected by</div>
+          <div class="cr1-row">
+            <label>Initials</label>
+            <app-cr-boxes [cells]="4" [value]="facade.form().inspectedByInitials" (valueChange)="facade.set('inspectedByInitials', $event)" />
+            <label class="push">Rank</label>
+            <app-cr-boxes [value]="facade.form().inspectedByRank" (valueChange)="facade.set('inspectedByRank', $event)" />
+          </div>
+          <div class="cr1-row">
+            <label>Surname</label>
+            <app-cr-boxes [value]="facade.form().inspectedBySurname" (valueChange)="facade.set('inspectedBySurname', $event)" />
+          </div>
+          <div class="cr1-row">
+            <label>Service number</label>
+            <app-cr-boxes [cells]="10" [value]="facade.form().inspectedByServiceNumber" (valueChange)="facade.set('inspectedByServiceNumber', $event)" />
+          </div>
+          <div class="cr1-row">
+            <label>Capturing number</label>
+            <app-cr-boxes [cells]="10" [value]="facade.form().capturingNumber" (valueChange)="facade.set('capturingNumber', $event)" />
+            <span class="hint">(copied to page 1)</span>
+          </div>
+          <div class="cr1-row">
+            <label>Comments</label>
+            <app-cr-boxes [value]="facade.form().inspectedComments" (valueChange)="facade.set('inspectedComments', $event)" />
+          </div>
+          <div class="sig-row">
+            <span class="sig-label">
+              Signature
+              @if (facade.hasSignature().InspectedBySignature) {
+                <span class="on-file">✓ on file</span>
+              }
+            </span>
+            <app-signature-pad #inspectedSig label="Inspected by signature" [disabled]="facade.store.isLocked()" (changed)="facade.store.markDirty('G')" />
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT: office where reported + completed by -->
+      <div class="official-col">
+        <section class="grp-panel">
+          <div class="bar-title">Office where crash was reported / form is completed</div>
+          <div class="cr1-row">
+            <label>Name of Department <span class="hint">(Met/Mun Pol / Traffic / SAPS)</span></label>
+          </div>
+          <div class="cr1-row">
+            <app-cr-boxes [value]="facade.form().reportedDepartmentName" (valueChange)="facade.set('reportedDepartmentName', $event)" />
+          </div>
+          <div class="cr1-row">
+            <label>Occurrence Book no.</label>
+            <app-cr-boxes [cells]="10" [value]="facade.form().reportedObNumber" (valueChange)="facade.set('reportedObNumber', $event)" />
+          </div>
+        </section>
+
+        <section class="grp-panel">
+          <div class="bar-title">Completed by</div>
+          <div class="cr1-row">
+            <label>Capacity <span class="hint">(driver, official, etc.)</span></label>
+            <app-cr-boxes [value]="facade.form().completedByRole" (valueChange)="facade.set('completedByRole', $event)" />
+          </div>
+          <div class="cr1-row">
+            <label>Initials</label>
+            <app-cr-boxes [cells]="4" [value]="facade.form().completedByInitials" (valueChange)="facade.set('completedByInitials', $event)" />
+            <label class="push">Rank</label>
+            <app-cr-boxes [value]="facade.form().completedByRank" (valueChange)="facade.set('completedByRank', $event)" />
+          </div>
+          <div class="cr1-row">
+            <label>Surname</label>
+            <app-cr-boxes [value]="facade.form().completedBySurname" (valueChange)="facade.set('completedBySurname', $event)" />
+          </div>
+          <div class="cr1-row">
+            <label>Service number</label>
+            <app-cr-boxes [cells]="10" [value]="facade.form().completedByServiceNumber" (valueChange)="facade.set('completedByServiceNumber', $event)" />
+          </div>
+          <div class="cr1-row">
+            <label>Date</label>
+            <app-cr-boxes [cells]="2" numeric [value]="facade.form().completedDay" (valueChange)="facade.set('completedDay', $event)" />
+            <span class="sep">/</span>
+            <app-cr-boxes [cells]="2" numeric [value]="facade.form().completedMonth" (valueChange)="facade.set('completedMonth', $event)" />
+            <span class="sep">/</span>
+            <app-cr-boxes [cells]="4" numeric [value]="facade.form().completedYear" (valueChange)="facade.set('completedYear', $event)" />
+            <label class="push">Time</label>
+            <app-cr-boxes [cells]="2" numeric [value]="facade.form().completedHour" (valueChange)="facade.set('completedHour', $event)" />
+            <span class="sep">:</span>
+            <app-cr-boxes [cells]="2" numeric [value]="facade.form().completedMinute" (valueChange)="facade.set('completedMinute', $event)" />
+            <button type="button" class="link-btn" (click)="facade.stampCompletedNow()">Now</button>
+          </div>
+          <div class="sig-row">
+            <span class="sig-label">
+              Signature
+              @if (facade.hasSignature().CompletedBySignature) {
+                <span class="on-file">✓ on file</span>
+              }
+            </span>
+            <app-signature-pad #completedSig label="Completed by signature" [disabled]="facade.store.isLocked()" (changed)="facade.store.markDirty('G')" />
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="official-actions">
+      <button type="button" class="btn-ghost solid" [disabled]="facade.store.isLocked() || facade.savingOfficial()" (click)="saveOfficial()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        {{ facade.savingOfficial() ? 'Saving…' : 'Save official review' }}
+      </button>
+    </div>
+  }
+
+  <!-- ═════════ 3. SUBMIT / CANCEL ═════════ -->
+  <section class="finalize" [class.locked-state]="facade.store.isLocked()">
+    <div class="fin-text">
+      <strong>Finalise &amp; generate the official CR1 record</strong>
+      @if (!facade.store.isLocked()) {
+        <span>Submitting checks CR1 Rules 10 &amp; 11, stops the 3-day expiry timer, and routes the report to the reporting station when needed (Rule 28).</span>
+      } @else {
+        <span>This report is locked. Download the official CR1 PDF below.</span>
+      }
+    </div>
+
+    <div class="fin-actions">
+      @if (!facade.store.isLocked()) {
+        <button type="button" class="btn-cancel" [class.on]="facade.showCancelBox()" (click)="facade.showCancelBox.set(!facade.showCancelBox())">
+          Cancel report (Rule 31)
+        </button>
+        <button type="button" class="btn-save" [disabled]="facade.store.savingSection() === 'G'" (click)="facade.submitReport()">
+          {{ facade.store.savingSection() === 'G' ? 'Submitting…' : 'Submit official CR1 report' }}
+        </button>
+      } @else {
+        <button type="button" class="btn-save" (click)="facade.store.downloadPdf(false)">
+          Download locked CR1 PDF
+        </button>
+      }
+    </div>
+
+    @if (facade.showCancelBox() && !facade.store.isLocked()) {
+      <div class="cancel-panel">
+        <label for="cancel-reason">Reason for cancellation <span class="hint">(required — recorded with the CANCELLED stamp)</span></label>
+        <div class="cancel-row">
+          <input
+            id="cancel-reason"
+            class="cancel-input"
+            placeholder="e.g. Spoilt duplicate capture"
+            [value]="facade.cancelReason()"
+            (input)="facade.cancelReason.set($any($event.target).value)" />
+          <button type="button" class="btn-danger" [disabled]="!facade.canConfirmCancel()" (click)="facade.confirmCancel()">
+            Confirm CANCELLED
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+</div>

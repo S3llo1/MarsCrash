@@ -1,0 +1,96 @@
+<div class="auth-split">
+  <aside class="brand-panel">
+    <div class="brand-top">
+      <div class="logo-mark">MC</div>
+      <span class="brand-label">MARSCRASH · POPIA ONBOARDING</span>
+    </div>
+    <div class="brand-copy">
+      <h1>Verified Identity Access</h1>
+      <p>Accounts remain inactive by default until validated with a one-time Email or SMS verification code.</p>
+      <div class="step-cards">
+        <div class="step-item" [class.active]="!facade.otpStage()">1. Identity &amp; Contact Details</div>
+        <div class="step-item" [class.active]="facade.otpStage()">2. 6-Digit OTP Activation</div>
+      </div>
+    </div>
+    <div class="brand-foot">POPIA Anti-Enumeration Protected</div>
+  </aside>
+
+  <main class="form-panel">
+    <div class="auth-card">
+      @if (!facade.otpStage()) {
+        <div class="eyebrow">STEP 1 OF 2</div>
+        <h2>Create Account</h2>
+        <p class="muted">Enter your particulars exactly as on your South African ID.</p>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>ID Number *</label>
+            <input placeholder="13-digit SA ID" [value]="facade.idNumber()" (input)="facade.idNumber.set($any($event.target).value)" />
+          </div>
+          <div class="field">
+            <label>Cell Number *</label>
+            <input placeholder="0821234567" [value]="facade.cellNumber()" (input)="facade.cellNumber.set($any($event.target).value)" />
+          </div>
+          <div class="field">
+            <label>First Name *</label>
+            <input [value]="facade.firstName()" (input)="facade.firstName.set($any($event.target).value)" />
+          </div>
+          <div class="field">
+            <label>Last Name *</label>
+            <input [value]="facade.lastName()" (input)="facade.lastName.set($any($event.target).value)" />
+          </div>
+          <div class="field">
+            <label>Initials *</label>
+            <input placeholder="e.g. S" [value]="facade.initials()" (input)="facade.initials.set($any($event.target).value)" />
+          </div>
+          <div class="field">
+            <label>OTP Channel</label>
+            <select [value]="facade.channel()" (change)="facade.channel.set($any($event.target).value)">
+              <option value="Email">Email</option>
+              <option value="Sms">SMS</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Email *</label>
+          <input type="email" [value]="facade.email()" (input)="facade.email.set($any($event.target).value)" />
+        </div>
+
+        <div class="field">
+          <label>Password (Optional now — can set during OTP)</label>
+          <input type="password" [value]="facade.password()" (input)="facade.password.set($any($event.target).value)" />
+        </div>
+
+        @if (facade.error(); as err) { <div class="error-box">{{ err }}</div> }
+
+        <button type="button" class="btn-primary" [disabled]="facade.loading()" (click)="facade.register()">
+          {{ facade.loading() ? 'Submitting...' : 'Continue & Send OTP →' }}
+        </button>
+        <div class="auth-links">Already activated? <a routerLink="/login">Sign in</a></div>
+      } @else {
+        <div class="eyebrow">STEP 2 OF 2</div>
+        <h2>Verify OTP</h2>
+        <div class="info-box">{{ facade.infoMessage() }}</div>
+
+        <div class="field">
+          <label>6-Digit OTP Code *</label>
+          <input class="otp-input" maxlength="6" placeholder="••••••" [value]="facade.otpCode()" (input)="facade.otpCode.set($any($event.target).value)" />
+        </div>
+
+        @if (!facade.password()) {
+          <div class="field">
+            <label>Set Login Password *</label>
+            <input type="password" [value]="facade.newPassword()" (input)="facade.newPassword.set($any($event.target).value)" />
+          </div>
+        }
+
+        @if (facade.error(); as err) { <div class="error-box">{{ err }}</div> }
+
+        <button type="button" class="btn-primary" [disabled]="facade.loading()" (click)="facade.verifyOtp()">
+          {{ facade.loading() ? 'Activating...' : 'Activate & Open Portal ✓' }}
+        </button>
+      }
+    </div>
+  </main>
+</div>

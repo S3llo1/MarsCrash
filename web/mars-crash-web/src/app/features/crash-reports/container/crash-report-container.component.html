@@ -1,0 +1,93 @@
+<div class="container-shell">
+  @if (facade.store.loading()) {
+    <div class="card loading">
+      <span class="spinner" aria-hidden="true"></span>
+      Loading CR1 Crash Report…
+    </div>
+  } @else if (facade.store.report(); as r) {
+    @let cs = facade.store.casualtySummary();
+
+    <header class="cr-header">
+      <div class="title-block">
+        <button type="button" class="back-link" (click)="facade.backToGrid()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          Back to Main Records
+        </button>
+        <div class="title-row">
+          <h1>CR1 Report <span class="mars-id">{{ r.marsId }}</span></h1>
+          <span class="status-pill status-{{ r.status.toLowerCase() }}">{{ r.status }}</span>
+          @if (facade.expiryLabel(); as exp) {
+            <span class="expiry-pill tone-{{ facade.expiryTone() }}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              Expires in {{ exp }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="casualty-strip" aria-label="Casualty summary">
+          <div class="cas-tile fatal" [class.has]="cs.fatal > 0">
+            <strong>{{ cs.fatal }}</strong><span>Fatal</span>
+          </div>
+          <div class="cas-tile serious" [class.has]="cs.serious > 0">
+            <strong>{{ cs.serious }}</strong><span>Serious</span>
+          </div>
+          <div class="cas-tile">
+            <strong>{{ cs.slight }}</strong><span>Slight</span>
+          </div>
+          <div class="cas-tile">
+            <strong>{{ cs.uninjured }}</strong><span>Uninjured</span>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary" (click)="facade.store.downloadPdf(false)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+          Download CR1 PDF
+        </button>
+      </div>
+    </header>
+
+    <div class="cr-layout">
+      <aside class="section-nav" aria-label="CR1 sections">
+        <div class="nav-head">
+          <span>Sections</span>
+          <span class="nav-progress">{{ facade.store.savedSectionSet().size }}/{{ facade.sections.length }} saved</span>
+        </div>
+        <progress class="nav-progress-bar" [value]="facade.store.savedSectionSet().size" [max]="facade.sections.length" aria-hidden="true"></progress>
+        <div class="section-tabs">
+          @for (s of facade.sections; track s.code) {
+            <button
+              type="button"
+              class="sec-tab"
+              [class.active]="facade.store.activeSection() === s.code"
+              [class.saved]="facade.store.savedSectionSet().has(s.code)"
+              [attr.aria-current]="facade.store.activeSection() === s.code ? 'step' : null"
+              (click)="facade.selectSection(s.code)">
+              <span class="sec-code">{{ s.code }}</span>
+              <span class="sec-title">{{ s.title }}</span>
+              @if (facade.store.dirtySections().includes(s.code)) {
+                <span class="dot-dirty" title="Unsaved changes"></span>
+              } @else if (facade.store.savedSectionSet().has(s.code)) {
+                <svg class="check" viewBox="0 0 24 24" aria-label="Saved"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              }
+            </button>
+          }
+        </div>
+      </aside>
+
+      <div class="cr-main">
+        <main class="section-stage">
+          @switch (facade.store.activeSection()) {
+            @case ('A') { <app-section-a-location /> }
+            @case ('B') { <app-section-b-vehicles /> }
+            @case ('C') { <app-section-c-persons /> }
+            @case ('D') { <app-section-d-environment /> }
+            @case ('E') { <app-section-e-pedestrians /> }
+            @case ('F') { <app-section-f-factors /> }
+            @case ('G') { <app-section-g-official /> }
+          }
+        </main>
+      </div>
+    </div>
+  }
+</div>
