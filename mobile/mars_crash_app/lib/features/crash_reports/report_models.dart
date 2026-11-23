@@ -87,6 +87,8 @@ enum ReportGroup {
 
   static const segments = [all, drafts, submitted, closed];
 
+  String get shortLabel => this == submitted ? 'Sent' : label;
+
   bool includes(CrashReportSummary r) => switch (this) {
         ReportGroup.all => true,
         ReportGroup.drafts => r.status.isEditable,

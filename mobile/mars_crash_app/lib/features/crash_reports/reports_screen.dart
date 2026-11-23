@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets/skeleton.dart';
-import '../../shared/widgets/status_pill.dart';
 import '../auth/auth_controller.dart';
 import '../auth/auth_models.dart';
+import '../scan/disc_info.dart';
 import 'report_models.dart';
 import 'reports_repository.dart';
+
+const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 class ReportsScreen extends ConsumerWidget {
   const ReportsScreen({super.key});
@@ -16,9 +20,17 @@ class ReportsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
     final filter = ref.watch(reportFilterProvider);
-    final search = ref.watch(reportSearchProvider);
     final reports = ref.watch(reportsProvider);
     final all = reports.value ?? const <CrashReportSummary>[];
+
+    final drafts = all.where((r) => r.status.isEditable).toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+    final current = drafts.isEmpty ? null : drafts.first;
+
+    Future<void> scanDisc() async {
+      final disc = await context.push<DiscInfo>('/scan');
+      if (disc != null && context.mounted) context.push('/reports/new', extra: disc);
+    }
 
     return Scaffold(
       body: RefreshIndicator(
@@ -30,38 +42,48 @@ class ReportsScreen extends ConsumerWidget {
             SliverToBoxAdapter(
               child: _Header(
                 user: user,
-                reports: reports.hasValue ? all : null,
-                selected: filter,
-                onSelect: (g) => ref.read(reportFilterProvider.notifier).set(filter == g ? ReportGroup.all : g),
-                onAvatarTap: () => _showProfile(context, ref, user),
+                current: current,
+                onProfile: () => _showProfile(context, ref, user),
+                onResume: (r) => context.push('/reports/${r.id}/capture'),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                child: _SearchField(onChanged: ref.read(reportSearchProvider.notifier).set),
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                child: Row(
+                  children: [
+                    _QuickAction(
+                      icon: Icons.add_rounded,
+                      label: 'New report',
+                      onTap: () => context.push('/reports/new'),
+                    ),
+                    const SizedBox(width: 10),
+                    _QuickAction(icon: Icons.qr_code_scanner_rounded, label: 'Scan disc', onTap: scanDisc),
+                  ],
+                ),
               ),
             ),
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: filter == ReportGroup.expiring
-                    ? _ExpiringBanner(onClear: () => ref.read(reportFilterProvider.notifier).set(ReportGroup.all))
-                    : _Segmented(
-                        all: all,
-                        selected: filter,
-                        onSelected: ref.read(reportFilterProvider.notifier).set,
-                      ),
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('My reports', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 12),
+                    _Segmented(all: all, selected: filter, onSelected: ref.read(reportFilterProvider.notifier).set),
+                  ],
+                ),
               ),
             ),
             ...reports.when(
               loading: () => [
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   sliver: SliverList.separated(
                     itemCount: 4,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (_, _) => const _CardSkeleton(),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, _) => const _RowSkeleton(),
                   ),
                 ),
               ],
@@ -80,33 +102,39 @@ class ReportsScreen extends ConsumerWidget {
                 ),
               ],
               data: (items) {
-                final visible = items
-                    .where(filter.includes)
-                    .where((r) => r.matches(search))
-                    .toList();
-
+                final visible = items.where(filter.includes).toList()
+                  ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
                 if (visible.isEmpty) {
                   return [
                     SliverFillRemaining(
                       hasScrollBody: false,
                       child: _EmptyState(
-                        icon: items.isEmpty ? Icons.description_outlined : Icons.search_off_rounded,
-                        title: items.isEmpty ? 'No reports yet' : 'No matches',
-                        message: items.isEmpty
-                            ? 'Tap New report to capture your first CR1.'
-                            : 'Try a different MARS ID, book number or filter.',
+                        icon: Icons.description_outlined,
+                        title: items.isEmpty ? 'No reports yet' : 'Nothing here',
+                        message: items.isEmpty ? 'Tap + to capture your first CR1.' : 'No reports in this group.',
                       ),
                     ),
                   ];
                 }
-
                 return [
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                     sliver: SliverList.separated(
                       itemCount: visible.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 12),
-                      itemBuilder: (context, i) => _ReportCard(report: visible[i]),
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, i) => _ReportRow(
+                        report: visible[i],
+                        onTap: () {
+                          final r = visible[i];
+                          if (r.status.isEditable) {
+                            context.push('/reports/${r.id}/capture');
+                          } else {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('${r.marsId} is ${r.status.label.toLowerCase()} and read-only.')),
+                            );
+                          }
+                        },
+                      ),
                     ),
                   ),
                 ];
@@ -115,15 +143,9 @@ class ReportsScreen extends ConsumerWidget {
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        elevation: 2,
-        backgroundColor: CrColors.accent,
-        foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('New report', style: TextStyle(fontWeight: FontWeight.w600)),
-        onPressed: () => ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('New report is the next step'))),
+      bottomNavigationBar: _BottomBar(
+        onNew: () => context.push('/reports/new'),
+        onProfile: () => _showProfile(context, ref, user),
       ),
     );
   }
@@ -143,43 +165,28 @@ class ReportsScreen extends ConsumerWidget {
   }
 }
 
-// ───────────────────────── Header ─────────────────────────
+// ───────────────────────── Header + continue draft ─────────────────────────
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.user,
-    required this.reports,
-    required this.selected,
-    required this.onSelect,
-    required this.onAvatarTap,
-  });
+  const _Header({required this.user, required this.current, required this.onProfile, required this.onResume});
   final AuthUser? user;
-  final List<CrashReportSummary>? reports; // null while loading
-  final ReportGroup selected;
-  final ValueChanged<ReportGroup> onSelect;
-  final VoidCallback onAvatarTap;
+  final CrashReportSummary? current;
+  final VoidCallback onProfile;
+  final ValueChanged<CrashReportSummary> onResume;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final r = reports;
-    String count(ReportGroup g) => r == null ? '–' : r.where(g.includes).length.toString();
+    final now = DateTime.now();
+    final date = '${_weekdays[now.weekday - 1]}, ${now.day} ${_months[now.month - 1]}';
+    final name = user?.firstName.isNotEmpty == true ? user!.firstName : 'Officer';
 
     return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [CrColors.accent, CrColors.accentDark],
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
+      color: CrColors.deep,
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
@@ -187,58 +194,35 @@ class _Header extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(greeting(), style: text.bodyMedium?.copyWith(color: Colors.white70)),
+                        Text(date, style: const TextStyle(fontSize: 13, color: CrColors.mint)),
                         const SizedBox(height: 2),
-                        Text(
-                          user?.firstName.isNotEmpty == true ? user!.firstName : 'Officer',
-                          style: text.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
-                        ),
+                        Text('${greeting()}, $name',
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: Colors.white)),
                       ],
                     ),
                   ),
-                  InkWell(
-                    onTap: onAvatarTap,
-                    customBorder: const CircleBorder(),
-                    child: CircleAvatar(
-                      radius: 22,
-                      backgroundColor: Colors.white.withValues(alpha: 0.15),
-                      child: Text(
-                        (user?.initials.isNotEmpty ?? false) ? user!.initials : '?',
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                  Semantics(
+                    button: true,
+                    label: 'Profile',
+                    child: InkWell(
+                      onTap: onProfile,
+                      customBorder: const CircleBorder(),
+                      child: CircleAvatar(
+                        radius: 22,
+                        backgroundColor: Colors.white,
+                        child: Text(
+                          (user?.initials.isNotEmpty ?? false) ? user!.initials : '?',
+                          style: const TextStyle(color: CrColors.deep, fontWeight: FontWeight.w700),
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  _StatTile(
-                    label: 'Drafts',
-                    value: count(ReportGroup.drafts),
-                    icon: Icons.edit_note_rounded,
-                    selected: selected == ReportGroup.drafts,
-                    onTap: () => onSelect(ReportGroup.drafts),
-                  ),
-                  const SizedBox(width: 10),
-                  _StatTile(
-                    label: 'Submitted',
-                    value: count(ReportGroup.submitted),
-                    icon: Icons.task_alt_rounded,
-                    selected: selected == ReportGroup.submitted,
-                    onTap: () => onSelect(ReportGroup.submitted),
-                  ),
-                  const SizedBox(width: 10),
-                  _StatTile(
-                    label: 'Expiring',
-                    value: count(ReportGroup.expiring),
-                    icon: Icons.timer_outlined,
-                    highlight: r != null && r.any((x) => x.isExpiringSoon),
-                    selected: selected == ReportGroup.expiring,
-                    onTap: () => onSelect(ReportGroup.expiring),
-                  ),
-                ],
-              ),
+              if (current != null) ...[
+                const SizedBox(height: 18),
+                _ContinueCard(report: current!, onResume: () => onResume(current!)),
+              ],
             ],
           ),
         ),
@@ -247,55 +231,113 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-    this.highlight = false,
-  });
-  final String label;
-  final String value;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool highlight;
+class _ContinueCard extends StatelessWidget {
+  const _ContinueCard({required this.report, required this.onResume});
+  final CrashReportSummary report;
+  final VoidCallback onResume;
 
   @override
   Widget build(BuildContext context) {
-    const amber = Color(0xFFF5B66B);
-    final borderColor = selected
-        ? Colors.white
-        : highlight
-            ? amber
-            : Colors.white.withValues(alpha: 0.12);
-
-    return Expanded(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: selected ? 0.22 : 0.10),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: selected ? 1.4 : 1),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(icon, size: 18, color: highlight && !selected ? amber : Colors.white70),
-                  const SizedBox(height: 8),
-                  Text(value, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
-                  Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                ],
+    final r = report;
+    final total = r.totalSections == 0 ? 7 : r.totalSections;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: CrColors.amberSoft, borderRadius: BorderRadius.circular(6)),
+                child: const Text('CONTINUE DRAFT',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1, color: CrColors.amberInk)),
               ),
+              const Spacer(),
+              if (r.expiresAt != null)
+                Text(expiresIn(r.expiresAt!),
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: CrColors.amberInk)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(r.marsId, style: mono(size: 20)),
+                    const SizedBox(height: 2),
+                    Text('${r.savedSections} of $total sections saved',
+                        style: const TextStyle(fontSize: 13, color: CrColors.muted)),
+                  ],
+                ),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: onResume,
+                child: const Text('Resume'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (var i = 0; i < total; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Expanded(
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i < r.savedSections ? CrColors.accent : const Color(0xFFE1E8DB),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ───────────────────────── Quick actions & filter ─────────────────────────
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: CrColors.accentSoft, borderRadius: BorderRadius.circular(12)),
+                  child: Icon(icon, color: CrColors.accent, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+              ],
             ),
           ),
         ),
@@ -304,35 +346,6 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-// ───────────────────────── Search & filters ─────────────────────────
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({required this.onChanged});
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
-      ),
-      child: TextField(
-        onChanged: onChanged,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: 'Search MARS ID or book number',
-          prefixIcon: const Icon(Icons.search_rounded),
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-        ),
-      ),
-    );
-  }
-}
-
-/// Sliding segmented control: All · Drafts · Submitted · Closed. Always fits the width.
 class _Segmented extends StatelessWidget {
   const _Segmented({required this.all, required this.selected, required this.onSelected});
   final List<CrashReportSummary> all;
@@ -345,12 +358,9 @@ class _Segmented extends StatelessWidget {
     final index = segments.indexOf(selected);
 
     return Container(
-      height: 46,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFE7ECE2),
-        borderRadius: BorderRadius.circular(14),
-      ),
+      height: 44,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: CrColors.segment, borderRadius: BorderRadius.circular(12)),
       child: LayoutBuilder(
         builder: (context, box) {
           final w = box.maxWidth / segments.length;
@@ -367,10 +377,8 @@ class _Segmented extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2)),
-                      ],
+                      borderRadius: BorderRadius.circular(9),
+                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6, offset: const Offset(0, 2))],
                     ),
                   ),
                 ),
@@ -378,33 +386,20 @@ class _Segmented extends StatelessWidget {
                 children: [
                   for (final g in segments)
                     Expanded(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => onSelected(g),
-                        child: Center(
-                          child: AnimatedDefaultTextStyle(
-                            duration: const Duration(milliseconds: 200),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: selected == g ? FontWeight.w700 : FontWeight.w500,
-                              color: selected == g ? CrColors.ink : CrColors.muted,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(g.label),
-                                if (all.where(g.includes).isNotEmpty) ...[
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '${all.where(g.includes).length}',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: selected == g ? CrColors.accent : CrColors.muted,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                      child: Semantics(
+                        button: true,
+                        selected: selected == g,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => onSelected(g),
+                          child: Center(
+                            child: Text(
+                              '${g.shortLabel} ${all.where(g.includes).length}',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: selected == g ? FontWeight.w700 : FontWeight.w500,
+                                color: selected == g ? CrColors.ink : CrColors.label,
+                              ),
                             ),
                           ),
                         ),
@@ -420,93 +415,78 @@ class _Segmented extends StatelessWidget {
   }
 }
 
-class _ExpiringBanner extends StatelessWidget {
-  const _ExpiringBanner({required this.onClear});
-  final VoidCallback onClear;
+// ───────────────────────── Rows ─────────────────────────
 
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 46,
-      padding: const EdgeInsets.only(left: 14, right: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFDF1E3),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.timer_outlined, size: 18, color: CrColors.warning),
-          const SizedBox(width: 8),
-          const Expanded(
-            child: Text('Drafts expiring within 24 hours',
-                style: TextStyle(color: CrColors.warning, fontWeight: FontWeight.w600, fontSize: 13)),
-          ),
-          TextButton(onPressed: onClear, child: const Text('Clear')),
-        ],
-      ),
-    );
-  }
-}
-
-// ───────────────────────── Report card ─────────────────────────
-
-class _ReportCard extends StatelessWidget {
-  const _ReportCard({required this.report});
+class _ReportRow extends StatelessWidget {
+  const _ReportRow({required this.report, required this.onTap});
   final CrashReportSummary report;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final r = report;
-    final text = Theme.of(context).textTheme;
+    final subtitle = [
+      if (r.paperBookBarcode?.isNotEmpty == true) 'Book ${r.paperBookBarcode}',
+      relativeTime(r.updatedAt),
+    ].join(' · ');
+
+    Widget badge;
+    if (r.status.isEditable) {
+      badge = Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(color: CrColors.amberSoft, borderRadius: BorderRadius.circular(14)),
+        alignment: Alignment.center,
+        child: Text('${r.savedSections}/${r.totalSections}', style: mono(size: 13, color: CrColors.amberInk)),
+      );
+    } else {
+      final ok = r.status == ReportStatus.submitted;
+      badge = Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: ok ? CrColors.accentSoft : const Color(0xFFF1F1EF),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Icon(ok ? Icons.check_rounded : Icons.block_rounded,
+            color: ok ? CrColors.accent : r.status.color, size: 22),
+      );
+    }
+
+    final statusColor = r.status.isEditable ? CrColors.amberInk : r.status.color;
 
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(18),
-      shadowColor: Colors.black.withValues(alpha: 0.06),
-      elevation: 2,
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
-        onTap: () => ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('${r.marsId}: sections screen is next'))),
+        onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+          padding: const EdgeInsets.all(14),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  _ProgressRing(saved: r.savedSections, total: r.totalSections, color: r.status.color),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(r.marsId,
-                            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.3)),
-                        const SizedBox(height: 2),
-                        Text(
-                          r.paperBookBarcode?.isNotEmpty == true ? 'Book ${r.paperBookBarcode}' : 'No paper book',
-                          style: text.bodySmall?.copyWith(color: CrColors.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                  StatusPill(r.status),
-                ],
+              badge,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(r.marsId, style: mono(size: 15)),
+                    const SizedBox(height: 2),
+                    Text(subtitle, style: const TextStyle(fontSize: 12, color: CrColors.muted)),
+                  ],
+                ),
               ),
-              const SizedBox(height: 14),
-              const Divider(height: 1, color: Color(0xFFEDF0EA)),
-              const SizedBox(height: 12),
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  const Icon(Icons.schedule_rounded, size: 15, color: CrColors.muted),
-                  const SizedBox(width: 6),
-                  Text('Updated ${relativeTime(r.updatedAt)}',
-                      style: text.bodySmall?.copyWith(color: CrColors.muted)),
-                  const Spacer(),
-                  if (r.status.isEditable && r.expiresAt != null)
-                    _ExpiryChip(expiresAt: r.expiresAt!, urgent: r.isExpiringSoon)
-                  else
-                    const Icon(Icons.chevron_right_rounded, color: CrColors.muted),
+                  Text(r.status.isEditable ? 'Draft' : r.status.label,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: statusColor)),
+                  if (r.isExpiringSoon) ...[
+                    const SizedBox(height: 2),
+                    Text(expiresIn(r.expiresAt!),
+                        style: const TextStyle(fontSize: 11, color: CrColors.amberInk)),
+                  ],
                 ],
               ),
             ],
@@ -517,86 +497,25 @@ class _ReportCard extends StatelessWidget {
   }
 }
 
-class _ProgressRing extends StatelessWidget {
-  const _ProgressRing({required this.saved, required this.total, required this.color});
-  final int saved;
-  final int total;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final value = total == 0 ? 0.0 : saved / total;
-    return SizedBox(
-      width: 48,
-      height: 48,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          SizedBox.expand(
-            child: CircularProgressIndicator(
-              value: value,
-              strokeWidth: 4,
-              strokeCap: StrokeCap.round,
-              backgroundColor: CrColors.accentSoft,
-              color: color,
-            ),
-          ),
-          Text('$saved/$total', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-        ],
-      ),
-    );
-  }
-}
-
-class _ExpiryChip extends StatelessWidget {
-  const _ExpiryChip({required this.expiresAt, required this.urgent});
-  final DateTime expiresAt;
-  final bool urgent;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = urgent ? CrColors.warning : CrColors.muted;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.timer_outlined, size: 14, color: color),
-          const SizedBox(width: 4),
-          Text(expiresIn(expiresAt), style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-}
-
-class _CardSkeleton extends StatelessWidget {
-  const _CardSkeleton();
+class _RowSkeleton extends StatelessWidget {
+  const _RowSkeleton();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
       child: const Row(
         children: [
-          Skeleton(width: 48, height: 48, radius: 24),
-          SizedBox(width: 14),
+          Skeleton(width: 44, height: 44, radius: 14),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Skeleton(width: 150, height: 16),
-                SizedBox(height: 8),
-                Skeleton(width: 90, height: 12),
-              ],
+              children: [Skeleton(width: 150, height: 15), SizedBox(height: 8), Skeleton(width: 100, height: 11)],
             ),
           ),
-          Skeleton(width: 70, height: 22, radius: 12),
+          Skeleton(width: 56, height: 12),
         ],
       ),
     );
@@ -612,23 +531,96 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 24, 32, 100),
+      padding: const EdgeInsets.fromLTRB(32, 8, 32, 40),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
             padding: const EdgeInsets.all(18),
             decoration: const BoxDecoration(color: CrColors.accentSoft, shape: BoxShape.circle),
-            child: Icon(icon, size: 36, color: CrColors.accent),
+            child: Icon(icon, size: 34, color: CrColors.accent),
           ),
-          const SizedBox(height: 16),
-          Text(title, style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 14),
+          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 6),
-          Text(message, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: CrColors.muted)),
-          if (action != null) ...[const SizedBox(height: 16), action!],
+          Text(message, textAlign: TextAlign.center, style: const TextStyle(color: CrColors.muted)),
+          if (action != null) ...[const SizedBox(height: 14), action!],
         ],
+      ),
+    );
+  }
+}
+
+// ───────────────────────── Bottom bar ─────────────────────────
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({required this.onNew, required this.onProfile});
+  final VoidCallback onNew;
+  final VoidCallback onProfile;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(IconData icon, String label, bool active, VoidCallback? onTap) => Expanded(
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: active ? CrColors.accent : CrColors.muted),
+                  const SizedBox(height: 3),
+                  Text(label,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        color: active ? CrColors.accent : CrColors.muted,
+                      )),
+                ],
+              ),
+            ),
+          ),
+        );
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: CrColors.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              item(Icons.description_rounded, 'Reports', true, null),
+              Expanded(
+                child: Center(
+                  child: Transform.translate(
+                    offset: const Offset(0, -14),
+                    child: Material(
+                      color: CrColors.accent,
+                      elevation: 6,
+                      shadowColor: CrColors.deep.withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(18),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(18),
+                        onTap: onNew,
+                        child: const SizedBox(
+                          width: 56,
+                          height: 56,
+                          child: Icon(Icons.add_rounded, color: Colors.white, size: 28, semanticLabel: 'New report'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              item(Icons.person_outline_rounded, 'Profile', false, onProfile),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -643,7 +635,6 @@ class _ProfileSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
@@ -657,9 +648,9 @@ class _ProfileSheet extends StatelessWidget {
                   style: const TextStyle(color: CrColors.accent, fontSize: 20, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(height: 12),
-            Text(user.displayName, style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            Text(user.displayName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            Text(user.email, style: text.bodyMedium?.copyWith(color: CrColors.muted)),
+            Text(user.email, style: const TextStyle(color: CrColors.muted)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 6,
@@ -682,12 +673,10 @@ class _ProfileSheet extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   foregroundColor: CrColors.danger,
                   side: const BorderSide(color: Color(0xFFE8C9C5)),
-                  minimumSize: const Size.fromHeight(50),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
                 onPressed: onSignOut,
                 icon: const Icon(Icons.logout_rounded),
-                label: const Text('Sign out', style: TextStyle(fontWeight: FontWeight.w600)),
+                label: const Text('Sign out'),
               ),
             ),
           ],

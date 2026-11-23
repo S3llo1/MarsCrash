@@ -4,20 +4,38 @@ import '../../core/api_client.dart';
 import '../../core/api_error.dart';
 import 'report_models.dart';
 
-/// All /api/crash-reports HTTP calls live here.
+/// All /api/crash-reports list/create calls live here.
 class ReportsRepository {
   ReportsRepository(this._dio);
   final Dio _dio;
 
-  Future<List<CrashReportSummary>> list({ReportStatus? status}) async {
+  Future<List<CrashReportSummary>> list() async {
     try {
-      final res = await _dio.get(
-        '/api/crash-reports',
-        queryParameters: status == null ? null : {'status': status.apiName},
-      );
+      final res = await _dio.get('/api/crash-reports');
       return (res.data as List)
           .map((e) => CrashReportSummary.fromJson(e as Map<String, dynamic>))
           .toList();
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  /// POST /api/crash-reports. Returns the new report's id.
+  Future<String> create({
+    required int provinceId,
+    String? districtId,
+    String? stationId,
+    String? paperBookBarcode,
+  }) async {
+    try {
+      final res = await _dio.post('/api/crash-reports', data: {
+        'provinceId': provinceId,
+        'districtId': districtId,
+        'occurredAtStationId': stationId,
+        'reportedAtOfficeId': stationId,
+        'paperBookBarcode': (paperBookBarcode ?? '').trim().isEmpty ? null : paperBookBarcode!.trim().toUpperCase(),
+      });
+      return (res.data as Map<String, dynamic>)['id'].toString();
     } catch (e) {
       throw ApiException.from(e);
     }
@@ -28,8 +46,6 @@ final reportsRepositoryProvider = Provider<ReportsRepository>(
   (ref) => ReportsRepository(ref.watch(dioProvider)),
 );
 
-/// All reports in the user's jurisdiction. Filtering/search happen on the device
-/// so the header stats always reflect everything.
 final reportsProvider = FutureProvider.autoDispose<List<CrashReportSummary>>(
   (ref) => ref.watch(reportsRepositoryProvider).list(),
 );
@@ -41,11 +57,3 @@ class ReportFilter extends Notifier<ReportGroup> {
 }
 
 final reportFilterProvider = NotifierProvider<ReportFilter, ReportGroup>(ReportFilter.new);
-
-class ReportSearch extends Notifier<String> {
-  @override
-  String build() => '';
-  void set(String value) => state = value.trim();
-}
-
-final reportSearchProvider = NotifierProvider<ReportSearch, String>(ReportSearch.new);

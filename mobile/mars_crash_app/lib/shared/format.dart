@@ -35,7 +35,7 @@ String expiresIn(DateTime d) {
 
 String greeting() {
   final h = DateTime.now().hour;
+  if (h < 4 || h >= 17) return 'Good evening';
   if (h < 12) return 'Good morning';
-  if (h < 17) return 'Good afternoon';
-  return 'Good evening';
+  return 'Good afternoon';
 }
