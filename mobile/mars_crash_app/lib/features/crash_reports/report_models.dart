@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme.dart';
 
 enum ReportStatus {
-  newDraft('New', 'New', Color(0xFF475569)),
+  newDraft('New', 'New', CrColors.slate),
   incomplete('Incomplete', 'Incomplete', CrColors.warning),
   submitted('Submitted', 'Submitted', CrColors.accent),
   expired('Expired', 'Expired', Color(0xFF6B7280)),
@@ -45,6 +45,18 @@ class CrashReportSummary {
 
   double get progress => totalSections == 0 ? 0 : savedSections / totalSections;
 
+  /// Editable draft that expires within 24 hours.
+  bool get isExpiringSoon =>
+      status.isEditable &&
+      expiresAt != null &&
+      expiresAt!.toLocal().difference(DateTime.now()) < const Duration(hours: 24);
+
+  bool matches(String query) {
+    if (query.isEmpty) return true;
+    final q = query.toLowerCase();
+    return marsId.toLowerCase().contains(q) || (paperBookBarcode ?? '').toLowerCase().contains(q);
+  }
+
   factory CrashReportSummary.fromJson(Map<String, dynamic> j) {
     DateTime? date(Object? v) => v == null ? null : DateTime.parse(v.toString());
     return CrashReportSummary(
@@ -59,4 +71,27 @@ class CrashReportSummary {
       totalSections: (j['totalSections'] as num?)?.toInt() ?? 0,
     );
   }
+}
+
+/// What the list shows. Segments: all, drafts, submitted, closed.
+/// "expiring" is reached from the header tile.
+enum ReportGroup {
+  all('All'),
+  drafts('Drafts'),
+  submitted('Submitted'),
+  closed('Closed'),
+  expiring('Expiring');
+
+  const ReportGroup(this.label);
+  final String label;
+
+  static const segments = [all, drafts, submitted, closed];
+
+  bool includes(CrashReportSummary r) => switch (this) {
+        ReportGroup.all => true,
+        ReportGroup.drafts => r.status.isEditable,
+        ReportGroup.submitted => r.status == ReportStatus.submitted,
+        ReportGroup.closed => r.status == ReportStatus.expired || r.status == ReportStatus.cancelled,
+        ReportGroup.expiring => r.isExpiringSoon,
+      };
 }

@@ -28,18 +28,24 @@ final reportsRepositoryProvider = Provider<ReportsRepository>(
   (ref) => ReportsRepository(ref.watch(dioProvider)),
 );
 
-/// Selected status filter (null = all).
-class ReportFilter extends Notifier<ReportStatus?> {
-  @override
-  ReportStatus? build() => null;
+/// All reports in the user's jurisdiction. Filtering/search happen on the device
+/// so the header stats always reflect everything.
+final reportsProvider = FutureProvider.autoDispose<List<CrashReportSummary>>(
+  (ref) => ref.watch(reportsRepositoryProvider).list(),
+);
 
-  void set(ReportStatus? status) => state = status;
+class ReportFilter extends Notifier<ReportGroup> {
+  @override
+  ReportGroup build() => ReportGroup.all;
+  void set(ReportGroup group) => state = group;
 }
 
-final reportFilterProvider = NotifierProvider<ReportFilter, ReportStatus?>(ReportFilter.new);
+final reportFilterProvider = NotifierProvider<ReportFilter, ReportGroup>(ReportFilter.new);
 
-/// The list, reloaded automatically when the filter changes.
-final reportsProvider = FutureProvider.autoDispose<List<CrashReportSummary>>((ref) {
-  final status = ref.watch(reportFilterProvider);
-  return ref.watch(reportsRepositoryProvider).list(status: status);
-});
+class ReportSearch extends Notifier<String> {
+  @override
+  String build() => '';
+  void set(String value) => state = value.trim();
+}
+
+final reportSearchProvider = NotifierProvider<ReportSearch, String>(ReportSearch.new);
