@@ -1,0 +1,236 @@
+<div class="cr1-paper">
+  <!-- INSTRUCTION BAR -->
+  <div class="cr1-top-instruction">
+    <span>Please fill in all fields as neatly and as accurately as possible. This information is used to analyse crash data towards implementing measures to Save Lives on South African Roads</span>
+    <strong class="cr1-code-tag">CR1</strong>
+  </div>
+
+  <!-- ROWS 1–2 + LOGO / TITLE BLOCK -->
+  <div class="cr1-head">
+    <div class="cr1-row">
+      <label>SAPS area where crash occurred</label>
+      <app-cr-boxes [(value)]="facade.sapsArea" (valueChange)="facade.touch()" />
+      <label>Form</label>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.formOfCurrent" (valueChange)="facade.touch()" />
+      <label>of</label>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.formOfTotal" (valueChange)="facade.touch()" />
+    </div>
+
+    <div class="cr1-row">
+      <label>CAS No.</label>
+      <app-cr-boxes [cells]="4" [(value)]="facade.casPart1" (valueChange)="facade.touch()" />
+      <span class="sep">/</span>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.casPart2" (valueChange)="facade.touch()" />
+      <span class="sep">/</span>
+      <app-cr-boxes [cells]="4" numeric [(value)]="facade.casPart3" (valueChange)="facade.touch()" />
+      <label class="push">CR No.</label>
+      <app-cr-boxes [(value)]="facade.crNumber" (valueChange)="facade.touch()" />
+      <label>No. of Appendices</label>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.noOfAppendices" (valueChange)="facade.touch()" />
+    </div>
+
+    <div class="cr1-brand">
+      <div class="logo-lockup">
+        <div class="logo-badge">
+          <svg viewBox="0 0 40 40" class="emblem-svg">
+            <circle cx="20" cy="20" r="18" fill="#1b4332" stroke="#eab308" stroke-width="2" />
+            <path d="M12 30 L17 10 L23 10 L28 30 Z" fill="#ffffff" />
+            <line x1="20" y1="12" x2="20" y2="28" stroke="#1b4332" stroke-width="2" stroke-dasharray="3,2" />
+          </svg>
+          <span>Road Traffic</span>
+        </div>
+        <div class="dept-lockup">
+          <svg viewBox="0 0 36 36" class="emblem-svg">
+            <polygon points="18,2 34,12 29,32 7,32 2,12" fill="#0f3d2e" stroke="#d4af37" stroke-width="1.8" />
+            <circle cx="18" cy="18" r="7" fill="#d4af37" />
+          </svg>
+          <div class="dept-text">
+            <strong>transport</strong>
+            <span>Department: Transport</span>
+            <span>REPUBLIC OF SOUTH AFRICA</span>
+          </div>
+        </div>
+      </div>
+      <div class="cr-title-block">
+        <div class="big-title">Crash Report Form</div>
+        <div class="sub-title">CR-Form</div>
+        <div class="ver-tag">CR1 (1) 2020/8.3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 3 -->
+  <div class="cr1-row spread">
+    <span class="grp">
+      <label>Incident Report No.</label>
+      <app-cr-boxes [cells]="10" [(value)]="facade.incidentReportNumber" (valueChange)="facade.touch()" />
+    </span>
+    <span class="grp">
+      <label>Crash Date (DD/MM/YYYY)</label>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.crashDay" (valueChange)="facade.touch()" />
+      <span class="sep">/</span>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.crashMonth" (valueChange)="facade.touch()" />
+      <span class="sep">/</span>
+      <app-cr-boxes [cells]="4" numeric [(value)]="facade.crashYear" (valueChange)="facade.touch()" />
+    </span>
+    <span class="grp">
+      <label>Time of crash (24h)</label>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.crashHour" (valueChange)="facade.touch()" />
+      <span class="sep">:</span>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.crashMinute" (valueChange)="facade.touch()" />
+    </span>
+    <span class="grp">
+      <label>No of vehicles involved:</label>
+      <app-cr-boxes [cells]="2" numeric [(value)]="facade.numberOfVehiclesInvolved" (valueChange)="facade.touch()" />
+    </span>
+  </div>
+
+  <!-- ROW 4 -->
+  <div class="cr1-row spread">
+    <span class="grp">
+      <label>Capturing Number</label>
+      <app-cr-boxes [cells]="10" readonly [value]="facade.capturingNumber()" />
+    </span>
+    <span class="grp prov">
+      <label>Prov:</label>
+      @for (p of facade.provinces(); track p.id) {
+        <button type="button" class="tick" (click)="facade.selectProvince(p.id)">
+          <span class="tick-num">{{ p.id }}</span>
+          <span class="tick-box">{{ facade.selectedProvinceId() === p.id ? 'X' : '' }}</span>
+          <span class="tick-lbl">{{ p.code }}</span>
+        </button>
+      }
+    </span>
+  </div>
+
+  <!-- ROW 5: CRASH LOCATION -->
+  <div class="cr1-row spread">
+    <span class="grp">
+      <strong class="tan heading">CRASH LOCATION</strong>
+    </span>
+    <span class="grp">
+      <label>Built-up area:</label>
+      <button type="button" class="tick" (click)="facade.isBuiltUpArea.set(true); facade.touch()">
+        <span class="tick-num">1</span>
+        <span class="tick-box">{{ facade.isBuiltUpArea() === true ? 'X' : '' }}</span>
+        <span class="tick-lbl">Yes</span>
+      </button>
+      <button type="button" class="tick" (click)="facade.isBuiltUpArea.set(false); facade.touch()">
+        <span class="tick-num">2</span>
+        <span class="tick-box">{{ facade.isBuiltUpArea() === false ? 'X' : '' }}</span>
+        <span class="tick-lbl">No</span>
+      </button>
+    </span>
+    <span class="grp">
+      <label>Speed Limit on Road</label>
+      <app-cr-boxes [cells]="3" numeric [(value)]="facade.speedLimitKmh" (valueChange)="facade.touch()" />
+      <label>Km/h</label>
+    </span>
+    <span class="grp">
+      <label class="tan">Road Number:</label>
+      <app-cr-boxes [cells]="5" [(value)]="facade.roadNumber" (valueChange)="facade.touch()" />
+      <span class="hint">(e.g., N1; P39/1)</span>
+    </span>
+    <span class="grp">
+      <label class="tan">Km Marker No</label>
+      <app-cr-boxes [cells]="4" [(value)]="facade.kmMarkerNumber" (valueChange)="facade.touch()" />
+    </span>
+  </div>
+
+  <!-- ROW 6 -->
+  <div class="cr1-row">
+    <label>Street /Road Name</label>
+    <app-cr-boxes [(value)]="facade.streetOrRoadName" (valueChange)="facade.touch()" />
+  </div>
+
+  <!-- ROW 7: GPS -->
+  <div class="cr1-split">
+    <div class="cr1-row">
+      <label>GPS reading:&nbsp;&nbsp;X Co-ordinate:</label>
+      <app-cr-boxes [(value)]="facade.gpsX" (valueChange)="facade.touch()" />
+    </div>
+    <div class="cr1-row">
+      <label class="tan">Y Co-ordinate:</label>
+      <app-cr-boxes [(value)]="facade.gpsY" (valueChange)="facade.touch()" />
+    </div>
+  </div>
+
+  <!-- TOWN/CITY | FREEWAY/RURAL -->
+  <div class="cr1-split">
+    <div class="loc-half">
+      <div class="vertical-tag">TOWN/CITY</div>
+      <div class="loc-fields">
+        <div class="cr1-row">
+          <label>At intersection with (Street / road name / road no)</label>
+          <app-cr-boxes [(value)]="facade.townAtIntersection" (valueChange)="facade.touch()" />
+        </div>
+        <div class="cr1-row">
+          <label>Or between (street / road name / road no.)</label>
+          <app-cr-boxes [(value)]="facade.townOrBetween" (valueChange)="facade.touch()" />
+        </div>
+        <div class="cr1-row">
+          <label>Suburb (if in city / town)</label>
+          <app-cr-boxes [(value)]="facade.suburb" (valueChange)="facade.touch()" />
+        </div>
+        <div class="cr1-row">
+          <label>City/Town name</label>
+          <app-cr-boxes [(value)]="facade.cityOrTown" (valueChange)="facade.touch()" />
+        </div>
+      </div>
+    </div>
+
+    <div class="loc-half">
+      <div class="vertical-tag tan">FREEWAY / RURAL</div>
+      <div class="loc-fields">
+        <div class="cr1-row">
+          <label>At intersection with (Road number / name)</label>
+          <app-cr-boxes [(value)]="facade.ruralAtIntersection" (valueChange)="facade.touch()" />
+        </div>
+        <div class="cr1-row">
+          <label>Or approximately</label>
+          <app-cr-boxes [cells]="3" [(value)]="facade.ruralApproxKm" (valueChange)="facade.touch()" />
+          <label>km, measured in compass direction</label>
+          <span class="grp compass">
+            @for (d of compass; track d) {
+              <button type="button" class="tick" (click)="facade.toggleCompass(d)">
+                <span class="tick-num">{{ d }}</span>
+                <span class="tick-box">{{ facade.compassDirection() === d ? 'X' : '' }}</span>
+              </button>
+            }
+          </span>
+        </div>
+        <div class="cr1-row">
+          <label>From</label>
+          <app-cr-boxes [(value)]="facade.ruralFrom" (valueChange)="facade.touch()" />
+        </div>
+        <div class="micro-help">
+          (Describe fixed point e.g. town, river, bridge, culvert, intersecting street or road, on/off ramp of interchange, name of building/house, pole number, etc.)
+        </div>
+        <div class="cr1-row">
+          <label>Information on kilometre marker: road no/section</label>
+          <app-cr-boxes [cells]="6" [(value)]="facade.ruralMarkerRoadSection" (valueChange)="facade.touch()" />
+          <label>km</label>
+          <app-cr-boxes [cells]="3" [(value)]="facade.ruralMarkerKm" (valueChange)="facade.touch()" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="cr1-split">
+    <div class="cr1-row">
+      <label>Between (city/ town)</label>
+      <app-cr-boxes [(value)]="facade.betweenTowns" (valueChange)="facade.touch()" />
+    </div>
+    <div class="cr1-row">
+      <label>and (next city / town)</label>
+      <app-cr-boxes [(value)]="facade.ruralNextCityTown" (valueChange)="facade.touch()" />
+    </div>
+  </div>
+
+  <footer class="cr1-actions">
+    <button type="button" class="btn-save" [disabled]="facade.store.isLocked() || facade.store.savingSection() === 'A'" (click)="facade.save()">
+      {{ facade.store.savingSection() === 'A' ? 'Saving...' : 'Save Section A' }}
+    </button>
+  </footer>
+</div>

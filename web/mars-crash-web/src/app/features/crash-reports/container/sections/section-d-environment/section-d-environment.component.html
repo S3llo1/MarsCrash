@@ -1,0 +1,228 @@
+<!-- Single-choice option group: "1 [X] Label" -->
+<ng-template #ticks let-opts let-key="key" let-cols="cols">
+  <div [class]="'tick-grid cols-' + (cols ?? 2)">
+    @for (o of opts; track o.code) {
+      <button type="button" class="tick" (click)="facade.set(key, o.code)">
+        <span class="tick-num">{{ o.code }}</span>
+        <span class="tick-box">{{ facade.isSelected(key, o.code) ? 'X' : '' }}</span>
+        <span class="tick-lbl">{{ o.label }}</span>
+      </button>
+    }
+  </div>
+</ng-template>
+
+<div class="cr1-paper">
+  <div class="cr1-top-instruction">
+    <span>ROAD, ENVIRONMENT &amp; CRASH CIRCUMSTANCES (CR1 page 2) — mark ONE per group unless stated otherwise.</span>
+    <strong class="cr1-code-tag">D</strong>
+  </div>
+
+  <div class="env-cols">
+    <!-- ═══ COLUMN 1 ═══ -->
+    <div class="env-col">
+      <section class="grp-panel">
+        <div class="bar-title">Light condition <span class="bar-hint">Mark only ONE</span></div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.lightConditions, key: 'lightConditionCode' }" />
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Weather conditions &amp; visibility <span class="bar-hint">Mark ALL applicable</span></div>
+        <div class="tick-grid cols-2">
+          @for (o of facade.weatherOptions; track o.code) {
+            <button type="button" class="tick" (click)="facade.toggleWeather(o.code)">
+              <span class="tick-num">{{ o.code }}</span>
+              <span class="tick-box">{{ facade.form().weatherCodes.includes(o.code) ? 'X' : '' }}</span>
+              <span class="tick-lbl">{{ o.label }}</span>
+            </button>
+          }
+        </div>
+        @if (facade.form().weatherCodes.includes('98')) {
+          <div class="specify">
+            <span class="hint">Specify</span>
+            <app-cr-boxes [value]="facade.form().weatherOther" (valueChange)="facade.set('weatherOther', $event)" />
+          </div>
+        }
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Obstructions <span class="bar-hint">Mark ONLY one</span></div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.obstructions, key: 'obstructionCode' }" />
+        @if (facade.needsSpecify('obstructionCode')) {
+          <div class="specify">
+            <span class="hint">Specify</span>
+            <app-cr-boxes [value]="facade.form().obstructionOther" (valueChange)="facade.set('obstructionOther', $event)" />
+          </div>
+        }
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Overtaking control <span class="bar-hint">Mark ONLY one</span></div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.overtakingControls, key: 'overtakingControlCode', cols: 3 }" />
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Road segment grade <span class="bar-hint">Per vehicle</span></div>
+        @for (letter of facade.vehicleLetters(); track letter) {
+          <div class="grade-row">
+            <span class="veh-letter">{{ letter }}</span>
+            <div class="tick-grid cols-3">
+              @for (o of facade.roadGradeOptions; track o.code) {
+                <button type="button" class="tick" (click)="facade.setRoadGrade(letter, o.code)">
+                  <span class="tick-num">{{ o.code }}</span>
+                  <span class="tick-box">{{ facade.roadGrades()[letter] === o.code ? 'X' : '' }}</span>
+                  <span class="tick-lbl">{{ o.label }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Quality of road surface <span class="bar-hint">Mark ONLY one</span></div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.roadSurfaceQualities, key: 'roadSurfaceQualityCode', cols: 3 }" />
+      </section>
+    </div>
+
+    <!-- ═══ COLUMN 2 ═══ -->
+    <div class="env-col">
+      <section class="grp-panel">
+        <div class="bar-title">Traffic control type <span class="bar-hint">Mark ONE only</span></div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.trafficControls, key: 'trafficControlTypeCode', cols: 1 }" />
+        @if (facade.needsSpecify('trafficControlTypeCode')) {
+          <div class="specify">
+            <span class="hint">Specify</span>
+            <app-cr-boxes [value]="facade.form().trafficControlSpecify" (valueChange)="facade.set('trafficControlSpecify', $event)" />
+          </div>
+        }
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Road signs condition</div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.roadSignsConditions, key: 'roadSignsConditionCode' }" />
+        @if (facade.needsSpecify('roadSignsConditionCode')) {
+          <div class="specify">
+            <span class="hint">Specify</span>
+            <app-cr-boxes [value]="facade.form().roadSignsOther" (valueChange)="facade.set('roadSignsOther', $event)" />
+          </div>
+        }
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Road marking visibility <span class="bar-hint">Mark ONLY one</span></div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.roadMarkingVisibility, key: 'roadMarkingVisibilityCode' }" />
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Layout of road <span class="bar-hint">Mark only ONE</span></div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.roadLayouts, key: 'roadLayoutCode', cols: 3 }" />
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Road surface type <span class="bar-hint">Mark ONLY one</span></div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.roadSurfaceTypes, key: 'roadSurfaceTypeCode', cols: 3 }" />
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Road surface condition</div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.roadSurfaceConditions, key: 'roadSurfaceConditionCode', cols: 3 }" />
+      </section>
+    </div>
+
+    <!-- ═══ COLUMN 3 ═══ -->
+    <div class="env-col">
+      <section class="grp-panel">
+        <div class="bar-title">Crash type</div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.crashTypes, key: 'crashTypeCode', cols: 1 }" />
+        @if (facade.needsSpecify('crashTypeCode')) {
+          <div class="specify">
+            <span class="hint">Type of fixed object or animal</span>
+            <app-cr-boxes [value]="facade.form().crashTypeSpecify" (valueChange)="facade.set('crashTypeSpecify', $event)" />
+          </div>
+        }
+        <div class="specify hit-run">
+          <span class="q">Was this a Hit &amp; Run crash?</span>
+          <button type="button" class="tick" (click)="facade.set('isHitAndRun', true)">
+            <span class="tick-num">1</span>
+            <span class="tick-box">{{ facade.form().isHitAndRun === true ? 'X' : '' }}</span>
+            <span class="tick-lbl">Yes</span>
+          </button>
+          <button type="button" class="tick" (click)="facade.set('isHitAndRun', false)">
+            <span class="tick-num">2</span>
+            <span class="tick-box">{{ facade.form().isHitAndRun === false ? 'X' : '' }}</span>
+            <span class="tick-lbl">No</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Road functional classification</div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.roadFunctionalClasses, key: 'roadFunctionalClassCode' }" />
+        @if (facade.needsSpecify('roadFunctionalClassCode')) {
+          <div class="specify">
+            <span class="hint">Specify</span>
+            <app-cr-boxes [value]="facade.form().roadFunctionalOther" (valueChange)="facade.set('roadFunctionalOther', $event)" />
+          </div>
+        }
+      </section>
+
+      <section class="grp-panel">
+        <div class="bar-title">Junction type</div>
+        <ng-container [ngTemplateOutlet]="ticks" [ngTemplateOutletContext]="{ $implicit: facade.junctionTypes, key: 'junctionTypeCode' }" />
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ═══ ACCIDENT SKETCH ═══ -->
+  <section class="grp-panel sketch-panel">
+    <div class="bar-title">
+      Accident sketch
+      <span class="sketch-tools">
+        <button type="button" class="btn-tool" [disabled]="!canUndo()" (click)="undo()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 010 11H11" /></svg>
+          Undo
+        </button>
+        <button type="button" class="btn-tool" (click)="clearSketch()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+          Clear
+        </button>
+      </span>
+    </div>
+    <div class="sketch-wrap">
+      <canvas
+        #sketchCanvas
+        [width]="sketchW"
+        [height]="sketchH"
+        class="sketch-canvas"
+        (pointerdown)="startDraw($event)"
+        (pointermove)="moveDraw($event)"
+        (pointerup)="stopDraw()"
+        (pointercancel)="stopDraw()">
+      </canvas>
+    </div>
+    <p class="sketch-help">
+      Show direction North with an arrow. Show direction, position and reference letter of each vehicle, pedestrian,
+      alleged point of impact, tyre marks, fixed point(s) and other object(s) involved. Measurements are optional.
+    </p>
+  </section>
+
+  <!-- ═══ BRIEF DESCRIPTION ═══ -->
+  <section class="grp-panel">
+    <div class="bar-title">Brief description of crash</div>
+    <div class="lined">
+      <span class="lead">It is alleged that</span>
+      <textarea
+        rows="4"
+        [value]="facade.form().briefDescription"
+        (input)="facade.set('briefDescription', $any($event.target).value)"
+        aria-label="Brief description of crash"></textarea>
+    </div>
+  </section>
+
+  <footer class="cr1-actions">
+    <button type="button" class="btn-save" [disabled]="facade.store.isLocked() || facade.store.savingSection() === 'D'" (click)="facade.save(sketchCanvas)">
+      {{ facade.store.savingSection() === 'D' ? 'Saving...' : 'Save Section D' }}
+    </button>
+  </footer>
+</div>

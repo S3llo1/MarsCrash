@@ -1,0 +1,56 @@
+@use '../../../../../shared/sections/cr1-form';
+
+// ── Header: rows 1–2 left, brand block right ──
+.cr1-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--cr-line);
+
+  > .cr1-row { grid-column: 1; }
+}
+
+.cr1-brand {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0 1rem;
+  margin-left: 0.5rem;
+  border-left: 1px solid var(--cr-line);
+}
+.logo-lockup { display: flex; align-items: center; gap: 0.85rem; }
+.logo-badge {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 0.58rem; font-weight: 600; color: var(--cr-label);
+}
+.dept-lockup { display: flex; align-items: center; gap: 0.4rem; }
+.dept-text {
+  display: flex; flex-direction: column; line-height: 1.15;
+  strong { font-size: 0.82rem; color: var(--cr-ink); font-weight: 600; }
+  span { font-size: 0.5rem; color: var(--cr-muted); letter-spacing: 0.02em; }
+}
+.emblem-svg { width: 30px; height: 30px; }
+.cr-title-block {
+  text-align: right;
+  line-height: 1.2;
+  .big-title { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
+  .sub-title { font-weight: 600; font-size: 0.8rem; color: var(--cr-label); }
+  .ver-tag { font-size: 0.65rem; color: var(--cr-muted); font-variant-numeric: tabular-nums; }
+}
+
+.prov { gap: 0.6rem; }
+.compass { gap: 0.5rem; }
+
+@media (max-width: 1100px) {
+  .cr1-head { grid-template-columns: 1fr; }
+  .cr1-brand {
+    grid-column: 1; grid-row: auto; order: -1;
+    justify-content: space-between;
+    margin: 0 0 0.4rem; padding: 0.4rem 1rem;
+    border-left: 0; border-bottom: 1px solid var(--cr-line);
+  }
+}

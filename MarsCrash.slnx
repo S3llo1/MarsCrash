@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MarsCrash.Api/MarsCrash.Api.csproj" />
+    <Project Path="src/MarsCrash.Application/MarsCrash.Application.csproj" />
+    <Project Path="src/MarsCrash.Domain/MarsCrash.Domain.csproj" />
+    <Project Path="src/MarsCrash.Infrastructure/MarsCrash.Infrastructure.csproj" />
+    <Project Path="src/MarsCrash.PdfEngine/MarsCrash.PdfEngine.csproj" />
+    <Project Path="src/MarsCrash.Persistence/MarsCrash.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MarsCrash.ArchitectureTests/MarsCrash.ArchitectureTests.csproj" />
+    <Project Path="tests/MarsCrash.UnitTests/MarsCrash.UnitTests.csproj" />
+  </Folder>
+</Solution>

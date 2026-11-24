@@ -1,0 +1,63 @@
+:host { display: block; }
+
+.pad {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--cr-box-border, #8d9a82);
+  border-radius: 4px;
+  overflow: hidden;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+
+  &:hover:not(.disabled) { border-color: var(--cr-box-border-hover, #5f6d55); }
+  &:focus-within { border-color: var(--cr-accent, #2f5a3c); }
+
+  &.disabled canvas { cursor: not-allowed; }
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 600 / 170;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+// Baseline the signer writes on
+.pad::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 24%;
+  border-bottom: 1px dashed var(--cr-line, #c2cfb4);
+  pointer-events: none;
+}
+
+.placeholder {
+  position: absolute;
+  left: 8%;
+  bottom: 28%;
+  color: var(--cr-muted, #5d6857);
+  font-size: 0.72rem;
+  font-style: italic;
+  pointer-events: none;
+}
+
+.clear {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  height: 1.4rem;
+  padding: 0 0.5rem;
+  background: #fff;
+  border: 1px solid var(--cr-line, #c2cfb4);
+  border-radius: 5px;
+  color: var(--cr-ink, #1c2619);
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { border-color: var(--cr-box-border, #8d9a82); }
+}

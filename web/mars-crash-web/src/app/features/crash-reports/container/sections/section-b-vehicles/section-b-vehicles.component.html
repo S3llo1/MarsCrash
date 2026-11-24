@@ -1,0 +1,229 @@
+<div class="cr1-paper">
+  <div class="cr1-top-instruction">
+    <span>DETAILS OF VEHICLE — indicate the vehicle reference letter (A, B, C etc.). Vehicle type, manoeuvre, position and damage are captured per vehicle.</span>
+    <strong class="cr1-code-tag">B</strong>
+  </div>
+
+  <!-- VEHICLE SWITCHER -->
+  <div class="veh-bar">
+    <div class="veh-tabs" role="tablist" aria-label="Vehicles">
+      @for (v of facade.vehicles(); track v.vehicleLetter; let idx = $index) {
+        <button
+          type="button"
+          role="tab"
+          class="veh-tab"
+          [class.active]="facade.activeIndex() === idx"
+          [attr.aria-selected]="facade.activeIndex() === idx"
+          (click)="facade.selectVehicle(idx)">
+          <span class="veh-letter">{{ v.vehicleLetter }}</span>
+          <span class="veh-text">
+            <span class="veh-name">Vehicle {{ v.vehicleLetter }}</span>
+            <span class="veh-meta">{{ v.damageZoneCodes.length }} damage {{ v.damageZoneCodes.length === 1 ? 'zone' : 'zones' }}</span>
+          </span>
+        </button>
+      }
+    </div>
+    <button type="button" class="btn-ghost" (click)="facade.addVehicle()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      Add vehicle
+      <span class="rule">Rule 19</span>
+    </button>
+  </div>
+
+  @if (facade.currentVehicle(); as v) {
+    <div class="cr1-split">
+      <!-- LEFT: DETAILS OF VEHICLE (page 1) -->
+      <div class="loc-half">
+        <div class="vertical-tag">VEHICLE {{ v.vehicleLetter }}</div>
+        <div class="loc-fields">
+          <div class="cr1-row">
+            <label>Vehicle type</label>
+            <select
+              class="cr-select"
+              [value]="v.vehicleTypeCode"
+              (change)="facade.updateField('vehicleTypeCode', $any($event.target).value)">
+              @for (vt of facade.vehicleTypes(); track vt.code) {
+                <option [value]="vt.code">{{ vt.code }} — {{ vt.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="cr1-row">
+            <label>Country of vehicle's registration</label>
+            @for (o of facade.registrationCountries; track o.code) {
+              <button type="button" class="tick" (click)="facade.updateField('registrationCountryCode', o.code)">
+                <span class="tick-num">{{ o.code }}</span>
+                <span class="tick-box">{{ v.registrationCountryCode === o.code ? 'X' : '' }}</span>
+                <span class="tick-lbl">{{ o.label }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="cr1-row">
+            <label>Vehicle licence &amp; Disc number</label>
+            <app-cr-boxes [value]="v.licenceAndDiscNumber" (valueChange)="facade.updateField('licenceAndDiscNumber', $event)" />
+          </div>
+
+          <div class="cr1-row">
+            <label>Colour &amp; Make <span class="hint">(e.g. Isuzu)</span></label>
+            <app-cr-boxes [value]="v.colourAndMake" (valueChange)="facade.updateField('colourAndMake', $event)" />
+          </div>
+
+          <div class="cr1-row">
+            <label>Model <span class="hint">(e.g. KB 250 D/C)</span></label>
+            <app-cr-boxes [value]="v.model" (valueChange)="facade.updateField('model', $event)" />
+          </div>
+
+          <div class="cr1-row">
+            <label>VIN number</label>
+            <app-cr-boxes [cells]="17" [value]="v.vinNumber" (valueChange)="facade.updateField('vinNumber', $event)" />
+          </div>
+
+          <div class="cr1-row">
+            <label>Vehicle special function</label>
+          </div>
+          <div class="tick-grid cols-4">
+            @for (o of facade.specialFunctions; track o.code) {
+              <button type="button" class="tick" (click)="facade.updateField('specialFunctionCode', o.code)">
+                <span class="tick-num">{{ o.code }}</span>
+                <span class="tick-box">{{ v.specialFunctionCode === o.code ? 'X' : '' }}</span>
+                <span class="tick-lbl">{{ o.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: MANOEUVRE + POSITION (page 2) -->
+      <div class="loc-half">
+        <div class="vertical-tag tan">MOVEMENT</div>
+        <div class="loc-fields">
+          <div class="bar-title">
+            Vehicle manoeuvre / what driver was doing
+          </div>
+          <div class="tick-grid cols-2">
+            @for (o of facade.manoeuvres; track o.code) {
+              <button type="button" class="tick" (click)="facade.updateField('manoeuvreCode', o.code)">
+                <span class="tick-num">{{ o.code }}</span>
+                <span class="tick-box">{{ v.manoeuvreCode === o.code ? 'X' : '' }}</span>
+                <span class="tick-lbl">{{ o.label }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="bar-title">Position of vehicle before crash</div>
+          <div class="tick-grid cols-2">
+            @for (o of facade.positions; track o.code) {
+              <button type="button" class="tick" (click)="facade.updateField('positionBeforeCrashCode', o.code)">
+                <span class="tick-num">{{ o.code }}</span>
+                <span class="tick-box">{{ v.positionBeforeCrashCode === o.code ? 'X' : '' }}</span>
+                <span class="tick-lbl">{{ o.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VEHICLE DAMAGE (page 2) -->
+    <div class="loc-half damage">
+      <div class="vertical-tag tan">VEHICLE DAMAGE</div>
+      <div class="loc-fields">
+        <div class="bar-title">
+          Vehicle damage
+          <span class="bar-hint">More than one may be selected · click the car or the list</span>
+        </div>
+
+        <div class="damage-body">
+          <svg class="car" viewBox="0 0 360 202" role="group" aria-label="Damage zones on vehicle">
+            <defs>
+              <clipPath id="car-body-{{ v.vehicleLetter }}">
+                <rect x="72" y="50" width="216" height="90" rx="34" />
+              </clipPath>
+            </defs>
+
+            <!-- perimeter zones -->
+            @for (z of carZones; track z.code) {
+              @if (!z.body) {
+                <g
+                  class="zone"
+                  [class.on]="facade.hasDamage(z.code)"
+                  tabindex="0"
+                  role="checkbox"
+                  [attr.aria-checked]="facade.hasDamage(z.code)"
+                  [attr.aria-label]="'Zone ' + z.code"
+                  (click)="facade.toggleDamageZone(z.code)"
+                  (keydown.enter)="facade.toggleDamageZone(z.code)"
+                  (keydown.space)="$event.preventDefault(); facade.toggleDamageZone(z.code)">
+                  <rect [attr.x]="z.x + 2" [attr.y]="z.y + 2" [attr.width]="z.w - 4" [attr.height]="z.h - 4" rx="6" />
+                  <text [attr.x]="z.x + z.w / 2" [attr.y]="z.y + z.h / 2">{{ z.code }}</text>
+                </g>
+              }
+            }
+
+            <!-- car body -->
+            <rect class="body-fill" x="72" y="50" width="216" height="90" rx="34" />
+            <g [attr.clip-path]="'url(#car-body-' + v.vehicleLetter + ')'">
+              @for (z of carZones; track z.code) {
+                @if (z.body) {
+                  <g
+                    class="zone inner"
+                    [class.on]="facade.hasDamage(z.code)"
+                    tabindex="0"
+                    role="checkbox"
+                    [attr.aria-checked]="facade.hasDamage(z.code)"
+                    [attr.aria-label]="'Zone ' + z.code"
+                    (click)="facade.toggleDamageZone(z.code)"
+                    (keydown.enter)="facade.toggleDamageZone(z.code)"
+                    (keydown.space)="$event.preventDefault(); facade.toggleDamageZone(z.code)">
+                    <rect [attr.x]="z.x" [attr.y]="z.y" [attr.width]="z.w" [attr.height]="z.h" />
+                    <text [attr.x]="z.x + z.w / 2" [attr.y]="z.y + z.h / 2">{{ z.code }}</text>
+                  </g>
+                }
+              }
+            </g>
+            <rect class="body-outline" x="72" y="50" width="216" height="90" rx="34" />
+            <path class="glass" d="M142 58 Q134 95 142 132 M228 60 Q236 95 228 130" />
+            <text class="front-label" x="40" y="197">◀ FRONT</text>
+          </svg>
+
+          <div class="tick-grid cols-3 damage-list">
+            @for (z of facade.damageZones; track z.code) {
+              <button type="button" class="tick" (click)="facade.toggleDamageZone(z.code)">
+                <span class="tick-num">{{ z.code }}</span>
+                <span class="tick-box">{{ facade.hasDamage(z.code) ? 'X' : '' }}</span>
+                <span class="tick-lbl">{{ z.label }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DANGEROUS GOODS (page 4) -->
+    <div class="cr1-row dg-row">
+      <strong class="heading">DANGEROUS GOODS</strong>
+      <label>Carried?</label>
+      <button type="button" class="tick" (click)="facade.updateField('dangerousGoodsCarried', true)">
+        <span class="tick-num">1</span>
+        <span class="tick-box">{{ v.dangerousGoodsCarried ? 'X' : '' }}</span>
+        <span class="tick-lbl">Yes</span>
+      </button>
+      <button type="button" class="tick" (click)="facade.updateField('dangerousGoodsCarried', false)">
+        <span class="tick-num">2</span>
+        <span class="tick-box">{{ !v.dangerousGoodsCarried ? 'X' : '' }}</span>
+        <span class="tick-lbl">No</span>
+      </button>
+      @if (v.dangerousGoodsCarried) {
+        <label class="tan un-label">UN Number</label>
+        <app-cr-boxes [cells]="4" numeric [value]="v.unNumber" (valueChange)="facade.updateField('unNumber', $event)" />
+      }
+    </div>
+  }
+
+  <footer class="cr1-actions">
+    <button type="button" class="btn-save" [disabled]="facade.store.isLocked() || facade.store.savingSection() === 'B'" (click)="facade.save()">
+      {{ facade.store.savingSection() === 'B' ? 'Saving...' : 'Save Section B' }}
+    </button>
+  </footer>
+</div>

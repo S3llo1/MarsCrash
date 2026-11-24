@@ -1,0 +1,104 @@
+<div class="auth-split">
+  <!-- BRAND PANEL -->
+  <aside class="brand-panel">
+    <div class="brand-top">
+      <div class="logo-mark">MC</div>
+      <span class="brand-label">MARSCRASH · SOUTH AFRICA</span>
+    </div>
+
+    <div class="brand-copy">
+      <h1>National CR1 Crash Reporting System</h1>
+      <p>Digital and printable crash intake aligned with SAPS, Municipal Traffic (MMT) and RTMC operational standards.</p>
+
+      <ul class="trust-list">
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+          POPIA-compliant identity &amp; OTP activation
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+          Modular Sections A–G with 72-hour draft persistence
+        </li>
+        <li>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+          Official 4-page CR1 PDF &amp; overflow appendices
+        </li>
+      </ul>
+    </div>
+
+    <div class="brand-foot">Departmental &amp; Public Intake Portal</div>
+  </aside>
+
+  <!-- FORM PANEL -->
+  <main class="form-panel">
+    <form class="auth-card" novalidate (submit)="$event.preventDefault(); facade.submit()">
+      <div class="mobile-brand">
+        <div class="logo-mark logo-sm">MC</div>
+        <span>MarsCrash</span>
+      </div>
+
+      <div class="eyebrow">Secure access</div>
+      <h2>Welcome back</h2>
+      <p class="muted">Sign in with your 13-digit SA ID number or email address.</p>
+
+      <div class="field">
+        <label for="login-identifier">ID number or email</label>
+        <input
+          id="login-identifier"
+          type="text"
+          autocomplete="username"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="8504115868088 or name@example.com"
+          [value]="facade.identifier()"
+          (input)="facade.setIdentifier($any($event.target).value)"
+        />
+        @if (facade.identifierHint(); as hint) {
+          <span class="hint" [class.hint-ok]="facade.identifierValid()">{{ hint }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="login-password">Password</label>
+        <div class="pwd-wrap">
+          <input
+            id="login-password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            [type]="facade.showPassword() ? 'text' : 'password'"
+            [value]="facade.password()"
+            (input)="facade.setPassword($any($event.target).value)"
+            (keydown)="facade.onPasswordKey($event)"
+            (keyup)="facade.onPasswordKey($event)"
+          />
+          <button
+            type="button"
+            class="eye-btn"
+            [attr.aria-label]="facade.showPassword() ? 'Hide password' : 'Show password'"
+            (click)="facade.togglePassword()">
+            {{ facade.showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (facade.capsLock()) {
+          <span class="hint hint-warn">Caps Lock is on</span>
+        }
+      </div>
+
+      @if (facade.error(); as err) {
+        <div class="error-box" role="alert">{{ err }}</div>
+      }
+
+      <button type="submit" class="btn-primary" [disabled]="!facade.canSubmit()">
+        @if (facade.loading()) {
+          <span class="spinner"></span> Signing in…
+        } @else {
+          Sign in
+        }
+      </button>
+
+      <p class="auth-links">
+        Don’t have an account? <a routerLink="/register">Register &amp; verify with OTP</a>
+      </p>
+    </form>
+  </main>
+</div>
