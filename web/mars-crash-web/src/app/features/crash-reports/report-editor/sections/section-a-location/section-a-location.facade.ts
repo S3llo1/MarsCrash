@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { LookupService } from '../../../../../core/services/lookup.service';
-import { CrashReportStore } from '../../../store/crash-report.store';
+import { LookupService } from '@core/api/lookup.service';
+import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
+import { toInt } from '../form-values';
 
 @Injectable()
 export class SectionALocationFacade {
@@ -58,6 +59,8 @@ export class SectionALocationFacade {
       const report = this.store.report();
       if (!report) return;
       untracked(() => {
+        // Unsaved typing wins over a reload (e.g. the reload after an upload): never overwrite it.
+        if (this.store.dirtySections().includes('A')) return;
         this.selectedProvinceId.set(report.provinceId ?? 3);
 
         const loc = report.location;
@@ -188,9 +191,4 @@ export class SectionALocationFacade {
 
 function firstSegment(value: string | null | undefined): string {
   return String(value ?? '').split(' | ')[0] ?? '';
-}
-
-function toInt(value: string): number | null {
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) ? n : null;
 }

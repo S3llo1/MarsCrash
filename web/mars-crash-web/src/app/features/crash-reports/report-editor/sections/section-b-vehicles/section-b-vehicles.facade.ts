@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { LookupService } from '../../../../../core/services/lookup.service';
-import { CrashReportStore } from '../../../store/crash-report.store';
+import { LookupService } from '@core/api/lookup.service';
+import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
+import { CodeOption } from '../cr1-options';
 
 export interface VehicleFormModel {
   vehicleLetter: string;
@@ -16,11 +17,6 @@ export interface VehicleFormModel {
   damageZoneCodes: string[];
   dangerousGoodsCarried: boolean;
   unNumber: string;
-}
-
-export interface CodeOption {
-  code: string;
-  label: string;
 }
 
 const NO_DAMAGE = '19';
@@ -85,6 +81,8 @@ export class SectionBVehiclesFacade {
       const existing = this.store.report()?.vehicles;
       if (!existing || existing.length === 0) return;
       untracked(() => {
+        // Unsaved typing wins over a reload (e.g. the reload after an upload): never overwrite it.
+        if (this.store.dirtySections().includes('B')) return;
         this.vehicles.set(existing.map(v => ({
           vehicleLetter: v.vehicleLetter,
           vehicleTypeCode: v.vehicleTypeCode ?? '01',

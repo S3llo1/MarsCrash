@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth.service';
+import { problemMessage } from '@core/api/problem-message';
+import { AuthService } from '@core/auth/auth.service';
 
 @Injectable()
 export class RegisterFacade {
@@ -49,7 +50,7 @@ export class RegisterFacade {
       this.infoMessage.set(res.message);
       this.otpStage.set(true);
     } catch (err: any) {
-      this.error.set(err?.error?.title ?? 'Registration failed. Check required fields.');
+      this.error.set(problemMessage(err, 'Registration failed. Check required fields.'));
     } finally {
       this.loading.set(false);
     }
@@ -63,7 +64,7 @@ export class RegisterFacade {
       await this.auth.verifyOtp(identifier, this.otpCode(), this.password() ? null : this.newPassword());
       await this.router.navigate(['/reports']);
     } catch (err: any) {
-      this.error.set(err?.error?.error ?? 'OTP verification failed.');
+      this.error.set(problemMessage(err, 'OTP verification failed.'));
     } finally {
       this.loading.set(false);
     }

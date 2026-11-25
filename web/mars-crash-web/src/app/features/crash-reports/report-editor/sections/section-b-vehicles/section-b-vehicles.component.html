@@ -43,7 +43,7 @@
               [value]="v.vehicleTypeCode"
               (change)="facade.updateField('vehicleTypeCode', $any($event.target).value)">
               @for (vt of facade.vehicleTypes(); track vt.code) {
-                <option [value]="vt.code">{{ vt.code }} — {{ vt.label }}</option>
+                <option [value]="vt.code">{{ vt.label }}</option>
               }
             </select>
           </div>
@@ -135,57 +135,23 @@
         </div>
 
         <div class="damage-body">
-          <svg class="car" viewBox="0 0 360 202" role="group" aria-label="Damage zones on vehicle">
-            <defs>
-              <clipPath id="car-body-{{ v.vehicleLetter }}">
-                <rect x="72" y="50" width="216" height="90" rx="34" />
-              </clipPath>
-            </defs>
-
-            <!-- perimeter zones -->
+          <!-- The vehicle damage diagram exactly as printed on CR1 page 2 (same artwork as the PDF); a marker sits on each zone number -->
+          <div class="car" role="group" aria-label="Damage zones on vehicle">
+            <img src="brand/cr1-damage-diagram.png" alt="" width="550" height="257" draggable="false" />
             @for (z of carZones; track z.code) {
-              @if (!z.body) {
-                <g
-                  class="zone"
-                  [class.on]="facade.hasDamage(z.code)"
-                  tabindex="0"
-                  role="checkbox"
-                  [attr.aria-checked]="facade.hasDamage(z.code)"
-                  [attr.aria-label]="'Zone ' + z.code"
-                  (click)="facade.toggleDamageZone(z.code)"
-                  (keydown.enter)="facade.toggleDamageZone(z.code)"
-                  (keydown.space)="$event.preventDefault(); facade.toggleDamageZone(z.code)">
-                  <rect [attr.x]="z.x + 2" [attr.y]="z.y + 2" [attr.width]="z.w - 4" [attr.height]="z.h - 4" rx="6" />
-                  <text [attr.x]="z.x + z.w / 2" [attr.y]="z.y + z.h / 2">{{ z.code }}</text>
-                </g>
-              }
+              <button
+                type="button"
+                class="zone"
+                [class.big]="z.big"
+                [class.on]="facade.hasDamage(z.code)"
+                [style.left.%]="(z.x / 550) * 100"
+                [style.top.%]="(z.y / 257) * 100"
+                role="checkbox"
+                [attr.aria-checked]="facade.hasDamage(z.code)"
+                [attr.aria-label]="'Zone ' + z.code"
+                (click)="facade.toggleDamageZone(z.code)"></button>
             }
-
-            <!-- car body -->
-            <rect class="body-fill" x="72" y="50" width="216" height="90" rx="34" />
-            <g [attr.clip-path]="'url(#car-body-' + v.vehicleLetter + ')'">
-              @for (z of carZones; track z.code) {
-                @if (z.body) {
-                  <g
-                    class="zone inner"
-                    [class.on]="facade.hasDamage(z.code)"
-                    tabindex="0"
-                    role="checkbox"
-                    [attr.aria-checked]="facade.hasDamage(z.code)"
-                    [attr.aria-label]="'Zone ' + z.code"
-                    (click)="facade.toggleDamageZone(z.code)"
-                    (keydown.enter)="facade.toggleDamageZone(z.code)"
-                    (keydown.space)="$event.preventDefault(); facade.toggleDamageZone(z.code)">
-                    <rect [attr.x]="z.x" [attr.y]="z.y" [attr.width]="z.w" [attr.height]="z.h" />
-                    <text [attr.x]="z.x + z.w / 2" [attr.y]="z.y + z.h / 2">{{ z.code }}</text>
-                  </g>
-                }
-              }
-            </g>
-            <rect class="body-outline" x="72" y="50" width="216" height="90" rx="34" />
-            <path class="glass" d="M142 58 Q134 95 142 132 M228 60 Q236 95 228 130" />
-            <text class="front-label" x="40" y="197">◀ FRONT</text>
-          </svg>
+          </div>
 
           <div class="tick-grid cols-3 damage-list">
             @for (z of facade.damageZones; track z.code) {

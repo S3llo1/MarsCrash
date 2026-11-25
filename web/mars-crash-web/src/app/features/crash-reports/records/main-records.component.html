@@ -91,7 +91,7 @@
           <div class="gps-row">
             <div>
               <strong>Use my location</strong>
-              <span>Match the nearest SAPS station automatically</span>
+              <span>Find the SAPS station responsible for this spot (CR1 Rule 6)</span>
             </div>
             <button type="button" class="btn-secondary" [disabled]="facade.locating()" (click)="facade.detectNearestStations()">
               @if (facade.locating()) {
@@ -107,9 +107,29 @@
             <div class="inline-alert">{{ err }}</div>
           }
 
+          @if (facade.match()?.station; as st) {
+            <div class="match-card" role="status">
+              <i class="ph ph-shield-check icon-lg" aria-hidden="true"></i>
+              <div class="match-text">
+                <strong>{{ st.name }}</strong>
+                <span>
+                  @if (facade.match()?.method === 'Precinct') { Crash point is inside this precinct }
+                  @else { Nearest SAPS station · {{ st.distanceKm }} km — confirm it covers this area }
+                  @if (st.districtName) { · {{ st.districtName }} }
+                </span>
+                @if (facade.match()?.metro; as metro) {
+                  <span class="match-metro"><i class="ph ph-car-profile icon-sm" aria-hidden="true"></i> Metro / traffic: {{ metro.name }}</span>
+                }
+              </div>
+              @if (facade.selectedStationId() !== st.id) {
+                <span class="match-override">Changed</span>
+              }
+            </div>
+          }
+
           @if (facade.nearestOffices().length > 0) {
             <div class="gps-chips">
-              <span class="chips-label">Nearby</span>
+              <span class="chips-label">Or choose</span>
               @for (n of facade.nearestOffices(); track n.id) {
                 <button type="button" class="chip" [class.active]="facade.selectedStationId() === n.id" (click)="facade.pickNearest(n)">
                   {{ n.name }} <span class="chip-meta">{{ n.distanceKm }} km</span>
@@ -123,7 +143,7 @@
               <label for="mr-province">Province</label>
               <select id="mr-province" (change)="facade.onProvinceChange(+$any($event.target).value)">
                 @for (p of facade.provinces(); track p.id) {
-                  <option [value]="p.id" [selected]="p.id === facade.selectedProvinceId()">{{ p.id }} — {{ p.name }} ({{ p.code }})</option>
+                  <option [value]="p.id" [selected]="p.id === facade.selectedProvinceId()">{{ p.name }}</option>
                 }
               </select>
             </div>
@@ -141,7 +161,7 @@
               <label for="mr-station">SAPS Station / MMT Office</label>
               <select id="mr-station" (change)="facade.selectedStationId.set($any($event.target).value)">
                 @for (o of facade.offices(); track o.id) {
-                  <option [value]="o.id" [selected]="o.id === facade.selectedStationId()">{{ o.name }} ({{ o.officeType }})</option>
+                  <option [value]="o.id" [selected]="o.id === facade.selectedStationId()">{{ o.name }}</option>
                 }
               </select>
             </div>
@@ -184,7 +204,7 @@
           class="tab-btn"
           [class.active]="facade.statusFilter() === tab.key"
           [attr.aria-selected]="facade.statusFilter() === tab.key"
-          (click)="facade.statusFilter.set(tab.key)">
+          (click)="facade.setStatus(tab.key)">
           {{ tab.label }}
           <span class="tab-count">{{ tab.count }}</span>
         </button>
@@ -198,16 +218,31 @@
         class="search-input"
         placeholder="Search MARS_ID, ID number or barcode"
         [value]="facade.searchQuery()"
-        (input)="facade.searchQuery.set($any($event.target).value)"
+        (input)="facade.setSearch($any($event.target).value)"
       />
       @if (facade.searchQuery()) {
-        <button type="button" class="search-clear" aria-label="Clear search" (click)="facade.searchQuery.set('')">×</button>
+        <button type="button" class="search-clear" aria-label="Clear search" (click)="facade.setSearch('')">×</button>
       }
     </div>
+
+    <button type="button" class="tab-btn" [class.active]="facade.mineOnly()" [attr.aria-pressed]="facade.mineOnly()" (click)="facade.toggleMine()">
+      <i class="ph ph-user icon-sm" aria-hidden="true"></i> My reports
+    </button>
+    @if (facade.auth.isAdmin()) {
+      <button type="button" class="tab-btn" [disabled]="facade.exporting()" (click)="facade.exportCsv()" title="Download the filtered list as a spreadsheet (no personal data)">
+        <i class="ph ph-file-csv icon-sm" aria-hidden="true"></i> {{ facade.exporting() ? 'Exporting…' : 'Export CSV' }}
+      </button>
+    }
   </div>
 
   <!-- MAIN RECORD TABLE -->
-  <div class="card table-card">
+  <div class="card table-card" [class.is-busy]="facade.loading() && facade.filteredRows().length > 0" [attr.aria-busy]="facade.loading()">
+    @if (facade.loading() && facade.filteredRows().length > 0) {
+      <div class="ui-busy-overlay" role="status">
+        <span class="ui-spinner-lg"></span>
+        <span class="sr-only">Loading reports…</span>
+      </div>
+    }
     @if (!facade.loading() && facade.filteredRows().length === 0) {
       <div class="empty-state">
         <div class="empty-icon">
@@ -228,16 +263,28 @@
         <table class="records-table">
           <thead>
             <tr>
-              <th>Reference</th>
+              <th [attr.aria-sort]="facade.ariaSort('marsId')">
+                <button type="button" class="ui-sort" [class.is-sorted]="facade.sortKey() === 'marsId'" (click)="facade.sortBy('marsId')">
+                  Reference <i class="ph" [class.ph-caret-up]="facade.sortKey() === 'marsId' && !facade.sortDesc()" [class.ph-caret-down]="facade.sortKey() !== 'marsId' || facade.sortDesc()" aria-hidden="true"></i>
+                </button>
+              </th>
               <th>Reporter</th>
               <th>Progress</th>
-              <th>Status</th>
-              <th>Updated</th>
+              <th [attr.aria-sort]="facade.ariaSort('status')">
+                <button type="button" class="ui-sort" [class.is-sorted]="facade.sortKey() === 'status'" (click)="facade.sortBy('status')">
+                  Status <i class="ph" [class.ph-caret-up]="facade.sortKey() === 'status' && !facade.sortDesc()" [class.ph-caret-down]="facade.sortKey() !== 'status' || facade.sortDesc()" aria-hidden="true"></i>
+                </button>
+              </th>
+              <th [attr.aria-sort]="facade.ariaSort('updated')">
+                <button type="button" class="ui-sort" [class.is-sorted]="facade.sortKey() === 'updated'" (click)="facade.sortBy('updated')">
+                  Updated <i class="ph" [class.ph-caret-up]="facade.sortKey() === 'updated' && !facade.sortDesc()" [class.ph-caret-down]="facade.sortKey() !== 'updated' || facade.sortDesc()" aria-hidden="true"></i>
+                </button>
+              </th>
               <th class="right">Actions</th>
             </tr>
           </thead>
           <tbody>
-            @if (facade.loading()) {
+            @if (facade.loading() && facade.filteredRows().length === 0) {
               @for (s of facade.skeletonRows; track s) {
                 <tr class="skeleton-row">
                   <td><span class="skel skel-lg"></span><span class="skel skel-sm"></span></td>
@@ -315,10 +362,41 @@
         </table>
       </div>
 
-      @if (!facade.loading()) {
-        <div class="table-foot">
-          Showing <b>{{ facade.filteredRows().length }}</b> of <b>{{ facade.totalCount() }}</b> reports
-        </div>
+      @if (facade.total() > 0) {
+        <nav class="table-foot ui-pager" aria-label="Reports pages">
+          <span class="ui-pager-range">
+            <b>{{ facade.firstRow() }}–{{ facade.lastRow() }}</b> of <b>{{ facade.total() }}</b> reports
+          </span>
+
+          <label class="ui-pager-size">
+            Rows per page
+            <select [value]="facade.pageSize()" (change)="facade.setPageSize(+$any($event.target).value)" [disabled]="facade.loading()">
+              @for (n of facade.pageSizes; track n) {
+                <option [value]="n" [selected]="n === facade.pageSize()">{{ n }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="ui-pager-pages">
+            <button type="button" class="ui-pager-btn" aria-label="Previous page"
+                    [disabled]="facade.loading() || facade.page() === 1" (click)="facade.goToPage(facade.page() - 1)">
+              <i class="ph ph-caret-left icon-sm" aria-hidden="true"></i>
+            </button>
+            @for (p of facade.pageNumbers(); track $index) {
+              @if (p === null) {
+                <span class="ui-pager-gap" aria-hidden="true">…</span>
+              } @else {
+                <button type="button" class="ui-pager-btn" [class.active]="p === facade.page()"
+                        [attr.aria-current]="p === facade.page() ? 'page' : null"
+                        [disabled]="facade.loading()" (click)="facade.goToPage(p)">{{ p }}</button>
+              }
+            }
+            <button type="button" class="ui-pager-btn" aria-label="Next page"
+                    [disabled]="facade.loading() || facade.page() === facade.pageCount()" (click)="facade.goToPage(facade.page() + 1)">
+              <i class="ph ph-caret-right icon-sm" aria-hidden="true"></i>
+            </button>
+          </div>
+        </nav>
       }
     }
   </div>

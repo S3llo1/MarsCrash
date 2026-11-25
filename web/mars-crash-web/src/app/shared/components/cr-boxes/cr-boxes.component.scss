@@ -51,7 +51,7 @@ input {
   outline: 0;
   background: transparent;
   color: #111827;
-  font: 700 0.85rem ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: 700 0.85rem var(--font-mono);
   text-transform: uppercase;
   letter-spacing: calc(var(--cell) - 1ch);
   padding: 0 0 0 calc((var(--cell) - var(--gap) - 1ch) / 2);

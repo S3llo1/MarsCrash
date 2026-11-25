@@ -1,6 +1,6 @@
 :host {
   display: block;
-  font-family: Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .foot {
@@ -10,7 +10,7 @@
 }
 
 .foot__inner {
-  max-width: 1240px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0.9rem 1.5rem;
   display: flex;
@@ -28,7 +28,7 @@
   height: 22px;
   display: grid;
   place-items: center;
-  font: 800 0.6rem 'JetBrains Mono', ui-monospace, monospace;
+  font: 800 0.6rem var(--font-mono);
   color: #1e3a2b;
   background: #f6efe0;
   border: 1px solid #e6d8b8;
@@ -36,7 +36,7 @@
 }
 
 .foot__note { margin: 0; display: flex; align-items: center; gap: 0.4rem; .ph { color: #2f5a3c; } }
-.foot__form { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.72rem; }
+.foot__form { margin-left: auto; font-family: var(--font-mono); font-size: 0.72rem; }
 
 @media (max-width: 760px) {
   .foot__inner { padding: 0.9rem 1rem; }

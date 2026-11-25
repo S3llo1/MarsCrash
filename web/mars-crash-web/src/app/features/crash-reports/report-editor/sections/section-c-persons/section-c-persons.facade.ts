@@ -1,7 +1,9 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { LookupService } from '../../../../../core/services/lookup.service';
-import { DialogService } from '../../../../../core/ui/dialog.service';
-import { CrashReportStore } from '../../../store/crash-report.store';
+import { LookupService } from '@core/api/lookup.service';
+import { DialogService } from '@core/ui/dialog.service';
+import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
+import { toInt, splitDate, joinDate, joinLines, splitLines } from '../form-values';
+import { CodeOption, ID_TYPES } from '../cr1-options';
 
 export type PersonRole = 'Driver' | 'Passenger';
 
@@ -64,11 +66,6 @@ export interface PersonFormModel {
   seatbeltHelmetCode: string;
 }
 
-export interface CodeOption {
-  code: string;
-  label: string;
-}
-
 const LICENCE_TYPE_TO_API: Record<string, string> = { '1': 'Dl', '2': 'Ll', '9': 'None' };
 const LICENCE_TYPE_FROM_API: Record<string, string> = { dl: '1', ll: '2', none: '9' };
 
@@ -87,7 +84,7 @@ export class SectionCPersonsFacade {
   readonly passengerPairs = computed(() => this.pairsFor('Passenger'));
 
   // ── CR1 option lists (codes as printed on pages 1 & 3) ──
-  readonly idTypes = ['SA ID', 'Passport', 'Other'];
+  readonly idTypes = ID_TYPES;
   readonly populationGroups: CodeOption[] = [
     { code: '1', label: 'Black African' }, { code: '2', label: 'Coloured' }, { code: '3', label: 'Indian / Asian' },
     { code: '4', label: 'White' }, { code: '98', label: 'Other' }, { code: '99', label: 'Unknown' },
@@ -128,6 +125,8 @@ export class SectionCPersonsFacade {
       const vehById = new Map((this.store.report()?.vehicles ?? []).map(v => [v.id, v.vehicleLetter]));
 
       untracked(() => {
+        // Unsaved typing wins over a reload (e.g. the reload after an upload): never overwrite it.
+        if (this.store.dirtySections().includes('C')) return;
         this.persons.set(existing.map((p: any) => {
           const lic = p.driverLicence;
           const isDriver = p.role === 'Driver';
@@ -294,30 +293,4 @@ export class SectionCPersonsFacade {
       injurySeverityCode: '4', ambulanceLine1: '', ambulanceLine2: '', seatbeltHelmetCode: '1',
     };
   }
-}
-
-function splitDate(iso: string | null | undefined): [string, string, string] {
-  const [y = '', m = '', d = ''] = String(iso ?? '').slice(0, 10).split('-');
-  return [y, m, d];
-}
-
-function joinDate(y: string, m: string, d: string): string | null {
-  if (!y || !m || !d) return null;
-  return `${y.padStart(4, '20')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
-}
-
-/** The form has two lines where the API keeps one text field; lines are joined with a newline. */
-function joinLines(...lines: string[]): string | null {
-  const text = lines.map(l => l.trim()).filter(Boolean).join('\n');
-  return text || null;
-}
-
-function splitLines(value: string | null | undefined): [string, string] {
-  const [first = '', ...rest] = String(value ?? '').split('\n');
-  return [first, rest.join(' ')];
-}
-
-function toInt(value: string): number | null {
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) ? n : null;
 }

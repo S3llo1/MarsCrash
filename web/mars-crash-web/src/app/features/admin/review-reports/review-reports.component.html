@@ -1,0 +1,333 @@
+<div class="page">
+  <div class="crumbs">
+    <h1 class="page-title">Review queue</h1>
+    <nav class="tabs" aria-label="What to review">
+      <a class="tab tab--on" routerLink="/admin/review" aria-current="page">
+        Reports @if (facade.counts().awaitingReview) { <span class="pill pill--amber">{{ facade.counts().awaitingReview }}</span> }
+      </a>
+      <a class="tab" routerLink="/admin/review/uploads">
+        Uploads @if (store.pendingCount()) { <span class="pill pill--grey">{{ store.pendingCount() }}</span> }
+      </a>
+    </nav>
+  </div>
+
+  <!-- Filters: one full-width row on a 12-column grid -->
+  <div class="filters card">
+    <div class="seg seg--status" role="group" aria-label="Status">
+      <button type="button" class="chip" [class.chip--on]="facade.status() === 'Submitted'" (click)="facade.setStatus('Submitted')">
+        Awaiting review <span class="n">{{ facade.counts().awaitingReview }}</span>
+      </button>
+      <button type="button" class="chip" [class.chip--on]="facade.status() === 'Returned'" (click)="facade.setStatus('Returned')">
+        Returned <span class="n">{{ facade.counts().returned }}</span>
+        @if (facade.counts().reworkOverdue) { <span class="pill pill--red">{{ facade.counts().reworkOverdue }} overdue</span> }
+      </button>
+      <button type="button" class="chip" [class.chip--on]="facade.status() === 'Verified'" (click)="facade.setStatus('Verified')">
+        Verified <span class="n">{{ facade.counts().verified }}</span>
+      </button>
+    </div>
+
+    <div class="seg seg--who" role="group" aria-label="Submitted by">
+      <span class="lbl">Submitted by</span>
+      @for (k of ['All', 'Citizen', 'Officer']; track k) {
+        <button type="button" class="chip" [class.chip--on]="facade.submittedBy() === k" (click)="facade.setSubmittedBy($any(k))">
+          {{ k === 'All' ? 'Anyone' : k === 'Citizen' ? 'Citizens' : 'Officers' }}
+        </button>
+      }
+      @if (facade.submittedBy() === 'Officer') {
+        <select class="input select" aria-label="Officer" [value]="facade.officerId() ?? ''" (change)="facade.setOfficer(value($event))">
+          <option value="">All officers</option>
+          @for (o of facade.submitters(); track o.userId) {
+            <option [value]="o.userId" [selected]="o.userId === facade.officerId()">{{ o.name }} ({{ o.reports }})</option>
+          }
+        </select>
+      }
+    </div>
+
+    <label class="search filters__search">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" placeholder="MARS ID or paper barcode" aria-label="Search reports"
+             [value]="facade.search()" (input)="facade.setSearch(value($event))" />
+    </label>
+  </div>
+
+  @if (facade.loading() && !facade.data()) {
+    <div class="card empty"><span class="spinner" aria-hidden="true"></span> Loading the review queue…</div>
+  } @else if (facade.items().length === 0) {
+    <div class="card empty">
+      <i class="ph ph-check-square icon-xl" aria-hidden="true"></i>
+      <strong>{{ facade.status() === 'Submitted' ? 'Nothing waiting for review' : 'No reports here' }}</strong>
+      <span>Submissions from your area land here, oldest first.</span>
+    </div>
+  } @else {
+    <div class="split">
+      <!-- Queue -->
+      <section class="card queue" aria-label="Reports" [attr.aria-busy]="facade.loading()">
+        <div class="queue__list">
+        @for (r of facade.items(); track r.id) {
+          <button type="button" class="row" [class.row--on]="r.id === facade.selectedId()" (click)="facade.select(r.id)">
+            <span class="row__top">
+              <span class="ref">{{ r.marsId }}</span>
+              @if (r.reviewRound > 1) { <span class="pill pill--grey">Round {{ r.reviewRound }}</span> }
+              @if (r.isReworkOverdue) { <span class="pill pill--red">Overdue</span> }
+              <span class="row__when">{{ ago(r.submittedAtUtc ?? '') }}</span>
+            </span>
+            <span class="row__who">
+              <span class="pill" [class.pill--sage]="!r.submittedByCitizen" [class.pill--amber]="r.submittedByCitizen">
+                {{ r.submittedByCitizen ? 'Citizen' : 'Officer' }}
+              </span>
+              {{ r.submittedByName ?? 'Unknown' }}
+            </span>
+            <span class="row__where">{{ r.stationName ?? 'No station' }}{{ r.districtName ? ' · ' + r.districtName : '' }}</span>
+            <span class="row__facts">
+              <span><i class="ph ph-car icon-xs" aria-hidden="true"></i> {{ r.summary.vehicles }}</span>
+              @if (r.summary.fatal) { <span class="fact--fatal">{{ r.summary.fatal }} fatal</span> }
+              @if (r.summary.serious) { <span class="fact--serious">{{ r.summary.serious }} serious</span> }
+              <span><i class="ph ph-paperclip icon-xs" aria-hidden="true"></i> {{ r.summary.attachments }}</span>
+              @if (r.summary.attachmentsPending) { <span class="fact--pending">{{ r.summary.attachmentsPending }} to check</span> }
+            </span>
+          </button>
+        }
+
+        </div>
+
+        <nav class="pager" aria-label="Queue pages">
+          <span>{{ facade.total() }} reports</span>
+          <select class="input select" aria-label="Reports per page" [value]="facade.pageSize()" (change)="facade.setPageSize(+value($event))">
+            @for (n of facade.pageSizes; track n) { <option [value]="n" [selected]="n === facade.pageSize()">{{ n }} per page</option> }
+          </select>
+          <button type="button" class="btn btn--ghost btn--sm" aria-label="Previous page" [disabled]="facade.page() === 1" (click)="facade.goToPage(facade.page() - 1)">
+            <i class="ph ph-caret-left" aria-hidden="true"></i>
+          </button>
+          <span>{{ facade.page() }} / {{ facade.pageCount() }}</span>
+          <button type="button" class="btn btn--ghost btn--sm" aria-label="Next page" [disabled]="facade.page() === facade.pageCount()" (click)="facade.goToPage(facade.page() + 1)">
+            <i class="ph ph-caret-right" aria-hidden="true"></i>
+          </button>
+        </nav>
+      </section>
+
+      <!-- Detail -->
+      <section class="card detail" aria-label="Report under review">
+        @if (facade.selected(); as item) {
+          <header class="detail__head">
+            <div>
+              <div class="eyebrow">{{ item.status === 'Submitted' ? 'Awaiting review' : item.status }}{{ item.reviewRound > 1 ? ' · round ' + item.reviewRound : '' }}</div>
+              <h2 class="detail__title">{{ item.marsId }}</h2>
+              <p class="muted">
+                {{ item.submittedByCitizen ? 'Citizen' : 'Officer' }} <strong>{{ item.submittedByName ?? 'Unknown' }}</strong>
+                · submitted {{ item.submittedAtUtc | date: 'd MMM yyyy, HH:mm' }}
+                · {{ item.stationName ?? 'no station' }}
+              </p>
+            </div>
+            <div class="detail__tools">
+              <button type="button" class="btn btn--ghost" [disabled]="facade.fullFormLoading()" (click)="facade.openFullForm()">
+                <i class="ph ph-file-pdf" aria-hidden="true"></i>
+                {{ facade.fullFormLoading() ? 'Building form…' : 'Open full CR1 form' }}
+              </button>
+              <a class="btn btn--ghost" [routerLink]="['/reports', item.id]">
+                <i class="ph ph-arrow-square-out" aria-hidden="true"></i> Open report
+              </a>
+            </div>
+          </header>
+
+          @if (facade.detailLoading()) {
+            <div class="empty"><span class="spinner" aria-hidden="true"></span> Loading what was captured…</div>
+          } @else if (facade.detail(); as d) {
+            <!-- What was captured -->
+            <h3 class="h3">What was captured</h3>
+            <div class="facts">
+              <div class="fact"><strong>{{ item.summary.vehicles }}</strong><span>Vehicles</span></div>
+              <div class="fact"><strong>{{ item.summary.drivers }}</strong><span>Drivers</span></div>
+              <div class="fact"><strong>{{ item.summary.passengers }}</strong><span>Passengers</span></div>
+              <div class="fact"><strong>{{ item.summary.pedestrians }}</strong><span>Pedestrians</span></div>
+              <div class="fact" [class.fact--hot]="item.summary.fatal"><strong>{{ item.summary.fatal }}</strong><span>Fatal</span></div>
+              <div class="fact" [class.fact--warm]="item.summary.serious"><strong>{{ item.summary.serious }}</strong><span>Serious</span></div>
+              <div class="fact"><strong>{{ item.summary.slight }}</strong><span>Slight</span></div>
+              <div class="fact"><strong>{{ item.summary.factors }}</strong><span>Factors</span></div>
+              <div class="fact"><strong>{{ item.summary.witnesses }}</strong><span>Witnesses</span></div>
+            </div>
+
+            @if (d.location; as loc) {
+              <p class="where">
+                <i class="ph ph-map-pin" aria-hidden="true"></i>
+                {{ loc.crashDate | date: 'd MMM yyyy' }} {{ loc.crashTime }}
+                · {{ loc.streetOrRoadName || loc.roadNumber || 'road not named' }}{{ loc.intersectionWith ? ' × ' + loc.intersectionWith : '' }}
+                · {{ loc.suburb || loc.cityOrTown || '' }}
+                @if (loc.casNumber) { · CAS {{ loc.casNumber }} }
+              </p>
+            }
+
+            <ul class="sections">
+              @for (s of facade.sections; track s.code) {
+                <li [class.is-saved]="facade.savedSections().has(s.code)">
+                  <span class="sec-code">{{ s.code }}</span>
+                  <span class="sec-name">{{ s.title }}</span>
+                  <span class="sec-state">{{ facade.savedSections().has(s.code) ? 'Captured' : 'Not captured' }}</span>
+                </li>
+              }
+            </ul>
+
+            @if (facade.blockers().length) {
+              <div class="note note--warn">
+                <strong>Can't be verified yet:</strong>
+                @for (b of facade.blockers(); track b.label) { <span class="block">{{ b.label }}: {{ b.hint }}</span> }
+              </div>
+            }
+
+            @if (facade.earlierNotes().length) {
+              <details class="history">
+                <summary>Earlier review notes ({{ facade.earlierNotes().length }})</summary>
+                <ul>
+                  @for (n of facade.earlierNotes(); track $index) {
+                    <li><span class="pill pill--grey">Round {{ n.round }}</span> {{ n.section ? 'Section ' + n.section + ':' : 'Overall:' }} {{ n.note }}</li>
+                  }
+                </ul>
+              </details>
+            }
+
+            <!-- Attachments -->
+            <h3 class="h3">Attachments <span class="muted">({{ d.attachments.length }})</span></h3>
+            @if (d.attachments.length === 0) {
+              <p class="muted">No files were attached.</p>
+            } @else {
+              <div class="files">
+                @for (a of d.attachments; track a.id) {
+                  <div class="file" [class.file--pending]="a.reviewStatus === 'PendingReview'" [class.file--rejected]="a.reviewStatus === 'Rejected'">
+                    <button type="button" class="file__thumb" [attr.aria-label]="'Preview ' + a.originalFileName" (click)="facade.openAttachment(a)">
+                      @if (isImage(a) && facade.thumbs()[a.id]) {
+                        <img [src]="facade.thumbs()[a.id]" alt="" />
+                      } @else {
+                        <i class="ph icon-xl" [class.ph-file-pdf]="a.contentType === 'application/pdf'" [class.ph-image]="isImage(a)"
+                           [class.ph-file]="!isImage(a) && a.contentType !== 'application/pdf'" aria-hidden="true"></i>
+                      }
+                    </button>
+                    <div class="file__meta">
+                      <strong>{{ humanise(a.category) }}</strong>
+                      <span class="muted">{{ a.originalFileName }} · {{ a.fileSizeBytes / 1024 | number: '1.0-0' }} KB</span>
+                      @switch (a.reviewStatus) {
+                        @case ('Verified') { <span class="pill pill--sage">Verified</span> }
+                        @case ('Rejected') { <span class="pill pill--red" [attr.title]="a.rejectionReason">Rejected</span> }
+                        @default {
+                          <span class="file__actions">
+                            <button type="button" class="btn btn--primary btn--sm" (click)="facade.reviewAttachment(a, true)">Verify</button>
+                            <button type="button" class="btn btn--danger btn--sm" (click)="facade.rejectingId.set(a.id)">Reject</button>
+                          </span>
+                        }
+                      }
+                      @if (facade.rejectingId() === a.id) {
+                        <span class="file__reject">
+                          <input class="input" placeholder="Why? The submitter sees this" aria-label="Rejection reason"
+                                 [value]="facade.rejectReason()" (input)="facade.rejectReason.set(value($event))" />
+                          <button type="button" class="btn btn--danger btn--sm" [disabled]="!facade.rejectReason().trim()" (click)="facade.reviewAttachment(a, false)">Reject file</button>
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="upload">
+              <select class="input select" aria-label="Document type" [value]="facade.uploadCategory()" (change)="facade.uploadCategory.set(value($event))">
+                @for (c of facade.uploadCategories; track c.value) { <option [value]="c.value">{{ c.label }}</option> }
+              </select>
+              <label class="btn btn--ghost" [class.is-busy]="facade.uploading()">
+                <i class="ph ph-upload-simple" aria-hidden="true"></i>
+                {{ facade.uploading() ? 'Uploading…' : 'Add a document' }}
+                <input type="file" class="sr-only" accept="image/*,application/pdf" [disabled]="facade.uploading()" (change)="facade.upload(file($event))" />
+              </label>
+              <span class="muted">Photos or PDF. Added files are marked as uploaded by you.</span>
+            </div>
+
+            <!-- Decision -->
+            @if (item.status === 'Submitted') {
+              <footer class="decide">
+                @if (facade.isOwnReport()) {
+                  <p class="note note--warn">You submitted this report, so another admin must review it.</p>
+                } @else if (!facade.returnOpen()) {
+                  <button type="button" class="btn btn--danger btn--lg" [disabled]="facade.busy()" (click)="facade.returnOpen.set(true)">
+                    <i class="ph ph-arrow-u-up-left" aria-hidden="true"></i> Return for corrections
+                  </button>
+                  <button type="button" class="btn btn--primary btn--lg" [disabled]="facade.busy() || facade.blockers().length > 0"
+                          [attr.title]="facade.blockers().length ? 'Required sections are missing: return it instead' : null"
+                          (click)="facade.verify()">
+                    <i class="ph ph-seal-check" aria-hidden="true"></i> Verify report
+                  </button>
+                } @else {
+                  <div class="return">
+                    <label for="return-reason"><strong>What needs fixing?</strong> <span class="muted">The submitter sees this at the top of the report.</span></label>
+                    <textarea id="return-reason" class="input" rows="3" maxlength="1000"
+                              placeholder="e.g. Vehicle B registration is missing and the sketch does not match the description."
+                              [value]="facade.returnReason()" (input)="facade.returnReason.set(value($event))"></textarea>
+
+                    <span class="lbl">Point to sections <span class="muted">(optional; they are flagged in the editor)</span></span>
+                    <div class="sec-notes">
+                      @for (s of facade.sections; track s.code) {
+                        @let n = facade.sectionNotes()[s.code];
+                        <div class="sec-note" [class.is-on]="n.on">
+                          <button type="button" class="chip" [class.chip--danger-on]="n.on" [attr.aria-pressed]="n.on" (click)="facade.toggleSectionNote(s.code)">
+                            {{ s.code }} · {{ s.title }}
+                          </button>
+                          @if (n.on) {
+                            <input class="input" maxlength="1000" [attr.aria-label]="'Note for section ' + s.code"
+                                   placeholder="What to fix in this section" [value]="n.note" (input)="facade.setSectionNote(s.code, value($event))" />
+                          }
+                        </div>
+                      }
+                    </div>
+
+                    <div class="return__actions">
+                      <button type="button" class="btn btn--ghost" [disabled]="facade.busy()" (click)="facade.returnOpen.set(false)">Back</button>
+                      <button type="button" class="btn btn--danger" [disabled]="facade.busy() || !facade.returnReason().trim()" (click)="facade.sendBack()">
+                        {{ facade.busy() ? 'Sending…' : 'Send back to ' + (item.submittedByName ?? 'submitter') }}
+                      </button>
+                    </div>
+                  </div>
+                }
+              </footer>
+            } @else if (item.status === 'Returned') {
+              <p class="note">
+                Waiting for {{ item.submittedByName ?? 'the submitter' }} to fix it ·
+                {{ item.isReworkOverdue ? 'deadline passed' : 'due ' + (item.expiresAtUtc | date: 'd MMM, HH:mm') }}.
+              </p>
+            }
+          }
+        } @else {
+          <div class="empty">Choose a report from the queue.</div>
+        }
+      </section>
+    </div>
+  }
+</div>
+
+<!-- Attachment preview -->
+@if (facade.preview(); as p) {
+  <div class="viewer" role="dialog" aria-modal="true" [attr.aria-label]="p.att.originalFileName">
+    <div class="viewer__bar">
+      <strong>{{ humanise(p.att.category) }}</strong>
+      <span class="muted">{{ p.att.originalFileName }}</span>
+      <a class="btn btn--ghost btn--sm" [href]="trusted(p.url)" [attr.download]="p.att.originalFileName">Download</a>
+      <button type="button" class="btn btn--ghost btn--sm" aria-label="Close preview" (click)="facade.closePreview()"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="viewer__body">
+      @if (isImage(p.att)) {
+        <img [src]="p.url" [alt]="p.att.originalFileName" />
+      } @else {
+        <iframe [src]="trusted(p.url)" [title]="p.att.originalFileName"></iframe>
+      }
+    </div>
+  </div>
+}
+
+<!-- Full CR1 form -->
+@if (facade.fullFormUrl(); as url) {
+  <div class="viewer" role="dialog" aria-modal="true" aria-label="Full CR1 form">
+    <div class="viewer__bar">
+      <strong>CR1 form · {{ facade.selected()?.marsId }}</strong>
+      <span class="muted">The same form the station prints, with everything captured so far.</span>
+      <button type="button" class="btn btn--ghost btn--sm" aria-label="Close form" (click)="facade.closeFullForm()"><i class="ph ph-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="viewer__body">
+      <iframe [src]="trusted(url)" title="Full CR1 form"></iframe>
+    </div>
+  </div>
+}

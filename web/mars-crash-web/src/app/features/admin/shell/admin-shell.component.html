@@ -1,37 +1,41 @@
 <div class="layout">
   <aside class="side">
-    <nav class="side__nav card" aria-label="Admin">
+    <nav class="side__nav" aria-label="Admin">
+      <span class="side__group">Overview</span>
       <a routerLink="/admin" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
-        <i class="ph ph-squares-four" aria-hidden="true"></i>
-        Command centre
+        <i class="ph ph-squares-four" aria-hidden="true"></i> Command centre
       </a>
-      <a routerLink="/admin/review" routerLinkActive="is-active">
-        <i class="ph ph-check-square" aria-hidden="true"></i>
-        Review queue
-        @if (store.pendingCount()) { <span class="badge badge--amber">{{ store.pendingCount() }}</span> }
+
+      <span class="side__group">Work</span>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin/review" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+          <i class="ph ph-seal-check" aria-hidden="true"></i> Report review
+          @if (store.reviewCount()) { <span class="badge badge--amber">{{ store.reviewCount() }}</span> }
+        </a>
+      }
+      <a routerLink="/admin/review/uploads" routerLinkActive="is-active">
+        <i class="ph ph-images" aria-hidden="true"></i> Uploads
+        @if (store.pendingCount()) { <span class="badge">{{ store.pendingCount() }}</span> }
       </a>
       <a routerLink="/admin/transfers" routerLinkActive="is-active">
-        <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
-        Station transfers
+        <i class="ph ph-arrows-left-right" aria-hidden="true"></i> Transfers
         @if (store.transferCount()) { <span class="badge">{{ store.transferCount() }}</span> }
       </a>
-      <a routerLink="/reports">
-        <i class="ph ph-file-text" aria-hidden="true"></i>
-        All reports
-      </a>
+
       @if (auth.isAdmin()) {
+        <span class="side__group">Manage</span>
         <a routerLink="/admin/users" routerLinkActive="is-active">
-          <i class="ph ph-users" aria-hidden="true"></i>
-          Users &amp; access
+          <i class="ph ph-users" aria-hidden="true"></i> Users &amp; access
+        </a>
+        <a routerLink="/admin/stations" routerLinkActive="is-active">
+          <i class="ph ph-police-car" aria-hidden="true"></i> Stations
         </a>
       }
     </nav>
 
-    <section class="scope">
-      <p class="eyebrow scope__eyebrow">Your access</p>
-      <strong class="scope__title">{{ roleLabel() }}</strong>
-      <p class="scope__text">{{ scopeText() }}</p>
-    </section>
+    <p class="side__scope" [attr.title]="scopeText()">
+      <i class="ph ph-shield-check" aria-hidden="true"></i> {{ roleLabel() }}
+    </p>
   </aside>
 
   <main class="content">

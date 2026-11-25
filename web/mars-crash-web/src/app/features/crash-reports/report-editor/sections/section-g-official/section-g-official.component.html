@@ -219,19 +219,52 @@
     <div class="fin-text">
       <strong>Finalise &amp; generate the official CR1 record</strong>
       @if (!facade.store.isLocked()) {
-        <span>Submitting checks CR1 Rules 10 &amp; 11, stops the 3-day expiry timer, and routes the report to the reporting station when needed (Rule 28).</span>
+        <span>Submitting checks CR1 Rules 10 &amp; 11, stops the 3-day expiry timer, sends the report to an admin of your area for review, and routes it to the reporting station when needed (Rule 28).</span>
       } @else {
         <span>This report is locked. Download the official CR1 PDF below.</span>
       }
     </div>
+
+    @if (!facade.store.isLocked()) {
+      @let blockers = facade.store.submitBlockers();
+      @if (blockers.length > 0) {
+        <div class="submit-checklist" role="region" aria-label="Still needed before submitting">
+          <strong>
+            <i class="ph ph-list-checks icon-sm" aria-hidden="true"></i>
+            Still needed before you can submit ({{ blockers.length }})
+          </strong>
+          <ul>
+            @for (b of blockers; track b.label) {
+              <li>
+                <button type="button" class="blocker-link" (click)="facade.goToSection(b.section)">
+                  <span class="blocker-code">{{ b.section }}</span>
+                  <span class="blocker-text">
+                    <span class="blocker-label">{{ b.label }}</span>
+                    <span class="blocker-hint">{{ b.hint }}</span>
+                  </span>
+                  <i class="ph ph-caret-right icon-sm" aria-hidden="true"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      } @else {
+        <p class="submit-ready">
+          <i class="ph ph-check-circle icon-sm" aria-hidden="true"></i>
+          Everything CR1 Rules 10 &amp; 11 require is captured. Ready to submit.
+        </p>
+      }
+    }
 
     <div class="fin-actions">
       @if (!facade.store.isLocked()) {
         <button type="button" class="btn-cancel" [class.on]="facade.showCancelBox()" (click)="facade.showCancelBox.set(!facade.showCancelBox())">
           Cancel report (Rule 31)
         </button>
-        <button type="button" class="btn-save" [disabled]="facade.store.savingSection() === 'G'" (click)="facade.submitReport()">
-          {{ facade.store.savingSection() === 'G' ? 'Submitting…' : 'Submit official CR1 report' }}
+        <button type="button" class="btn-save" [disabled]="facade.store.savingSection() === 'G' || facade.store.submitBlockers().length > 0"
+                [attr.title]="facade.store.submitBlockers().length > 0 ? 'Complete the items listed above first' : null"
+                (click)="facade.submitReport()">
+          {{ facade.store.savingSection() === 'G' ? 'Submitting…' : facade.store.report()?.status === 'Returned' ? 'Submit corrected report' : 'Submit official CR1 report' }}
         </button>
       } @else {
         <button type="button" class="btn-save" (click)="facade.store.downloadPdf(false)">

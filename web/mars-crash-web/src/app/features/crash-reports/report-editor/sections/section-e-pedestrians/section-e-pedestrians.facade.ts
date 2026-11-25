@@ -1,7 +1,9 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { LookupService } from '../../../../../core/services/lookup.service';
-import { DialogService } from '../../../../../core/ui/dialog.service';
-import { CrashReportStore } from '../../../store/crash-report.store';
+import { LookupService } from '@core/api/lookup.service';
+import { DialogService } from '@core/ui/dialog.service';
+import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
+import { toInt, joinLines, splitLines } from '../form-values';
+import { CodeOption, ID_TYPES } from '../cr1-options';
 
 export type PedestrianRole = 'Pedestrian' | 'Bicyclist';
 
@@ -42,11 +44,6 @@ export interface PedestrianFormModel {
   pedestrianManoeuvreCode: string;
 }
 
-export interface CodeOption {
-  code: string;
-  label: string;
-}
-
 @Injectable()
 export class SectionEPedestriansFacade {
   readonly store = inject(CrashReportStore);
@@ -66,7 +63,7 @@ export class SectionEPedestriansFacade {
 
   // ── CR1 option lists (pages 3 & 4, codes as printed) ──
   readonly roles: PedestrianRole[] = ['Pedestrian', 'Bicyclist'];
-  readonly idTypes = ['SA ID', 'Passport', 'Other'];
+  readonly idTypes = ID_TYPES;
   readonly populationGroups: CodeOption[] = [
     { code: '1', label: 'Black African' }, { code: '2', label: 'Coloured' }, { code: '3', label: 'Indian / Asian' },
     { code: '4', label: 'White' }, { code: '98', label: 'Other' }, { code: '99', label: 'Unknown' },
@@ -111,6 +108,8 @@ export class SectionEPedestriansFacade {
       const existing = this.store.report()?.persons?.filter(p => p.role === 'Pedestrian' || p.role === 'Bicyclist');
       if (!existing) return;
       untracked(() => {
+        // Unsaved typing wins over a reload (e.g. the reload after an upload): never overwrite it.
+        if (this.store.dirtySections().includes('E')) return;
         this.persons.set(existing.map((p: any) => {
           const d = p.pedestrianDetails ?? {};
           const [home1, home2] = splitLines(p.residentialAddress);
@@ -243,19 +242,4 @@ export class SectionEPedestriansFacade {
       clothingColourCode: '1', clothingOther: '', pedestrianManoeuvreCode: '1',
     };
   }
-}
-
-function toInt(value: string): number | null {
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) ? n : null;
-}
-/** The form has two lines where the API keeps one text field; lines are joined with a newline. */
-function joinLines(...lines: string[]): string | null {
-  const text = lines.map(l => l.trim()).filter(Boolean).join('\n');
-  return text || null;
-}
-
-function splitLines(value: string | null | undefined): [string, string] {
-  const [first = '', ...rest] = String(value ?? '').split('\n');
-  return [first, rest.join(' ')];
 }

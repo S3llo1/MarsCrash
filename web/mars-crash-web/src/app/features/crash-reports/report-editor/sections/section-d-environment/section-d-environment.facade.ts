@@ -1,10 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { CrashReportStore } from '../../../store/crash-report.store';
-
-export interface CodeOption {
-  code: string;
-  label: string;
-}
+import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
+import { CodeOption } from '../cr1-options';
 
 export interface EnvironmentFormModel {
   lightConditionCode: string;
@@ -138,6 +134,8 @@ export class SectionDEnvironmentFacade {
       const env = this.store.report()?.environment as any;
       if (!env) return;
       untracked(() => {
+        // Unsaved typing wins over a reload (e.g. the reload after an upload): never overwrite it.
+        if (this.store.dirtySections().includes('D')) return;
         const d = this.empty();
         this.form.set({
           lightConditionCode: env.lightConditionCode ?? d.lightConditionCode,
@@ -206,12 +204,13 @@ export class SectionDEnvironmentFacade {
   }
 
   async save(canvas: HTMLCanvasElement): Promise<void> {
+    // Read the form before uploading: the upload reloads the report, which must not change what gets saved.
+    const f = this.form();
     if (this.hasSketchDrawn()) {
       const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/png'));
       if (blob) await this.store.uploadAttachment(blob, 'accident-sketch.png', 'AccidentSketch');
     }
 
-    const f = this.form();
     await this.store.saveSection('D', {
       trafficControlTypeCode: f.trafficControlTypeCode,
       trafficControlSpecify: f.trafficControlSpecify || null,

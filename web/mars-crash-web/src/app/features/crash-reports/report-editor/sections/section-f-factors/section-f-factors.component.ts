@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { CrBoxesComponent } from '../../../../../shared/components/cr-boxes/cr-boxes.component';
+import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
 import { SectionFFactorsFacade } from './section-f-factors.facade';
 
 @Component({

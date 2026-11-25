@@ -130,3 +130,119 @@ export interface OfficeAssigned {
   role: string;
   scopeLevel: string;
 }
+
+/** SAPS station or metro police / traffic office (admin › Stations). */
+export type OfficeType = 'Saps' | 'Mmt';
+
+export interface AdminOffice {
+  id: string;
+  stationCode: string;
+  name: string;
+  officeType: OfficeType;
+  isActive: boolean;
+  districtId: string;
+  districtName: string;
+  provinceId: number;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface AdminOfficeQuery {
+  search?: string;
+  provinceId?: number | null;
+  type?: OfficeType | null;
+  includeInactive?: boolean;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface SaveOfficeRequest {
+  name: string;
+  officeType: OfficeType;
+  districtId: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+// ───────────── Report review (every submission is reviewed by an admin of the area) ─────────────
+
+export type ReviewStatus = 'Submitted' | 'Returned' | 'Verified';
+export type SubmitterKind = 'All' | 'Citizen' | 'Officer';
+
+export interface ReviewQueueQuery {
+  status: ReviewStatus;
+  submittedBy: SubmitterKind;
+  officerId?: string | null;
+  search?: string;
+  page: number;
+  pageSize: number;
+}
+
+export interface ReviewCaptureSummary {
+  sectionsSaved: number;
+  vehicles: number;
+  drivers: number;
+  passengers: number;
+  pedestrians: number;
+  fatal: number;
+  serious: number;
+  slight: number;
+  factors: number;
+  witnesses: number;
+  attachments: number;
+  attachmentsPending: number;
+  attachmentsRejected: number;
+  hasSketch: boolean;
+  hasLocation: boolean;
+}
+
+export interface ReviewQueueItem {
+  id: string;
+  marsId: string;
+  paperBookBarcode?: string | null;
+  status: string;
+  reviewRound: number;
+  submittedAtUtc?: string | null;
+  submittedByUserId?: string | null;
+  submittedByName?: string | null;
+  submittedByCitizen: boolean;
+  stationName?: string | null;
+  districtName?: string | null;
+  expiresAtUtc?: string | null;
+  isReworkOverdue: boolean;
+  summary: ReviewCaptureSummary;
+}
+
+export interface ReviewQueueCounts {
+  awaitingReview: number;
+  returned: number;
+  reworkOverdue: number;
+  verified: number;
+}
+
+export interface ReviewQueuePage extends Paged<ReviewQueueItem> {
+  counts: ReviewQueueCounts;
+}
+
+export interface ReviewSubmitter {
+  userId: string;
+  name: string;
+  reports: number;
+}
+
+export interface ReviewNoteRequest {
+  section: string | null;
+  note: string;
+}
+
+export interface ReturnForReworkRequest {
+  reason: string;
+  notes: ReviewNoteRequest[];
+}
+
+export interface ReviewDecision {
+  id: string;
+  marsId: string;
+  status: string;
+  expiresAtUtc?: string | null;
+}

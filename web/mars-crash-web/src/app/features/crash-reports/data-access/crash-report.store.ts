@@ -1,37 +1,10 @@
 import { computed, inject } from '@angular/core';
 import { signalStore, withComputed, withMethods, withState, patchState } from '@ngrx/signals';
-import { CrashReportStatus, SectionCode } from '../../../core/models/mars-crash.models';
-import { CrashReportApiService } from '../../../core/services/crash-report-api.service';
-import { problemMessage } from '../../../core/services/admin-api.service';
+import { CrashReportDetail, SectionCode } from '@core/models/mars-crash.models';
+import { CrashReportApiService } from '@core/api/crash-report-api.service';
+import { problemMessage } from '@core/api/problem-message';
+import { ToastService } from '@core/ui/toast.service';
 
-export interface CrashReportDetail {
-  id: string;
-  marsId: string;
-  paperBookBarcode?: string;
-  reporterIdNumber: string;
-  status: CrashReportStatus;
-  provinceId: number;
-  districtId?: string;
-  occurredAtStationId?: string;
-  reportedAtOfficeId?: string;
-  expiresAtUtc?: string;
-  createdAtUtc: string;
-  updatedAtUtc?: string;
-  submittedAtUtc?: string;
-  cancelledAtUtc?: string;
-  cancelledReason?: string;
-  requiresOfficerVerification?: boolean;
-  requiresChocorEscalation?: boolean;
-  sectionProgress: Array<{ section: SectionCode; isSaved: boolean; lastSavedAtUtc?: string }>;
-  location?: any;
-  environment?: any;
-  officialReview?: any;
-  vehicles: any[];
-  persons: any[];
-  contributoryFactors: any[];
-  witnesses: any[];
-  attachments: any[];
-}
 
 interface CrashReportState {
   report: CrashReportDetail | null;
@@ -64,7 +37,8 @@ export const CrashReportStore = signalStore(
   withComputed((store) => ({
     isLocked: computed(() => {
       const st = store.report()?.status;
-      return st === 'Submitted' || st === 'Expired' || st === 'Cancelled';
+      // Returned reports are open again so the submitter can fix what the reviewer listed.
+      return st === 'Submitted' || st === 'Verified' || st === 'Expired' || st === 'Cancelled';
     }),
     savedVehicles: computed(() => store.report()?.vehicles ?? []),
     casualtySummary: computed(() => {
@@ -80,9 +54,30 @@ export const CrashReportStore = signalStore(
       const prog = store.report()?.sectionProgress ?? [];
       return new Set(prog.filter(p => p.isSaved).map(p => p.section));
     }),
+    /** When each section was last saved (for "Saved 14:32" in the section list). */
+    lastSavedAt: computed(() => {
+      const map = new Map<SectionCode, string>();
+      for (const p of store.report()?.sectionProgress ?? []) if (p.isSaved && p.lastSavedAtUtc) map.set(p.section, p.lastSavedAtUtc);
+      return map;
+    }),
+    /** While returned: the reviewer's notes for this round (overall first, then by section). */
+    reworkNotes: computed(() => {
+      const r = store.report();
+      if (r?.status !== 'Returned') return [];
+      return (r.reviewNotes ?? [])
+        .filter(n => n.round === r.reviewRound)
+        .sort((a, b) => (a.section ?? '').localeCompare(b.section ?? ''));
+    }),
+    /** Sections the reviewer flagged in this round. */
+    reworkSections: computed(() => {
+      const r = store.report();
+      if (r?.status !== 'Returned') return new Set<SectionCode>();
+      return new Set((r.reviewNotes ?? []).filter(n => n.round === r.reviewRound && n.section).map(n => n.section!));
+    }),
+    /** What still stops submission, worked out by the server with the same rules as Submit. */
+    submitBlockers: computed(() => store.report()?.submitBlockers ?? []),
   })),
-  withMethods((store, api = inject(CrashReportApiService)) => {
-    /** Re-read the open report after any change. */
+  withMethods((store, api = inject(CrashReportApiService), toast = inject(ToastService)) => {
     const refresh = async (id: string): Promise<void> => {
       patchState(store, { report: await api.getReportById(id) });
     };
@@ -131,12 +126,12 @@ export const CrashReportStore = signalStore(
         patchState(store, { savingSection: section, error: null, bannerMessage: null });
         try {
           await api.saveSection(id, section, payload);
+          // Saved: the section is clean before the reload, so its form shows exactly what the server stored.
+          patchState(store, { dirtySections: store.dirtySections().filter(s => s !== section) });
           await refresh(id);
-          patchState(store, {
-            savingSection: null,
-            dirtySections: store.dirtySections().filter(s => s !== section),
-            bannerMessage: `Section ${section} saved successfully.`,
-          });
+          patchState(store, { savingSection: null });
+          // Routine confirmation: a toast, not a dialog to dismiss seven times per report.
+          toast.success(`Section ${section} saved`);
           return true;
         } catch (err) {
           patchState(store, { savingSection: null, error: problemMessage(err, `Failed to save Section ${section}.`) });
@@ -179,7 +174,7 @@ export const CrashReportStore = signalStore(
           patchState(store, {
             savingSection: null,
             dirtySections: [],
-            bannerMessage: 'CR1 Report submitted and locked! Official PDF is ready.',
+            bannerMessage: 'CR1 report submitted. An admin of your area will review it; you will see here if anything needs fixing.',
           });
           return true;
         } catch (err: any) {

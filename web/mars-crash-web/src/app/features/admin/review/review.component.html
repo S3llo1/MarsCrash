@@ -1,9 +1,12 @@
 <div class="page">
   <div class="crumbs">
-    <a routerLink="/admin">← Command centre</a>
-    <span class="sep">/</span>
     <h1 class="page-title">Review queue</h1>
-    @if (store.pendingCount()) { <span class="pill pill--amber">{{ store.pendingCount() }} waiting</span> }
+    <nav class="tabs" aria-label="What to review">
+      @if (auth.isAdmin()) { <a class="tab" routerLink="/admin/review">Reports</a> }
+      <a class="tab tab--on" routerLink="/admin/review/uploads" aria-current="page">
+        Uploads @if (store.pendingCount()) { <span class="pill pill--amber">{{ store.pendingCount() }}</span> }
+      </a>
+    </nav>
 
     <div class="tools">
       <label class="search">

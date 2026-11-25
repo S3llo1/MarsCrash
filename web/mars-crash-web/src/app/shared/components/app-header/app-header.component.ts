@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth.service';
+import { AuthService } from '@core/auth/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -42,7 +42,7 @@ export class AppHeaderComponent {
 
   signOut(): void {
     this.closeMenu();
-    this.auth.logout();
+    void this.auth.logout();
   }
 
   @HostListener('document:click', ['$event'])

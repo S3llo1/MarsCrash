@@ -10,7 +10,7 @@
   border-radius: 12px;
   overflow: hidden;
   color: var(--cr-ink);
-  font-family: Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.8rem;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.04);
 }
@@ -118,7 +118,7 @@
   border: 1px solid var(--cr-box-border);
   border-radius: 3px;
   color: #fff;
-  font: 700 0.78rem 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+  font: 700 0.78rem var(--font-mono);
   transition: background-color 120ms ease, border-color 120ms ease;
 
   &:not(:empty) {
@@ -185,20 +185,20 @@ button.tick {
 .cr1-actions {
   display: flex;
   justify-content: flex-end;
-  padding: 0.75rem 1rem;
+  padding: 0.6rem 0.9rem;
   margin-top: 0.4rem;
   background: var(--cr-paper-deep);
   border-top: 1px solid var(--cr-line);
 }
 .btn-save {
-  height: 2.25rem;
-  padding: 0 1.25rem;
+  height: var(--ui-control-h);
+  padding: 0 1rem;
   background: var(--cr-accent);
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--ui-radius-control);
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: var(--ui-text);
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.12);
@@ -216,14 +216,14 @@ button.tick {
   align-items: center;
   gap: 0.4rem;
   flex: none;
-  height: 2.1rem;
-  padding: 0 0.8rem;
+  height: var(--ui-control-h-sm);
+  padding: 0 0.7rem;
   background: #fff;
   border: 1px dashed var(--cr-box-border);
-  border-radius: 8px;
+  border-radius: 7px;
   color: var(--cr-ink);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease;
@@ -271,7 +271,7 @@ button.tick {
   border: 1px solid var(--cr-box-border);
   border-radius: 0;
   color: var(--cr-ink);
-  font: 600 0.8rem 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+  font: 600 0.8rem var(--font-mono);
   text-transform: uppercase;
   cursor: pointer;
 
@@ -488,7 +488,7 @@ button.tick {
   background: var(--cr-accent);
   border-radius: 4px;
   color: #fff;
-  font: 700 0.85rem 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+  font: 700 0.85rem var(--font-mono);
 }
 .sub {
   margin-left: 0.35rem;
@@ -581,16 +581,16 @@ button.tick {
   --cr-paper-deep: #d2ddc6;   // side strips, footers
   --cr-tan: #f0e4c8;          // instruction bars, highlighted labels
   --cr-line: #c2cfb4;         // dividers, panel outlines
-  --cr-accent: #2f5a3c;       // deep form green — focus, ticks, primary buttons
-  --cr-ink: #1c2619;
-  --cr-label: #2f3a2b;
-  --cr-muted: #5d6857;
-  --cr-box-border: #8d9a82;   // cell outlines
+  --cr-accent: var(--ui-green); // deep form green — focus, ticks, primary buttons
+  --cr-ink: var(--ui-ink);
+  --cr-label: var(--ui-label);
+  --cr-muted: var(--ui-muted);
+  --cr-box-border: var(--ui-field-border); // cell outlines
   --cr-box-border-hover: #5f6d55;
-  --cr-amber: #b45309;
-  --cr-red: #9b2c22;
+  --cr-amber: var(--ui-amber);
+  --cr-red: var(--ui-red);
   --cr-ring: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent);
 
   color: var(--cr-ink);
-  font-family: Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }

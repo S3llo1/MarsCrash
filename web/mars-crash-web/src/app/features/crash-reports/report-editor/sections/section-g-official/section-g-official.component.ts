@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { CrBoxesComponent } from '../../../../../shared/components/cr-boxes/cr-boxes.component';
+import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
 import { SectionGOfficialFacade } from './section-g-official.facade';
-import { SignaturePadComponent } from '../../../../../shared/components/signature-pad/ignature-pad.component';
+import { SignaturePadComponent } from '@shared/components/signature-pad/signature-pad.component';
 
 @Component({
   selector: 'app-section-g-official',

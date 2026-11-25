@@ -1,10 +1,14 @@
-import { Injectable, computed, effect, inject, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { ReportEventsService } from '@core/realtime/report-events.service';
+import { ReportChangedEvent } from '@core/models/mars-crash.models';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth.service';
-import { LookupService } from '../../../core/services/lookup.service';
-import { SectionCode } from '../../../core/models/mars-crash.models';
-import { CrashReportStore } from '../store/crash-report.store';
-import { DialogService } from '../../../core/ui/dialog.service';
+import { AuthService } from '@core/auth/auth.service';
+import { LookupService } from '@core/api/lookup.service';
+import { SectionCode } from '@core/models/mars-crash.models';
+import { CrashReportStore } from '../data-access/crash-report.store';
+import { DialogService } from '@core/ui/dialog.service';
 
 export type ExpiryTone = 'ok' | 'warn' | 'danger';
 
@@ -15,6 +19,28 @@ export class CrashReportContainerFacade {
   private readonly lookup = inject(LookupService);
   private readonly router = inject(Router);
   private readonly dialog = inject(DialogService);
+  private readonly realtime = inject(ReportEventsService);
+
+  /** The latest change someone else made to this report while it is open (null = none). */
+  readonly externalChange = signal<ReportChangedEvent | null>(null);
+  readonly reloading = signal(false);
+
+  readonly externalChangeText = computed(() => {
+    const e = this.externalChange();
+    if (!e) return null;
+    const what: Record<ReportChangedEvent['change'], string> = {
+      Created: 'created this report',
+      SectionSaved: 'saved changes to this report',
+      Submitted: 'submitted this report',
+      Cancelled: 'cancelled this report',
+      DraftExtended: 'extended this draft',
+      FatalUpdated: 'updated a casualty to fatal',
+      AttachmentUploaded: 'added an attachment',
+      Verified: 'verified this report',
+      Returned: 'returned this report for corrections',
+    };
+    return `Someone else ${what[e.change] ?? 'changed this report'}.`;
+  });
 
   readonly sections: Array<{ code: SectionCode; title: string }> = [
     { code: 'A', title: 'Header & Location' },
@@ -46,7 +72,16 @@ export class CrashReportContainerFacade {
   });
 
   constructor() {
-    // Store messages → central popups (saves, submit, cancel, uploads, failures)
+    // Live: another officer (or the phone) changed this report while it is open.
+    this.realtime.changes$
+      .pipe(
+        filter(e => e.id === this.store.report()?.id),
+        filter(e => !e.byUserId || e.byUserId !== this.auth.user()?.id),
+        takeUntilDestroyed(),
+      )
+      .subscribe(e => this.externalChange.set(e));
+
+    // Store messages → central popups (submit, cancel, uploads, failures); section saves use a toast.
     effect(() => {
       const msg = this.store.bannerMessage();
       if (msg) untracked(() => void this.dialog.success(msg));
@@ -60,6 +95,48 @@ export class CrashReportContainerFacade {
   async init(reportId: string): Promise<void> {
     await this.lookup.ensureLoaded();
     await this.store.load(reportId);
+  }
+
+  /**
+   * Before leaving the report (back to the list, a header link, browser back): asks when any section has
+   * unsaved changes. A signed-out officer is let through, as they could not save anyway.
+   */
+  async confirmLeave(): Promise<boolean> {
+    const dirty = this.store.dirtySections();
+    if (dirty.length === 0 || !this.auth.isAuthenticated()) return true;
+    const list = [...dirty].sort().join(', ');
+    const leave = await this.dialog.confirm({
+      kind: 'warning',
+      title: dirty.length === 1 ? `Section ${list} has unsaved changes` : `Sections ${list} have unsaved changes`,
+      text: 'If you leave this report now, those changes are lost. Stay and save each section first to keep them.',
+      confirmText: 'Leave without saving',
+      cancelText: 'Stay',
+    });
+    if (leave) for (const s of dirty) this.store.clearDirty(s);
+    return leave;
+  }
+
+  /** Loads the latest version. Unsaved sections are lost, so it asks first when there are any. */
+  async reloadLatest(): Promise<void> {
+    const id = this.store.report()?.id;
+    if (!id || this.reloading()) return;
+    if (this.store.dirtySections().length > 0) {
+      const ok = await this.dialog.confirm({
+        kind: 'warning',
+        title: 'Load the latest version?',
+        text: 'Your unsaved changes in this report will be replaced by the version that was just saved.',
+        confirmText: 'Load latest',
+        cancelText: 'Keep editing',
+      });
+      if (!ok) return;
+    }
+    this.reloading.set(true);
+    try {
+      await this.store.load(id);
+      this.externalChange.set(null);
+    } finally {
+      this.reloading.set(false);
+    }
   }
 
   async selectSection(code: SectionCode): Promise<void> {

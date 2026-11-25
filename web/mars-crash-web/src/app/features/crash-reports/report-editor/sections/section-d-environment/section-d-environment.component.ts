@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { CrBoxesComponent } from '../../../../../shared/components/cr-boxes/cr-boxes.component';
-import { DialogService } from '../../../../../core/ui/dialog.service';
+import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
+import { DialogService } from '@core/ui/dialog.service';
 import { SectionDEnvironmentFacade } from './section-d-environment.facade';
 
 const SKETCH_W = 1200;

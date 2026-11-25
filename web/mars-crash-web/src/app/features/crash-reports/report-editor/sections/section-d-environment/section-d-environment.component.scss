@@ -1,4 +1,4 @@
-@use '../../../../../shared/sections/cr1-form';
+@use '../../../../../shared/styles/cr1-form';
 
 // ── Three columns of option groups, like CR1 page 2 ──
 .env-cols {
@@ -53,7 +53,7 @@
   background: var(--cr-accent);
   border-radius: 4px;
   color: #fff;
-  font: 700 0.78rem 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+  font: 700 0.78rem var(--font-mono);
 }
 
 // ── Accident sketch ──
@@ -132,7 +132,7 @@
     outline: 0;
     resize: vertical;
     color: var(--cr-ink);
-    font: 500 0.85rem/var(--line) Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
+    font: 500 0.85rem/var(--line) var(--font-sans);
   }
 }
 

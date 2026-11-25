@@ -1,4 +1,4 @@
-@use '../../../shared/sections/cr1-form' as theme;
+@use '../../../shared/styles/cr1-form' as theme;
 
 :host { @include theme.tokens; display: block; }
 

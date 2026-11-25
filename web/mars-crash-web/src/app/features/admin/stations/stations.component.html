@@ -1,0 +1,189 @@
+<div class="page">
+  <div class="head">
+    <div>
+      <p class="eyebrow">Jurisdictions · CR1 Rule 6</p>
+      <h1 class="page-title">Stations</h1>
+      <p class="muted">SAPS stations and metro police / traffic offices used to route reports. Deactivate closed offices — reports keep their history.</p>
+    </div>
+    <button type="button" class="btn btn--primary" (click)="open(null)">
+      <i class="ph ph-plus" aria-hidden="true"></i>
+      Add station
+    </button>
+  </div>
+
+  <div class="tools">
+    <label class="search">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" placeholder="Name, code or municipality" aria-label="Search stations"
+             [value]="search()" (input)="onSearch(value($event))" />
+    </label>
+    <select class="input input--select" aria-label="Province" (change)="setFilter(() => provinceId.set(+value($event) || null))">
+      <option value="">All provinces</option>
+      @for (p of provinces(); track p.id) { <option [value]="p.id" [selected]="p.id === provinceId()">{{ p.name }}</option> }
+    </select>
+    <select class="input input--select" aria-label="Office type" (change)="setFilter(() => type.set($any(value($event)) || null))">
+      @for (t of types; track t.label) { <option [value]="t.value ?? ''" [selected]="t.value === type()">{{ t.label }}</option> }
+    </select>
+    <label class="check">
+      <input type="checkbox" [checked]="includeInactive()" (change)="setFilter(() => includeInactive.set(!includeInactive()))" />
+      Show deactivated
+    </label>
+  </div>
+
+  @if (error(); as err) {
+    <div class="alert" role="alert"><i class="ph ph-warning-circle" aria-hidden="true"></i> {{ err }}</div>
+  }
+
+  <div class="card table-card">
+    @if (loading() && rows().length === 0) {
+      <div class="empty"><span class="spinner" aria-hidden="true"></span><span>Loading stations…</span></div>
+    } @else if (rows().length === 0) {
+      <div class="empty">
+        <i class="ph ph-police-car icon-xl" aria-hidden="true"></i>
+        <strong>No stations match</strong>
+        <span>Try another search or province.</span>
+      </div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Station</th>
+            <th>Type</th>
+            <th>Municipality</th>
+            <th>Location</th>
+            <th class="end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (o of rows(); track o.id) {
+            <tr [class.is-inactive]="!o.isActive">
+              <td>
+                <strong>{{ o.name }}</strong>
+                <span class="ref">{{ o.stationCode }}</span>
+              </td>
+              <td>
+                <span class="pill" [class.pill--sage]="o.officeType === 'Saps'" [class.pill--amber]="o.officeType === 'Mmt'">
+                  {{ o.officeType === 'Saps' ? 'SAPS' : 'Metro / traffic' }}
+                </span>
+                @if (!o.isActive) { <span class="pill pill--grey">Deactivated</span> }
+              </td>
+              <td>{{ o.districtName }}</td>
+              <td>
+                @if (mapLink(o); as link) {
+                  <a class="map-link" [href]="link" target="_blank" rel="noopener">
+                    <i class="ph ph-map-pin icon-sm" aria-hidden="true"></i>
+                    {{ o.latitude | number: '1.4-4' }}, {{ o.longitude | number: '1.4-4' }}
+                  </a>
+                } @else {
+                  <span class="missing">No co-ordinates</span>
+                }
+              </td>
+              <td class="end">
+                <button type="button" class="btn btn--ghost btn--sm" (click)="open(o)">
+                  <i class="ph ph-pencil-simple icon-sm" aria-hidden="true"></i> Edit
+                </button>
+                <button type="button" class="btn btn--sm" [class.btn--danger]="o.isActive" [class.btn--ghost]="!o.isActive" (click)="toggleActive(o)">
+                  {{ o.isActive ? 'Deactivate' : 'Reactivate' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <nav class="pager ui-pager" aria-label="Station pages">
+        <span class="ui-pager-range muted">
+          <b>{{ firstRow() }}–{{ lastRow() }}</b> of <b>{{ total() }}</b> station{{ total() === 1 ? '' : 's' }}
+        </span>
+        <label class="ui-pager-size muted">
+          Rows per page
+          <select [value]="pageSize()" (change)="setPageSize(+value($event))">
+            @for (n of pageSizes; track n) { <option [value]="n" [selected]="n === pageSize()">{{ n }}</option> }
+          </select>
+        </label>
+        <div class="ui-pager-pages">
+          <button type="button" class="ui-pager-btn" aria-label="Previous page" [disabled]="page() <= 1" (click)="goTo(page() - 1)">
+            <i class="ph ph-caret-left icon-sm" aria-hidden="true"></i>
+          </button>
+          @for (p of pageNumbers(); track $index) {
+            @if (p === null) {
+              <span class="ui-pager-gap" aria-hidden="true">…</span>
+            } @else {
+              <button type="button" class="ui-pager-btn" [class.active]="p === page()" [attr.aria-current]="p === page() ? 'page' : null" (click)="goTo(p)">{{ p }}</button>
+            }
+          }
+          <button type="button" class="ui-pager-btn" aria-label="Next page" [disabled]="page() >= pages()" (click)="goTo(page() + 1)">
+            <i class="ph ph-caret-right icon-sm" aria-hidden="true"></i>
+          </button>
+        </div>
+      </nav>
+    }
+  </div>
+</div>
+
+<!-- Add / edit drawer -->
+@if (form(); as f) {
+  <div class="drawer-backdrop"></div>
+  <aside class="drawer card" role="dialog" aria-modal="true" aria-labelledby="station-editor-title">
+    <div class="drawer__head">
+      <h2 id="station-editor-title">{{ f.id ? 'Edit station' : 'Add station' }}</h2>
+      <button type="button" class="drawer__close" aria-label="Close" (click)="close()">
+        <i class="ph ph-x icon-lg" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="drawer__body">
+      <label class="field">
+        <span class="field__label">Name</span>
+        <input class="input" placeholder="e.g. Sandton SAPS" [value]="f.name" (input)="patch({ name: value($event) })" />
+      </label>
+
+      <div class="field">
+        <span class="field__label">Type</span>
+        <div class="seg" role="group" aria-label="Office type">
+          <button type="button" class="chip" [class.chip--on]="f.officeType === 'Saps'" (click)="patch({ officeType: 'Saps' })">SAPS station</button>
+          <button type="button" class="chip" [class.chip--on]="f.officeType === 'Mmt'" (click)="patch({ officeType: 'Mmt' })">Metro police / traffic</button>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="field__label">Province</span>
+        <select class="input input--select" (change)="onProvince(+value($event) || null)">
+          <option value="">Choose a province</option>
+          @for (p of provinces(); track p.id) { <option [value]="p.id" [selected]="p.id === f.provinceId">{{ p.name }}</option> }
+        </select>
+      </label>
+
+      <label class="field">
+        <span class="field__label">District / metro municipality</span>
+        <select class="input input--select" [disabled]="!f.provinceId" (change)="patch({ districtId: value($event) })">
+          <option value="">{{ f.provinceId ? 'Choose a municipality' : 'Choose a province first' }}</option>
+          @for (d of districts(); track d.id) { <option [value]="d.id" [selected]="d.id === f.districtId">{{ d.name }}</option> }
+        </select>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Latitude</span>
+          <input class="input mono" inputmode="decimal" placeholder="-26.1073" [value]="f.latitude" (input)="patch({ latitude: value($event) })" />
+        </label>
+        <label class="field">
+          <span class="field__label">Longitude</span>
+          <input class="input mono" inputmode="decimal" placeholder="28.0567" [value]="f.longitude" (input)="patch({ longitude: value($event) })" />
+        </label>
+      </div>
+      <p class="hint">Used to suggest the station from a crash's GPS. Tip: right-click the spot in an online map and copy its co-ordinates.</p>
+
+      @if (formError(); as err) {
+        <div class="alert" role="alert"><i class="ph ph-warning-circle" aria-hidden="true"></i> {{ err }}</div>
+      }
+    </div>
+
+    <div class="drawer__foot">
+      <button type="button" class="btn btn--ghost" (click)="close()">Cancel</button>
+      <button type="button" class="btn btn--primary" [disabled]="saving()" (click)="save()">
+        {{ saving() ? 'Saving…' : f.id ? 'Save changes' : 'Add station' }}
+      </button>
+    </div>
+  </aside>
+}

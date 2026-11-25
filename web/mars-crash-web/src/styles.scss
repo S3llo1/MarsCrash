@@ -1,20 +1,46 @@
+@use './app/shared/styles/data-table';
+
 :root {
-  --mc-primary: #0f3d2e;
-  --mc-primary-hover: #14533e;
-  --mc-navy: #0a192f;
-  --mc-accent: #eab308;
-  --mc-olive-tint: #e6efe9;
-  --mc-border: #e2e8f0;
-  --mc-bg: #f8fafc;
-  --mc-text: #0f172a;
-  --mc-muted: #64748b;
-  --cr1-paper: #f7f8f3;
-  --cr1-bar: #dde5d4;
-  --cr1-label-bg: #eef2e8;
-  --cr1-border: #6c7765;
-  --cr1-ink: #111827;
-  --mc-shadow-sm: 0 1px 3px rgb(15 23 42 / 0.06);
-  --mc-shadow-md: 0 10px 25px -5px rgb(15 23 42 / 0.1);
+  /* ── Design system (benchmark: admin workspace). One source for every screen. ── */
+  --font-sans: 'Inter Variable', Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* CR1 palette */
+  --ui-bg: #f3f5ef;
+  --ui-card: #fff;
+  --ui-line: #d5ddcb;
+  --ui-line-soft: #e8eee2;
+  --ui-sage: #e6eddf;
+  --ui-tan: #f6efe0;
+  --ui-green: #2f5a3c;
+  --ui-green-deep: #1e3a2b;
+  --ui-green-night: #142a1f;
+  --ui-ink: #1c2619;
+  --ui-label: #2f3a2b;
+  --ui-muted: #5d6857;
+  --ui-field-border: #8d9a82;
+  --ui-amber: #b45309;
+  --ui-amber-soft: #fbf1e4;
+  --ui-red: #9b2c22;
+  --ui-red-soft: #f8e9e7;
+  --ui-gold: #d4a24c;
+  --ui-ring: 0 0 0 3px rgb(47 90 60 / 25%);
+
+  /* Shape and type scale */
+  /* Compact density (benchmark: admin workspace). Sign-in pages keep the roomier sizes, see login.component.scss. */
+  --ui-radius-card: 12px;
+  --ui-radius-control: 8px;
+  --ui-radius-input: 8px;
+  --ui-control-h: 32px;
+  --ui-control-h-sm: 28px;
+  --ui-control-h-lg: 36px;
+  --ui-text-xs: 11px;
+  --ui-text-sm: 12px;
+  --ui-text: 13px;
+  --ui-text-lg: 16px;
+  --ui-title: 26px;
+  --ui-shadow-sm: 0 1px 2px rgb(28 38 25 / 0.05);
+  --ui-shadow-md: 0 16px 40px -16px rgb(28 38 25 / 0.3), 0 2px 6px rgb(28 38 25 / 0.06);
 
   /* Icon size scale (Phosphor, regular). Colour always comes from currentColor. */
   --icon-xs: 12px;  /* inside chips, badges, tab counts */
@@ -34,8 +60,11 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: var(--mc-bg);
-  color: var(--mc-text);
+  font-family: var(--font-sans);
+  font-size: var(--ui-text);
+  background: var(--ui-bg);
+  color: var(--ui-ink);
   -webkit-font-smoothing: antialiased;
 }
+
+button, input, select, textarea { font-family: inherit; }

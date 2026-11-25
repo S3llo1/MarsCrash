@@ -1,7 +1,10 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { AuthService } from '../../../../../core/auth/auth.service';
-import { DialogService } from '../../../../../core/ui/dialog.service';
-import { CrashReportStore } from '../../../store/crash-report.store';
+import { AuthService } from '@core/auth/auth.service';
+import { DialogService } from '@core/ui/dialog.service';
+import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
+import { SectionCode } from '@core/models/mars-crash.models';
+import { CrashReportContainerFacade } from '../../crash-report-container.facade';
+import { joinDate } from '../form-values';
 
 export interface OfficialFormModel {
   // Office in which area the crash occurred
@@ -50,6 +53,8 @@ export class SectionGOfficialFacade {
   readonly store = inject(CrashReportStore);
   readonly auth = inject(AuthService);
   private readonly dialog = inject(DialogService);
+  /** The report screen around this section: switching sections there checks for unsaved changes. */
+  private readonly container = inject(CrashReportContainerFacade, { optional: true });
 
   // Upload state
   readonly uploadCategories: UploadCategory[] = [
@@ -85,6 +90,8 @@ export class SectionGOfficialFacade {
       const r = this.store.report();
       if (!r) return;
       untracked(() => {
+        // Unsaved typing wins over a reload (e.g. the reload after an upload): never overwrite it.
+        if (this.store.dirtySections().includes('G')) return;
         const rev: any = r.officialReview ?? {};
         // The API takes date/time parts but returns them as one timestamp each; show them in SAST, as captured.
         const [sy, sm, sd] = sastParts(rev.officialDateStampUtc);
@@ -169,12 +176,14 @@ export class SectionGOfficialFacade {
   /** Signatures are uploaded first (as attachments, like the accident sketch), then the official fields. */
   async saveOfficial(signatures: Partial<Record<SignatureCategory, Blob | null>>): Promise<void> {
     this.savingOfficial.set(true);
+    // Read the form before uploading: each signature upload reloads the report, which used to reset these
+    // fields to the last saved (empty) values, so the save stored blanks.
+    const f = this.form();
     try {
       for (const [category, blob] of Object.entries(signatures)) {
         if (blob) await this.store.uploadAttachment(blob, `${kebab(category)}.png`, category);
       }
 
-      const f = this.form();
       await this.store.saveSection('G', {
         occurredObNumber: f.occurredObNumber || null,
         occurredAccidentRegisterNo: f.occurredAccidentRegisterNo || null,
@@ -204,11 +213,20 @@ export class SectionGOfficialFacade {
     }
   }
 
+  /** Opens a section from the submit checklist (asks first when Section G has unsaved changes). */
+  goToSection(code: SectionCode): void {
+    if (this.container) { void this.container.selectSection(code); return; }
+    this.store.setActiveSection(code);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   async submitReport(): Promise<void> {
+    const again = this.store.report()?.status === 'Returned';
     const ok = await this.dialog.confirm({
-      title: 'Submit the official CR1 report?',
-      text: 'The report is validated against CR1 Rules 10 & 11 and then locked. No further changes can be made after submission.',
-      confirmText: 'Submit report',
+      title: again ? 'Submit the corrected report for review?' : 'Submit the official CR1 report?',
+      text: 'It is checked against CR1 Rules 10 & 11 and sent to an admin of your area for review. ' +
+        'You cannot change it while it is being reviewed; if something needs fixing it comes back to you.',
+      confirmText: again ? 'Submit again' : 'Submit report',
       cancelText: 'Not yet',
     });
     if (!ok) return;
@@ -255,11 +273,6 @@ function sastParts(iso: string | null | undefined): [string, string, string, str
   const [y, m, d] = date.split('-');
   const [h, min] = time.split(':');
   return [y, m, d, h, min];
-}
-
-function joinDate(y: string, m: string, d: string): string | null {
-  if (!y || !m || !d) return null;
-  return `${y.padStart(4, '20')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
 }
 
 function kebab(s: string): string {

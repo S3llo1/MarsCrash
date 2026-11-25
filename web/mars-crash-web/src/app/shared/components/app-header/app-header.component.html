@@ -2,10 +2,8 @@
   <div class="bar__inner">
     <a class="brand" routerLink="/reports">
       <span class="brand__mark">MC</span>
-      <span class="brand__text">
-        <span class="brand__name">MarsCrash</span>
-        <span class="brand__tag">National CR1 Crash Reporting</span>
-      </span>
+      <span class="brand__name">MarsCrash</span>
+      <span class="brand__env">CR1</span>
     </a>
 
     @if (auth.isOfficerOrAdmin()) {
@@ -18,10 +16,7 @@
     <div class="user">
       <button type="button" class="user__btn" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" (click)="toggleMenu()">
         <span class="user__avatar">{{ initial() }}</span>
-        <span class="user__text">
-          <span class="user__name">{{ name() }}</span>
-          <span class="user__sub">{{ roleLabel() ?? 'ID ' + maskedId() }}</span>
-        </span>
+        <span class="user__name">{{ name() }}</span>
         <i class="ph ph-caret-down user__chev" [class.user__chev--up]="menuOpen()" aria-hidden="true"></i>
       </button>
 
@@ -29,7 +24,7 @@
         <div class="menu" role="menu">
           <div class="menu__who">
             <strong>{{ name() }}</strong>
-            <span>ID {{ maskedId() }}</span>
+            <span>{{ roleLabel() ?? 'Citizen' }} · ID {{ maskedId() }}</span>
           </div>
           <a class="menu__item" role="menuitem" routerLink="/reports" (click)="closeMenu()">
             <i class="ph ph-file-text icon-sm" aria-hidden="true"></i>

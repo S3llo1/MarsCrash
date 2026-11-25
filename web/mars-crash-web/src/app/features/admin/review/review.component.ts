@@ -4,9 +4,11 @@ import {
 } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { DialogService } from '../../../core/ui/dialog.service';
-import { AdminApiService, problemMessage } from '../../../core/services/admin-api.service';
-import { PendingAttachment } from '../../../core/models/admin.models';
+import { DialogService } from '@core/ui/dialog.service';
+import { AuthService } from '@core/auth/auth.service';
+import { AdminApiService } from '@core/api/admin-api.service';
+import { problemMessage } from '@core/api/problem-message';
+import { PendingAttachment } from '@core/models/admin.models';
 import { AdminStore, ago, humanise } from '../admin.store';
 
 const REASONS = ['Blurry or unreadable', 'Wrong category', 'Not related to this crash', 'Duplicate', 'Personal info visible'];
@@ -21,6 +23,7 @@ const REASONS = ['Blurry or unreadable', 'Wrong category', 'Not related to this 
 })
 export class ReviewComponent {
   readonly store = inject(AdminStore);
+  readonly auth = inject(AuthService);
   private readonly api = inject(AdminApiService);
   private readonly dialog = inject(DialogService);
   private readonly sanitizer = inject(DomSanitizer);

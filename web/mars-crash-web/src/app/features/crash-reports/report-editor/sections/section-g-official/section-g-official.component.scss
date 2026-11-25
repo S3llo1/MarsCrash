@@ -1,4 +1,4 @@
-@use '../../../../../shared/sections/cr1-form';
+@use '../../../../../shared/styles/cr1-form';
 
 .grp-panel.block { margin: 0.6rem 0.6rem 0; }
 
@@ -263,6 +263,64 @@
   strong { color: var(--cr-ink); font-size: 0.85rem; }
 }
 .fin-actions { display: flex; gap: 0.5rem; }
+
+/* Checklist before Submit (server rules, CR1 10 & 11) */
+.submit-checklist {
+  grid-column: 1 / -1;
+  padding: 12px 14px;
+  background: var(--ui-amber-soft);
+  border: 1px solid #e7cf95;
+  border-left-width: 3px;
+  border-radius: var(--ui-radius-control);
+
+  > strong { display: flex; align-items: center; gap: 6px; font-size: var(--ui-text-sm); }
+  ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+}
+
+.blocker-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ui-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover, &:focus-visible { background: rgb(255 255 255 / 0.6); }
+}
+
+.blocker-code {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ui-ink);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.blocker-text { flex: 1; display: grid; }
+.blocker-label { font-size: var(--ui-text-sm); font-weight: 600; }
+.blocker-hint { font-size: 12px; color: var(--ui-muted); }
+
+.submit-ready {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--ui-text-sm);
+  color: var(--ui-green);
+}
 
 .btn-cancel {
   height: 2.25rem;

@@ -1,8 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
-import { DialogService } from '../../../core/ui/dialog.service';
-import { AuditLogEntry } from '../../../core/models/admin.models';
-import { AdminApiService, problemMessage } from '../../../core/services/admin-api.service';
+import { DialogService } from '@core/ui/dialog.service';
+import { AuditLogEntry } from '@core/models/admin.models';
+import { AdminApiService } from '@core/api/admin-api.service';
+import { problemMessage } from '@core/api/problem-message';
 
 
 export interface PanelPerson {

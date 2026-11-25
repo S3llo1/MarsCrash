@@ -1,10 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { environment } from '../../../environments/environment';
-console.log('API =', environment.apiUrl);
-import { MainRecordRow, SectionCode } from '../models/mars-crash.models';
-import { CrashReportDetail } from '../../features/crash-reports/store/crash-report.store';
+import { environment } from '@env/environment';
+import { CrashReportDetail, MainRecordRow, ReportPage, SectionCode } from '@core/models/mars-crash.models';
 
 export interface CreateCrashReportPayload {
   provinceId: number;
@@ -20,8 +18,10 @@ export class CrashReportApiService {
   private readonly base = `${environment.apiUrl}crash-reports`;
 
   getReports(status?: string): Promise<MainRecordRow[]> {
-    const params = status && status !== 'ALL' ? new HttpParams().set('status', status) : undefined;
-    return firstValueFrom(this.http.get<MainRecordRow[]>(this.base, { params }));
+    // The list is paged now; admin views take the newest 100 (API maximum) until they get their own pager.
+    let params = new HttpParams().set('page', 1).set('pageSize', 100);
+    if (status && status !== 'ALL') params = params.set('status', status);
+    return firstValueFrom(this.http.get<ReportPage>(this.base, { params })).then(p => p.items);
   }
 
   getReportById(id: string): Promise<CrashReportDetail> {

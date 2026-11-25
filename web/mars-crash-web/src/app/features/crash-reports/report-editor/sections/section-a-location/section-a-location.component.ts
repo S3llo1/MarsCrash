@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { SectionALocationFacade } from './section-a-location.facade';
-import { CrBoxesComponent } from '../../../../../shared/components/cr-boxes/cr-boxes.component';
+import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
 
 @Component({
   selector: 'app-section-a-location',

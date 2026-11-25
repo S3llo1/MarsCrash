@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { AuthService } from '../../../core/auth/auth.service';
-import { DialogService } from '../../../core/ui/dialog.service';
-import { AdminApiService, problemMessage } from '../../../core/services/admin-api.service';
-import { LookupService } from '../../../core/services/lookup.service';
-import { AdminUser, AssignableRole, ROLE_LABELS, ScopeLevel, UserFilter } from '../../../core/models/admin.models';
+import { AuthService } from '@core/auth/auth.service';
+import { DialogService } from '@core/ui/dialog.service';
+import { AdminApiService } from '@core/api/admin-api.service';
+import { problemMessage } from '@core/api/problem-message';
+import { LookupService } from '@core/api/lookup.service';
+import { AdminUser, AssignableRole, ROLE_LABELS, ScopeLevel, UserFilter } from '@core/models/admin.models';
 
 interface Option { id: string; name: string }
 interface RoleCard { role: AssignableRole; label: string; hint: string; scope: ScopeLevel; adminOnly: boolean }
@@ -29,7 +29,7 @@ const FILTERS: { id: UserFilter; label: string }[] = [
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

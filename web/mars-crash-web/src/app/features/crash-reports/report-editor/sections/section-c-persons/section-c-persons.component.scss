@@ -1,4 +1,4 @@
-@use '../../../../../shared/sections/cr1-form';
+@use '../../../../../shared/styles/cr1-form';
 
 // ── Block headings + notice ──
 .block-head {
@@ -122,7 +122,7 @@
   background: var(--cr-accent);
   border-radius: 4px;
   color: #fff;
-  font: 700 0.85rem 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+  font: 700 0.85rem var(--font-mono);
 }
 .sub {
   margin-left: 0.35rem;
@@ -168,7 +168,7 @@
   min-width: 1.4rem;
   text-align: right;
   color: var(--cr-ink);
-  font: 700 0.75rem 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+  font: 700 0.75rem var(--font-mono);
 }
 
 // Empty slot for the 2nd person of a pair

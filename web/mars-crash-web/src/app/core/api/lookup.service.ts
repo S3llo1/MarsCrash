@@ -1,8 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { AuthorityOfficeDto, DistrictDto, LookupResponse } from '../models/mars-crash.models';
+import { environment } from '@env/environment';
+import { AuthorityOfficeDto, DistrictDto, JurisdictionMatch, LookupResponse } from '../models/mars-crash.models';
 
 @Injectable({ providedIn: 'root' })
 export class LookupService {
@@ -30,5 +30,11 @@ export class LookupService {
   getNearestOffices(lat: number, lng: number): Promise<AuthorityOfficeDto[]> {
     const params = new HttpParams().set('lat', lat).set('lng', lng);
     return firstValueFrom(this.http.get<AuthorityOfficeDto[]>(`${this.jurisdictions}/nearest-offices`, { params }));
+  }
+
+  /** CR1 Rule 6: the station responsible for a crash point (precinct, else nearest) and the metro / traffic office. */
+  matchLocation(lat: number, lng: number): Promise<JurisdictionMatch> {
+    const params = new HttpParams().set('lat', lat).set('lng', lng);
+    return firstValueFrom(this.http.get<JurisdictionMatch>(`${this.jurisdictions}/at`, { params }));
   }
 }

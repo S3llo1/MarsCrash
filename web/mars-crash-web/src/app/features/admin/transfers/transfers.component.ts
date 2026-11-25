@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { DialogService } from '../../../core/ui/dialog.service';
-import { AdminApiService, problemMessage } from '../../../core/services/admin-api.service';
-import { StationTransfer } from '../../../core/models/admin.models';
+import { DialogService } from '@core/ui/dialog.service';
+import { AdminApiService } from '@core/api/admin-api.service';
+import { problemMessage } from '@core/api/problem-message';
+import { StationTransfer } from '@core/models/admin.models';
 import { AdminStore, ago } from '../admin.store';
 
 @Component({

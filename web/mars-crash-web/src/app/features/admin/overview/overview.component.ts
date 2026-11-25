@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
 import { AdminStore, Period, ago, timeLeft } from '../admin.store';
 
 @Component({
@@ -13,6 +14,7 @@ import { AdminStore, Period, ago, timeLeft } from '../admin.store';
 })
 export class OverviewComponent {
   readonly store = inject(AdminStore);
+  readonly auth = inject(AuthService);
   readonly today = new Date();
   readonly ago = ago;
   readonly timeLeft = timeLeft;

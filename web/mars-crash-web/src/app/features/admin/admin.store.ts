@@ -1,8 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { AnalyticsSummary, PendingAttachment, StationTransfer } from '../../core/models/admin.models';
-import { MainRecordRow } from '../../core/models/mars-crash.models';
-import { AdminApiService } from '../../core/services/admin-api.service';
-import { CrashReportApiService } from '../../core/services/crash-report-api.service';
+import { AuthService } from '@core/auth/auth.service';
+import { AnalyticsSummary, PendingAttachment, StationTransfer } from '@core/models/admin.models';
+import { MainRecordRow } from '@core/models/mars-crash.models';
+import { AdminApiService } from '@core/api/admin-api.service';
+import { CrashReportApiService } from '@core/api/crash-report-api.service';
 
 export type Period = 7 | 30 | 365;
 
@@ -25,12 +26,15 @@ export interface Activity { ref: string; reportId: string; text: string; at: str
 export class AdminStore {
   private readonly adminApi = inject(AdminApiService);
   private readonly reportsApi = inject(CrashReportApiService);
+  private readonly auth = inject(AuthService);
 
   readonly attachments = signal<PendingAttachment[]>([]);
   readonly transfers = signal<StationTransfer[]>([]);
   readonly reports = signal<MainRecordRow[]>([]);
   readonly analytics = signal<AnalyticsSummary | null>(null);
   readonly loaded = signal(false);
+  /** Submissions waiting for an admin's review (admins only; 0 for officers). */
+  readonly reviewCount = signal(0);
   readonly period = signal<Period>(30);
 
   // ───────────── Queue badges ─────────────
@@ -138,6 +142,14 @@ export class AdminStore {
     if (reports.status === 'fulfilled') this.reports.set(reports.value);
     if (analytics.status === 'fulfilled') this.analytics.set(analytics.value);
     this.loaded.set(true);
+    if (this.auth.isAdmin()) {
+      try {
+        const q = await this.adminApi.reviewQueue({ status: 'Submitted', submittedBy: 'All', page: 1, pageSize: 1 });
+        this.reviewCount.set(q.counts.awaitingReview);
+      } catch {
+        this.reviewCount.set(0);
+      }
+    }
   }
 
   removeAttachment(id: string): void {

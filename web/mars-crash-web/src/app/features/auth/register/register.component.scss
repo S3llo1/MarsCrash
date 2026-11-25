@@ -1,21 +1,34 @@
+// Register shares the sign-in look; the old --mc-* names map onto the design system in src/styles.scss.
+:host {
+  --mc-navy: var(--ui-green-night);
+  --mc-primary: var(--ui-green);
+  --mc-primary-hover: var(--ui-green-deep);
+  --mc-accent: var(--ui-tan);
+  --mc-muted: var(--ui-muted);
+
+  display: block;
+  color: var(--ui-ink);
+  font-family: var(--font-sans);
+}
+
 .auth-split { min-height: 100vh; 
     display: grid; grid-template-columns: 0.9fr 1.1fr; }
-.brand-panel { background: linear-gradient(155deg, var(--mc-navy) 0%, var(--mc-primary) 100%); 
+.brand-panel { background: linear-gradient(165deg, var(--ui-green-deep) 0%, var(--ui-green-night) 100%); 
     color: #fff; padding: 3rem; display: flex; flex-direction: column; justify-content: space-between; }
 .brand-top { display: flex; align-items: center; gap: 0.75rem; }
 .logo-mark { width: 42px; height: 42px; 
     border-radius: 10px; background: var(--mc-accent); 
-    color: #0f172a; font-weight: 800; display: grid; place-items: center; }
-.brand-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: #cbd5e1; }
-.brand-copy { max-width: 420px; h1 { font-size: 2rem; margin: 0 0 0.85rem; } p { color: #cbd5e1; line-height: 1.55; margin: 0 0 1.5rem; } }
+    color: var(--ui-green-deep); font: 700 12px var(--font-mono); display: grid; place-items: center; }
+.brand-label { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; color: #c9d6c4; }
+.brand-copy { max-width: 420px; h1 { font-size: 2rem; margin: 0 0 0.85rem; } p { color: #c9d6c4; line-height: 1.55; margin: 0 0 1.5rem; } }
 .step-cards { display: flex; flex-direction: column; gap: 0.65rem; }
 .step-item { padding: 0.75rem 1rem; 
     border-radius: 8px; 
-    background: rgb(255 255 255 / 0.08); color: #94a3b8; 
+    background: rgb(255 255 255 / 0.08); color: #8fa38a; 
     font-weight: 600; 
-    font-size: 0.9rem; &.active { background: rgb(234 179 8 / 0.18); 
-    color: #fde047; border-left: 3px solid var(--mc-accent); } }
-.brand-foot { font-size: 0.8rem; color: #94a3b8; }
+    font-size: 0.9rem; &.active { background: rgb(212 162 76 / 0.16); 
+    color: #fff; border-left: 3px solid var(--ui-gold); } }
+.brand-foot { font-size: 0.8rem; color: #8fa38a; }
 
 .form-panel { display: grid; place-items: center; padding: 2rem; background: #fff; }
 .auth-card { width: 100%; max-width: 480px; h2 { margin: 0.3rem 0 0.25rem; font-size: 1.6rem; } }

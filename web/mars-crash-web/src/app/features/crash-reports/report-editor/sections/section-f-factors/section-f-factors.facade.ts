@@ -1,6 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
-import { DialogService } from '../../../../../core/ui/dialog.service';
-import { CrashReportStore } from '../../../store/crash-report.store';
+import { DialogService } from '@core/ui/dialog.service';
+import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
+import { ID_TYPES } from '../cr1-options';
 
 export type FactorCategory = 'Human' | 'Vehicle' | 'RoadEnvironmental';
 
@@ -39,7 +40,7 @@ export class SectionFFactorsFacade {
   readonly otherSpecify = signal<Record<string, string>>({});
   readonly witnesses = signal<WitnessFormModel[]>([]);
 
-  readonly idTypes = ['SA ID', 'Passport', 'Other'];
+  readonly idTypes = ID_TYPES;
   readonly otherCodes = OTHER_CODES;
 
   // ── CR1 page 4 lists, in printed order. Existing codes kept so saved reports still match. ──
@@ -120,6 +121,8 @@ export class SectionFFactorsFacade {
       const r = this.store.report();
       if (!r) return;
       untracked(() => {
+        // Unsaved typing wins over a reload (e.g. the reload after an upload): never overwrite it.
+        if (this.store.dirtySections().includes('F')) return;
         const factors = r.contributoryFactors ?? [];
         this.selectedCodes.set(factors.map((f: any) => f.factorCode));
         const major = factors.find((f: any) => f.isMajorFactor);

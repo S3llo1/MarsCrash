@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
+import { AuthService } from '@core/auth/auth.service';
 import { AdminShellComponent } from './shell/admin-shell.component';
 
 /** Users & access is for district and national admins; officers go back to the command centre. */
@@ -24,7 +24,13 @@ export const ADMIN_ROUTES: Routes = [
       },
       {
         path: 'review',
-        title: 'Review queue · MARS',
+        title: 'Review reports · MARS',
+        canActivate: [adminOnly],
+        loadComponent: () => import('./review-reports/review-reports.component').then(m => m.ReviewReportsComponent),
+      },
+      {
+        path: 'review/uploads',
+        title: 'Review uploads · MARS',
         loadComponent: () => import('./review/review.component').then(m => m.ReviewComponent),
       },
       {
@@ -37,6 +43,12 @@ export const ADMIN_ROUTES: Routes = [
         title: 'Users & access · MARS',
         canActivate: [adminOnly],
         loadComponent: () => import('./users/users.component').then(m => m.UsersComponent),
+      },
+      {
+        path: 'stations',
+        title: 'Stations · MARS',
+        canActivate: [adminOnly],
+        loadComponent: () => import('./stations/stations.component').then(m => m.StationsComponent),
       },
     ],
   },

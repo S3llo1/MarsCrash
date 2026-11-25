@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { CrBoxesComponent } from '../../../../../shared/components/cr-boxes/cr-boxes.component';
+import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
 import { SectionCPersonsFacade } from './section-c-persons.facade';
 
 @Component({

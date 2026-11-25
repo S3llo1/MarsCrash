@@ -1,135 +1,172 @@
+// Slim top bar (fintech density): white surface, hairline border, compact nav and account button.
 :host {
-  --mc-container: 1240px;
+  --mc-container: 1440px;
   --mc-gutter: 24px;
 
   display: block;
-  font-family: Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
-.bar { background: #1e3a2b; color: #fff; }
+.bar {
+  height: 56px;
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: saturate(160%) blur(8px);
+  border-bottom: 1px solid var(--ui-line-soft);
+}
 
 .bar__inner {
+  height: 100%;
   max-width: var(--mc-container);
   margin: 0 auto;
-  padding: 10px var(--mc-gutter);
+  padding: 0 var(--mc-gutter);
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 20px;
   box-sizing: border-box;
 }
 
-.brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+// ───────────── Brand ─────────────
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-ink);
+  text-decoration: none;
+
+  &:focus-visible { outline: none; box-shadow: var(--ui-ring); border-radius: 8px; }
+}
 .brand__mark {
-  width: 38px;
-  height: 38px;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
-  font: 700 12px 'JetBrains Mono', ui-monospace, monospace;
-  color: #1e3a2b;
-  background: #f6efe0;
-  border-radius: 9px;
+  font: 700 11px var(--font-mono);
+  color: #fff;
+  background: var(--ui-green);
+  border-radius: 7px;
 }
-.brand__text { display: flex; flex-direction: column; line-height: 1.2; }
-.brand__name { font-size: 16px; font-weight: 700; }
-.brand__tag { font-size: 12px; color: #c9d6c4; }
+.brand__name { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.brand__env {
+  padding: 1px 6px;
+  font: 600 10.5px var(--font-mono);
+  color: var(--ui-label);
+  background: var(--ui-line-soft);
+  border-radius: 5px;
+}
 
+// ───────────── Main nav ─────────────
 .nav {
   display: flex;
-  gap: 4px;
+  gap: 2px;
+  padding: 3px;
+  background: #f1f3ef;
+  border-radius: 9px;
 
   a {
-    padding: 7px 12px;
-    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 12px;
+    font-size: 13px;
     font-weight: 600;
-    color: #c9d6c4;
+    color: var(--ui-label);
     text-decoration: none;
-    border-radius: 8px;
+    border-radius: 7px;
 
-    &:hover { color: #fff; }
-    &:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff; }
-    &.is-active { color: #fff; background: rgb(255 255 255 / 12%); }
+    &:hover { color: var(--ui-ink); }
+    &:focus-visible { outline: none; box-shadow: var(--ui-ring); }
+    &.is-active { color: var(--ui-ink); background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
   }
 
   @media (max-width: 640px) { display: none; }
 }
 
-// ───────────── User menu ─────────────
+// ───────────── Account ─────────────
 .user { position: relative; margin-left: auto; }
 
 .user__btn {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 10px 4px 4px;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px 0 3px;
   font: inherit;
-  color: #fff;
-  background: transparent;
-  border: 1px solid rgb(255 255 255 / 18%);
+  color: var(--ui-ink);
+  background: #fff;
+  border: 1px solid var(--ui-line-soft);
   border-radius: 999px;
   cursor: pointer;
 
-  &:hover { background: rgb(255 255 255 / 8%); }
-  &:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff; }
+  &:hover { border-color: var(--ui-line); }
+  &:focus-visible { outline: none; box-shadow: var(--ui-ring); }
 }
 .user__avatar {
-  width: 32px;
-  height: 32px;
+  width: 26px;
+  height: 26px;
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
-  color: #1e3a2b;
-  background: #f6efe0;
+  color: var(--ui-green);
+  background: var(--ui-sage);
   border-radius: 50%;
 }
-.user__text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
-.user__name { font-size: 14px; font-weight: 600; }
-.user__sub { font-size: 11px; color: #c9d6c4; }
-.user__chev { color: #c9d6c4; transition: transform .15s; &--up { transform: rotate(180deg); } }
+.user__name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+
+  @media (max-width: 520px) { display: none; }
+}
+.user__chev { font-size: 12px; color: var(--ui-muted); transition: transform .15s; &--up { transform: rotate(180deg); } }
 
 .menu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 6px);
   right: 0;
   z-index: 40;
   min-width: 220px;
-  padding: 6px;
-  color: #1c2619;
+  padding: 4px;
+  color: var(--ui-ink);
   background: #fff;
-  border: 1px solid #d5ddcb;
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgb(28 38 25 / 18%);
+  border: 1px solid var(--ui-line-soft);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgb(16 24 16 / 14%);
 }
 .menu__who {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 8px 10px 10px;
+  padding: 8px 10px;
   margin-bottom: 4px;
-  border-bottom: 1px solid #e8eee2;
+  border-bottom: 1px solid var(--ui-line-soft);
 
-  strong { font-size: 14px; }
-  span { font-size: 12px; color: #5d6857; }
+  strong { font-size: 13px; }
+  span { font-size: 11.5px; color: var(--ui-muted); }
 }
 .menu__item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
-  padding: 9px 10px;
+  height: 32px;
+  padding: 0 10px;
   font: inherit;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  color: #1c2619;
+  color: var(--ui-ink);
   text-align: left;
   text-decoration: none;
   background: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   cursor: pointer;
 
-  .ph { color: #5d6857; }
-  &:hover { background: #f1f5ec; }
-  &:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(47 90 60 / 25%); }
-  &--out, &--out .ph { color: #9b2c22; }
+  .ph { color: var(--ui-muted); }
+  &:hover { background: #f4f6f2; }
+  &:focus-visible { outline: none; box-shadow: var(--ui-ring); }
+  &--out, &--out .ph { color: var(--ui-red); }
 }

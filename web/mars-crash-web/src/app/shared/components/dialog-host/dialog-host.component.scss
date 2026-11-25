@@ -1,4 +1,4 @@
-@use '../../shared/sections/cr1-form' as theme;
+@use '../../styles/cr1-form' as theme;
 
 $timer: 2200ms; // keep in sync with SUCCESS_TIMER_MS in dialog.service.ts
 
