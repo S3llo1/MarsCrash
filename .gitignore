@@ -424,3 +424,10 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Azure deployment credentials: never commit
+*.PublishSettings
+publish-profile*.xml
+
+# Uploaded CR1 scans, photos and signatures (personal data, POPIA): never commit
+src/MarsCrash.Api/App_Data/Uploads/
