@@ -30,14 +30,17 @@ class ApiException implements Exception {
     final data = res.data;
     if (data is Map) {
       code = data['code']?.toString();
-      if (data['error'] != null) {
-        message = data['error'].toString();
-      } else if (data['errors'] is Map) {
+      // Field errors (ValidationProblem) first, then legacy { error }, then ProblemDetails.
+      if (data['errors'] is Map && (data['errors'] as Map).isNotEmpty) {
         message = (data['errors'] as Map)
             .values
             .expand((v) => v is List ? v : [v])
             .map((v) => v.toString())
             .join('\n');
+      } else if (data['error'] != null) {
+        message = data['error'].toString();
+      } else if (data['detail'] != null) {
+        message = data['detail'].toString();
       } else if (data['title'] != null) {
         message = data['title'].toString();
       }

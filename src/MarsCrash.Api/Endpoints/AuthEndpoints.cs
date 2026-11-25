@@ -1,6 +1,7 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using MarsCrash.Application.Abstractions;
+using MarsCrash.Application.Common;
 using MarsCrash.Application.Specifications;
 using MarsCrash.Domain.Auth;
 using MarsCrash.Domain.Enums;
@@ -24,12 +25,6 @@ public sealed record RegisterRequest(
 public sealed record VerifyOtpRequest(string Identifier, string OtpCode, string? NewPassword);
 public sealed record LoginRequest(string Identifier, string Password); // Identifier = ID Number OR Email
 public sealed record RefreshRequest(string RefreshToken);
-
-internal sealed class UserAssignmentSpec(Guid userId) : BaseSpecification<UserOfficeAssignment>
-{
-    public UserAssignmentSpec(Guid userId, bool _) : this(userId) { }
-    private void Init() => Where(a => a.UserId == userId);
-}
 
 public static class AuthEndpoints
 {
@@ -88,7 +83,7 @@ public static class AuthEndpoints
             if (!createResult.Succeeded)
                 return Results.ValidationProblem(createResult.Errors.ToDictionary(e => e.Code, e => new[] { e.Description }));
 
-            await userManager.AddToRoleAsync(newUser, "Citizen");
+            await userManager.AddToRoleAsync(newUser, Roles.Citizen);
 
             var code = GenerateSixDigitOtp();
             var dest = req.PreferredChannel == OtpChannel.Sms ? cell : email;
@@ -167,8 +162,20 @@ public static class AuthEndpoints
             var user = await userManager.Users.FirstOrDefaultAsync(
                 u => u.IdNumber == identifier || u.Email == identifier.ToLowerInvariant(), ct);
 
-            if (user is null || !await userManager.CheckPasswordAsync(user, req.Password))
+            if (user is null) return Results.Unauthorized();
+
+            // FIX: failed attempts now count towards Identity lockout (was unlimited guessing).
+            if (await userManager.IsLockedOutAsync(user))
+                return Results.Json(
+                    new { code = "AccountLocked", error = "Too many failed attempts. Try again later." },
+                    statusCode: StatusCodes.Status423Locked);
+
+            if (!await userManager.CheckPasswordAsync(user, req.Password))
+            {
+                await userManager.AccessFailedAsync(user);
                 return Results.Unauthorized();
+            }
+            await userManager.ResetAccessFailedCountAsync(user);
 
             if (!user.IsActivated)
                 return Results.Json(

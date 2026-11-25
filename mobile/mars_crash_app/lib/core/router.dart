@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../features/attachments/attachments_screen.dart';
 import '../features/auth/auth_controller.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/splash_screen.dart';
@@ -8,8 +9,10 @@ import '../features/auth/verify_otp_screen.dart';
 import '../features/capture/capture_screen.dart';
 import '../features/crash_reports/new_report_screen.dart';
 import '../features/crash_reports/reports_screen.dart';
+import '../features/crash_reports/search_screen.dart';
 import '../features/scan/disc_info.dart';
 import '../features/scan/scan_screen.dart';
+import '../features/sync/sync_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -50,8 +53,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => CaptureScreen(
           reportId: state.pathParameters['id']!,
           initialDisc: state.extra as DiscInfo?,
+          readOnly: state.uri.queryParameters['view'] == '1',
         ),
       ),
+      GoRoute(
+        path: '/reports/:id/attachments',
+        builder: (context, state) => AttachmentsScreen(reportId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: '/search', builder: (context, state) => const SearchScreen()),
+      GoRoute(path: '/sync', builder: (context, state) => const SyncScreen()),
       GoRoute(
         path: '/scan',
         builder: (context, state) => ScanScreen(

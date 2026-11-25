@@ -1,0 +1,116 @@
+<div class="page">
+  <div class="crumbs">
+    <a routerLink="/admin">← Command centre</a>
+    <span class="sep">/</span>
+    <h1 class="page-title">Review queue</h1>
+    @if (store.pendingCount()) { <span class="pill pill--amber">{{ store.pendingCount() }} waiting</span> }
+
+    <div class="tools">
+      <label class="search">
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" placeholder="Search MARS ID or file" aria-label="Search uploads"
+               [value]="search()" (input)="search.set(value($event))" />
+      </label>
+      <select class="input select" aria-label="Category" [value]="category()" (change)="category.set(value($event))">
+        <option value="all">All categories</option>
+        @for (c of categories(); track c) { <option [value]="c">{{ humanise(c) }}</option> }
+      </select>
+    </div>
+  </div>
+
+  @if (!store.loaded()) {
+    <div class="card empty">Loading…</div>
+  } @else if (!store.pendingCount()) {
+    <div class="card empty">
+      <i class="ph ph-check-square icon-xl" aria-hidden="true"></i>
+      <strong>Queue is clear</strong>
+      <span>New uploads from your area land here for review.</span>
+    </div>
+  } @else {
+    <div class="split">
+      <!-- Queue -->
+      <section class="card queue" aria-label="Uploads">
+        <div class="queue__head"><span>Oldest first</span><span><kbd>J</kbd> / <kbd>K</kbd> to move</span></div>
+        @for (a of items(); track a.id) {
+          <button type="button" class="row" [class.row--on]="a.id === selected()?.id" (click)="select(a)">
+            <span class="row__thumb" aria-hidden="true">
+              @if (a.contentType === 'application/pdf') {
+                <i class="ph ph-file icon-lg" aria-hidden="true"></i>
+              } @else {
+                <i class="ph ph-image icon-lg" aria-hidden="true"></i>
+              }
+            </span>
+            <span class="row__text">
+              <span class="row__title">{{ humanise(a.category) }}</span>
+              <span class="row__meta"><span class="mono">{{ a.marsId }}</span> · {{ ago(a.createdAtUtc) }}</span>
+            </span>
+          </button>
+        } @empty {
+          <div class="empty">No uploads match.</div>
+        }
+      </section>
+
+      <!-- Detail -->
+      @if (selected(); as s) {
+        <section class="card detail">
+          <div class="detail__head">
+            <div class="detail__title">
+              <strong>{{ humanise(s.category) }}</strong>
+              <span class="muted">{{ s.originalFileName }}</span>
+            </div>
+            <div class="detail__links">
+              <a class="btn btn--ghost btn--sm" [routerLink]="['/reports', s.crashReportId]">Open report</a>
+              <button type="button" class="btn btn--ghost btn--sm" [disabled]="!previewUrl()" (click)="openFull()">Full size</button>
+            </div>
+          </div>
+
+          <div class="detail__body">
+            <div class="preview">
+              @if (previewLoading()) {
+                <span class="muted">Loading file…</span>
+              } @else if (previewError()) {
+                <span class="muted">Could not load this file.</span>
+              } @else if (previewUrl() && isImage()) {
+                <img [src]="previewUrl()" [alt]="humanise(s.category) + ' for ' + s.marsId" />
+              } @else if (previewUrl() && isPdf()) {
+                <object [data]="previewSafe()" type="application/pdf" [attr.aria-label]="s.originalFileName">
+                  <span class="muted">PDF preview not supported. Use Full size.</span>
+                </object>
+              } @else {
+                <span class="muted">No preview for this file type. Use Full size.</span>
+              }
+            </div>
+
+            <dl class="facts">
+              <dt>Report</dt><dd class="mono">{{ s.marsId }}</dd>
+              <dt>Status</dt><dd>{{ s.reportStatus }}</dd>
+              <dt>Category</dt><dd>{{ humanise(s.category) }}</dd>
+              <dt>Size</dt><dd>{{ s.fileSizeBytes / 1024 | number: '1.0-0' }} KB</dd>
+              <dt>Uploaded</dt><dd>{{ s.createdAtUtc | date: 'd MMM y, HH:mm' }}</dd>
+            </dl>
+          </div>
+
+          <div class="decide">
+            <p class="eyebrow">If rejecting, why?</p>
+            <div class="reasons">
+              @for (r of reasons; track r) {
+                <button type="button" class="chip" [class.chip--danger-on]="reason() === r"
+                        [attr.aria-pressed]="reason() === r" (click)="toggleReason(r)">{{ r }}</button>
+              }
+            </div>
+            <label class="note">
+              <span class="visually-hidden">Note for the reporter</span>
+              <input class="input" placeholder="Add a note for the reporter (optional)"
+                     [value]="note()" (input)="note.set(value($event))" />
+            </label>
+            <div class="decide__actions">
+              <span class="muted">The reporter sees the reason and can upload again.</span>
+              <button type="button" class="btn btn--danger btn--lg" [disabled]="busy()" (click)="reject()">Reject <kbd>R</kbd></button>
+              <button type="button" class="btn btn--primary btn--lg" [disabled]="busy()" (click)="verify()">Verify &amp; next <kbd>V</kbd></button>
+            </div>
+          </div>
+        </section>
+      }
+    </div>
+  }
+</div>

@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
+import '../attachments/attachments_screen.dart';
 import '../scan/disc_info.dart';
 import 'capture_models.dart';
 import 'capture_repository.dart';
+import 'section_a_location.dart';
 import 'section_b_vehicles.dart';
+import 'section_d_environment.dart';
+import 'section_f_factors.dart';
+import 'section_persons.dart';
 
 const _sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 const _sectionTitles = {
@@ -19,17 +24,17 @@ const _sectionTitles = {
 };
 
 class CaptureScreen extends ConsumerStatefulWidget {
-  const CaptureScreen({super.key, required this.reportId, this.initialDisc});
+  const CaptureScreen({super.key, required this.reportId, this.initialDisc, this.readOnly = false});
   final String reportId;
   final DiscInfo? initialDisc;
+  final bool readOnly; // opened via View
 
   @override
   ConsumerState<CaptureScreen> createState() => _CaptureScreenState();
 }
 
 class _CaptureScreenState extends ConsumerState<CaptureScreen> {
-  // Section B is the first section built for mobile; the others follow.
-  String _section = 'B';
+  String? _section; // opens on the first unsaved section
 
   @override
   Widget build(BuildContext context) {
@@ -56,35 +61,58 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
           ),
         ),
       ),
-      data: (report) => Scaffold(
+      data: (report) => _buildLoaded(report),
+    );
+  }
+
+  Widget _body(ReportDetail report) {
+    final id = report.id;
+    final section = _section!;
+    void next(String s) => setState(() => _section = s);
+    return switch (section) {
+      'A' => SectionALocation(key: ValueKey('$id-A'), report: report, readOnly: widget.readOnly, onSaved: () => next('B')),
+      'B' => SectionBVehicles(
+          key: ValueKey('$id-B'),
+          report: report,
+          readOnly: widget.readOnly,
+          initialDisc: widget.initialDisc,
+          onSaved: () => next('C'),
+        ),
+      'C' => SectionPersons(key: ValueKey('$id-C'), report: report, readOnly: widget.readOnly, pedestrians: false, onSaved: () => next('D')),
+      'E' => SectionPersons(key: ValueKey('$id-E'), report: report, readOnly: widget.readOnly, pedestrians: true, onSaved: () => next('F')),
+      'D' => SectionDEnvironment(key: ValueKey('$id-D'), report: report, readOnly: widget.readOnly, onSaved: () => next('E')),
+      'F' => SectionFFactors(key: ValueKey('$id-F'), report: report, readOnly: widget.readOnly, onSaved: () => next('G')),
+      _ => _ComingNext(section: section),
+    };
+  }
+
+  Widget _buildLoaded(ReportDetail report) {
+    _section ??= widget.initialDisc != null
+        ? 'B'
+        : _sections.firstWhere((x) => !report.savedSections.contains(x), orElse: () => 'A');
+    return Scaffold(
         backgroundColor: CrColors.surface,
         body: Column(
           children: [
             _TopBar(
               report: report,
-              current: _section,
+              readOnly: widget.readOnly || !report.isEditable,
+              current: _section!,
               onSection: (s) => setState(() => _section = s),
             ),
             Expanded(
-              child: _section == 'B'
-                  ? SectionBVehicles(
-                      key: ValueKey(report.id),
-                      report: report,
-                      initialDisc: widget.initialDisc,
-                      onSaved: () => setState(() => _section = 'C'),
-                    )
-                  : _ComingNext(section: _section),
+              child: _body(report),
             ),
           ],
         ),
-      ),
     );
   }
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.report, required this.current, required this.onSection});
+  const _TopBar({required this.report, required this.readOnly, required this.current, required this.onSection});
   final ReportDetail report;
+  final bool readOnly;
   final String current;
   final ValueChanged<String> onSection;
 
@@ -114,14 +142,18 @@ class _TopBar extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(report.marsId, style: mono(size: 17)),
+                        Text(report.displayId, style: mono(size: 17, color: report.marsId.isEmpty ? CrColors.muted : CrColors.ink)),
                         const SizedBox(height: 1),
                         Text(
-                          '${report.savedSections.length} of 7 sections saved',
+                          '${report.savedSections.length} of 7 sections saved${readOnly ? ' · view only' : ''}',
                           style: const TextStyle(fontSize: 12, color: CrColors.muted, fontWeight: FontWeight.w500),
                         ),
                       ],
                     ),
+                  ),
+                  EvidenceButton(
+                    count: evidenceCount(report),
+                    onTap: () => context.push('/reports/${report.id}/attachments'),
                   ),
                 ],
               ),

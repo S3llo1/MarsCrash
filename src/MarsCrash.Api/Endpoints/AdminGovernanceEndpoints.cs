@@ -1,176 +1,63 @@
-﻿using MarsCrash.Application.Abstractions;
-using MarsCrash.Application.Specifications;
-using MarsCrash.Domain.Attachments;
-using MarsCrash.Domain.Auditing;
-using MarsCrash.Domain.CrashReports;
-using MarsCrash.Domain.Enums;
-using MarsCrash.Domain.Organization;
-using MarsCrash.Persistence.Identity;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+﻿using MarsCrash.Api.Common;
+using MarsCrash.Application.Admin;
+using MarsCrash.Application.Common;
+using MarsCrash.Application.Contracts;
 
 namespace MarsCrash.Api.Endpoints;
 
-public sealed record ReviewAttachmentRequest(bool Approve, string? RejectionReason);
-public sealed record ExtendDraftRequest(int ExtraHours);
-public sealed record Rule29FatalUpdateRequest(string Reason);
-public sealed record AssignUserOfficeRequest(string Role, UserScopeLevel ScopeLevel, int? ProvinceId, Guid? DistrictId, Guid? AuthorityOfficeId);
-
+/// <summary>Routing only: report governance goes to <see cref="IAdminService"/>, users to <see cref="IUserAdminService"/>.</summary>
 public static class AdminGovernanceEndpoints
 {
     public static void MapAdminGovernanceEndpoints(this IEndpointRouteBuilder app)
     {
         var admin = app.MapGroup("/api/admin")
             .WithTags("Admin & Law Enforcement Governance")
-            .RequireAuthorization(p => p.RequireRole("Officer", "DistrictAdmin", "NationalAdmin"));
+            .RequireAuthorization(p => p.RequireRole(Roles.Officials));
 
-        // 1. Moderate Pending Uploads
-        admin.MapGet("/attachments/pending", async (IReadRepository<CrashReportAttachment, Guid> repo, CancellationToken ct) =>
-        {
-            var items = await repo.ListAsync(new PendingAttachmentsSpec(), ct);
-            return Results.Ok(items.Select(a => new
-            {
-                a.Id,
-                a.CrashReportId,
-                category = a.Category.ToString(),
-                a.OriginalFileName,
-                a.FileSizeBytes,
-                a.CreatedAtUtc
-            }));
-        });
+        // 1. Moderate pending uploads
+        admin.MapGet("/attachments/pending", async (IAdminService svc, CancellationToken ct) =>
+                Results.Ok(await svc.PendingAttachmentsAsync(ct)))
+            .Produces<IReadOnlyList<PendingAttachmentResponse>>();
 
-        admin.MapPost("/attachments/{attachmentId:guid}/review", async (
-            Guid attachmentId, ReviewAttachmentRequest req,
-            ICurrentUserContext currentUser, IRepository<CrashReportAttachment, Guid> repo,
-            IRepository<AuditLog, Guid> auditRepo, IUnitOfWork uow, CancellationToken ct) =>
-        {
-            var att = await repo.FirstOrDefaultAsync(new AttachmentByIdSpec(attachmentId), ct);
-            if (att is null) return Results.NotFound();
+        admin.MapPost("/attachments/{attachmentId:guid}/review", async (Guid attachmentId, ReviewAttachmentRequest req, IAdminService svc, CancellationToken ct) =>
+                (await svc.ReviewAttachmentAsync(attachmentId, req, ct)).ToHttpResult())
+            .Produces<AttachmentReviewedResponse>();
 
-            if (req.Approve) att.Verify(currentUser.UserId!.Value);
-            else att.Reject(currentUser.UserId!.Value, req.RejectionReason ?? "Rejected by reviewer.");
+        // 2. Extend or reopen an expired draft (3-day rule override)
+        admin.MapPost("/crash-reports/{id:guid}/extend-draft", async (Guid id, ExtendDraftRequest req, IAdminService svc, CancellationToken ct) =>
+                (await svc.ExtendDraftAsync(id, req, ct)).ToHttpResult())
+            .Produces<DraftExtendedResponse>();
 
-            repo.Update(att);
-            await auditRepo.AddAsync(new AuditLog(
-                Guid.NewGuid(), att.CrashReportId, currentUser.UserId,
-                req.Approve ? "AttachmentVerified" : "AttachmentRejected"), ct);
-            await uow.SaveChangesAsync(ct);
+        // 3. Rule 29: regulated 30-day fatal injury update
+        admin.MapPost("/crash-reports/{id:guid}/persons/{personId:guid}/mark-fatal", async (Guid id, Guid personId, Rule29FatalUpdateRequest req, IAdminService svc, CancellationToken ct) =>
+                (await svc.MarkFatalAsync(id, personId, req, ct)).ToHttpResult())
+            .Produces<FatalUpdateResponse>();
 
-            return Results.Ok(new { att.Id, reviewStatus = att.ReviewStatus.ToString(), att.RejectionReason });
-        });
+        // 4. Rule 28: cross-station transfers
+        admin.MapGet("/transfers", async (IAdminService svc, CancellationToken ct) =>
+                Results.Ok(await svc.PendingTransfersAsync(ct)));
 
-        // 2. Extend or Reopen Expired Draft (3-Day Rule Override)
-        admin.MapPost("/crash-reports/{id:guid}/extend-draft", async (
-            Guid id, ExtendDraftRequest req,
-            ICurrentUserContext currentUser, IRepository<CrashReport, Guid> reportRepo,
-            IRepository<AuditLog, Guid> auditRepo, IUnitOfWork uow, CancellationToken ct) =>
-        {
-            var report = await reportRepo.FirstOrDefaultAsync(new CrashReportDetailSpec(id, trackChanges: true), ct);
-            if (report is null) return Results.NotFound();
-            if (!CrashReportEndpoints.CanAccessReport(report, currentUser)) return Results.Forbid();
+        admin.MapPost("/transfers/{transferId:guid}/accept", async (Guid transferId, IAdminService svc, CancellationToken ct) =>
+                (await svc.AcceptTransferAsync(transferId, ct)).ToHttpResult())
+            .Produces<TransferAcceptedResponse>();
 
-            report.ExtendOrReopenDraft(req.ExtraHours <= 0 ? 48 : req.ExtraHours, currentUser.UserId!.Value);
-            reportRepo.Update(report);
-            await auditRepo.AddAsync(new AuditLog(Guid.NewGuid(), report.Id, currentUser.UserId, "DraftExtended"), ct);
-            await uow.SaveChangesAsync(ct);
+        // 5. Audit logs & analytics
+        admin.MapGet("/crash-reports/{id:guid}/audit-logs", async (Guid id, IAdminService svc, CancellationToken ct) =>
+                (await svc.AuditLogsAsync(id, ct)).ToHttpResult());
 
-            return Results.Ok(new { report.Id, report.MarsId, status = report.Status.ToString(), report.ExpiresAtUtc });
-        });
+        admin.MapGet("/analytics/summary", async (IAdminService svc, CancellationToken ct) =>
+                Results.Ok(await svc.AnalyticsAsync(ct)))
+            .Produces<AnalyticsSummaryResponse>();
 
-        // 3. Rule 29: Regulated 30-Day Fatal Injury Update
-        admin.MapPost("/crash-reports/{id:guid}/persons/{personId:guid}/mark-fatal", async (
-            Guid id, Guid personId, Rule29FatalUpdateRequest req,
-            ICurrentUserContext currentUser, IRepository<CrashReport, Guid> reportRepo,
-            IRepository<AuditLog, Guid> auditRepo, IUnitOfWork uow, CancellationToken ct) =>
-        {
-            if (string.IsNullOrWhiteSpace(req.Reason))
-                return Results.BadRequest(new { error = "Reason is required for Rule 29 fatal update." });
+        // 6. Users: role & jurisdiction (DistrictAdmin / NationalAdmin)
+        var users = admin.MapGroup("/users").RequireAuthorization(p => p.RequireRole(Roles.Admins));
 
-            var report = await reportRepo.FirstOrDefaultAsync(new CrashReportDetailSpec(id, trackChanges: true), ct);
-            if (report is null) return Results.NotFound();
-            if (!CrashReportEndpoints.CanAccessReport(report, currentUser)) return Results.Forbid();
+        users.MapGet("/", async ([AsParameters] AdminUserQuery query, IUserAdminService svc, CancellationToken ct) =>
+                Results.Ok(await svc.ListAsync(query, ct)))
+            .Produces<PagedResponse<AdminUserResponse>>();
 
-            if (report.Location is not null && DateOnly.FromDateTime(DateTime.UtcNow).DayNumber - report.Location.CrashDate.DayNumber > 30)
-                return Results.BadRequest(new { error = "CR1 Rule 29: Fatal updates must occur within 30 days of crash date." });
-
-            var person = report.Persons.FirstOrDefault(p => p.Id == personId);
-            if (person is null) return Results.NotFound(new { error = "Person not found on report." });
-
-            person.InjurySeverityCode = "1"; // Fatal
-            await auditRepo.AddAsync(new AuditLog(
-                Guid.NewGuid(), report.Id, currentUser.UserId, "Rule29FatalUpdate",
-                $"{{\"personId\":\"{personId}\",\"reason\":\"{req.Reason.Trim()}\"}}"), ct);
-            await uow.SaveChangesAsync(ct);
-
-            return Results.Ok(new { person.Id, person.Surname, injurySeverityCode = person.InjurySeverityCode });
-        });
-
-        // 4. Rule 28: Cross-Station Transfers Queue & Acceptance
-        admin.MapGet("/transfers", async (ICurrentUserContext currentUser, IReadRepository<StationTransfer, Guid> repo, CancellationToken ct) =>
-        {
-            var transfers = await repo.ListAsync(new PendingTransfersSpec(currentUser.AuthorityOfficeId), ct);
-            return Results.Ok(transfers);
-        });
-
-        admin.MapPost("/transfers/{transferId:guid}/accept", async (
-            Guid transferId, ICurrentUserContext currentUser,
-            IRepository<StationTransfer, Guid> repo, IRepository<AuditLog, Guid> auditRepo,
-            IUnitOfWork uow, CancellationToken ct) =>
-        {
-            var transfer = await repo.FirstOrDefaultAsync(new PendingTransfersSpec(), ct);
-            if (transfer is null || transfer.Id != transferId) return Results.NotFound();
-
-            transfer.Accept(currentUser.UserId!.Value);
-            repo.Update(transfer);
-            await auditRepo.AddAsync(new AuditLog(Guid.NewGuid(), transfer.CrashReportId, currentUser.UserId, "Rule28TransferAccepted"), ct);
-            await uow.SaveChangesAsync(ct);
-
-            return Results.Ok(new { transfer.Id, status = transfer.Status.ToString() });
-        });
-
-        // 5. Audit Logs & Analytics Dashboard
-        admin.MapGet("/crash-reports/{id:guid}/audit-logs", async (Guid id, IReadRepository<AuditLog, Guid> repo, CancellationToken ct) =>
-        {
-            var logs = await repo.ListAsync(new AuditLogsByReportSpec(id), ct);
-            return Results.Ok(logs);
-        });
-
-        admin.MapGet("/analytics/summary", async (
-            ICurrentUserContext currentUser, IReadRepository<CrashReport, Guid> repo, CancellationToken ct) =>
-        {
-            var reports = await repo.ListAsync(new CrashReportsAnalyticsSpec(currentUser), ct);
-            return Results.Ok(new
-            {
-                totalReports = reports.Count,
-                byStatus = reports.GroupBy(r => r.Status.ToString()).ToDictionary(g => g.Key, g => g.Count()),
-                chocorEscalations = reports.Count(r => r.RequiresChocorEscalation),
-                totalFatalities = reports.SelectMany(r => r.Persons).Count(p => p.InjurySeverityCode == "1")
-            });
-        });
-
-        // 6. User Role & Jurisdiction Assignment (DistrictAdmin / NationalAdmin)
-        admin.MapGet("/users", async (UserManager<ApplicationUser> userManager, CancellationToken ct) =>
-        {
-            var users = await userManager.Users.OrderByDescending(u => u.CreatedAtUtc).Take(100).ToListAsync(ct);
-            return Results.Ok(users.Select(u => new { u.Id, u.IdNumber, u.Email, u.FirstName, u.LastName, u.IsActivated }));
-        }).RequireAuthorization(p => p.RequireRole("DistrictAdmin", "NationalAdmin"));
-
-        admin.MapPost("/users/{userId:guid}/assign-office", async (
-            Guid userId, AssignUserOfficeRequest req,
-            UserManager<ApplicationUser> userManager,
-            IRepository<UserOfficeAssignment, Guid> assignRepo, IUnitOfWork uow, CancellationToken ct) =>
-        {
-            var user = await userManager.FindByIdAsync(userId.ToString());
-            if (user is null) return Results.NotFound();
-
-            if (!await userManager.IsInRoleAsync(user, req.Role))
-                await userManager.AddToRoleAsync(user, req.Role);
-
-            await assignRepo.AddAsync(new UserOfficeAssignment(
-                Guid.NewGuid(), userId, req.ScopeLevel, req.ProvinceId, req.DistrictId, req.AuthorityOfficeId), ct);
-            await uow.SaveChangesAsync(ct);
-
-            return Results.Ok(new { userId, req.Role, scopeLevel = req.ScopeLevel.ToString() });
-        }).RequireAuthorization(p => p.RequireRole("DistrictAdmin", "NationalAdmin"));
+        users.MapPost("/{userId:guid}/assign-office", async (Guid userId, AssignUserOfficeRequest req, IUserAdminService svc, CancellationToken ct) =>
+                (await svc.AssignOfficeAsync(userId, req, ct)).ToHttpResult())
+            .Produces<OfficeAssignedResponse>();
     }
 }

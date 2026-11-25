@@ -26,6 +26,25 @@ public sealed class CrashLocation : EntityBase<Guid>
     public string? RuralFromDescription { get; set; }
     public decimal? GpsX { get; set; }
     public decimal? GpsY { get; set; }
+
+    // CR1 header: "Form _ of _" and number of appendices
+    public int? FormOfCurrent { get; set; }
+    public int? FormOfTotal { get; set; }
+    public int? NoOfAppendices { get; set; }
+
+    // Town/city block
+    public string? TownAtIntersection { get; set; }
+    public string? TownOrBetween { get; set; }
+    public string? BetweenTowns { get; set; }
+
+    // Rural block: "approx. __ km N/S/E/W from __", km marker, next city/town
+    public string? RuralAtIntersection { get; set; }
+    public decimal? RuralApproxKm { get; set; }
+    public string? CompassDirection { get; set; } // N, NE, E, SE, S, SW, W, NW
+    public string? RuralFromPoint { get; set; }
+    public string? RuralMarkerRoadSection { get; set; }
+    public string? RuralMarkerKm { get; set; }
+    public string? RuralNextCityTown { get; set; }
 }
 
 // SECTION B: CR1 Page 1, 2 & 4 Vehicles (1-to-Many)
@@ -53,6 +72,8 @@ public sealed class CrashVehicle : EntityBase<Guid>
     public string? TyreBurstObservedCode { get; set; }
     public string? VehicleLightsConditionCode { get; set; }
     public string? SpecialObservationComment { get; set; }
+    public string? SpecialFunctionOther { get; set; } // when SpecialFunctionCode = 98/99
+    public string? ManoeuvreOther { get; set; }       // when ManoeuvreCode = 98/99
 
     public ICollection<CrashVehicleDamage> DamageZones { get; set; } = [];
     public CrashDangerousGoods? DangerousGoods { get; set; }
@@ -107,6 +128,8 @@ public sealed class CrashPerson : EntityBase<Guid>
     public string? AlcoholTestCode { get; set; }
     public string? DrugSuspectedCode { get; set; }
     public string? DrugTestCode { get; set; }
+    public string? OtherPhoneType { get; set; }             // H(ome), W(ork), O(ther)
+    public bool? AnyPassengersOrPedestrians { get; set; }   // drivers only
 
     public DriverLicenceInfo? DriverLicence { get; set; }
     public PedestrianInfo? PedestrianDetails { get; set; }
@@ -121,6 +144,7 @@ public sealed class DriverLicenceInfo : EntityBase<Guid>
     public string? LicenceCode { get; set; } // A1, A, B, EB, C1, C, EC1, EC
     public string? PrPdCode { get; set; }
     public DateOnly? PrPdExpiryDate { get; set; }
+    public string? LicenceCodeOther { get; set; }
 }
 
 public sealed class PedestrianInfo : EntityBase<Guid>
@@ -132,6 +156,8 @@ public sealed class PedestrianInfo : EntityBase<Guid>
     public string? ActionCode { get; set; }
     public string? ClothingColourCode { get; set; }
     public string? PedestrianManoeuvreCode { get; set; }
+    public string? ActionOther { get; set; }
+    public string? ClothingOther { get; set; }
 }
 
 // SECTION D: CR1 Page 2 Environment & Sketch (1-to-1)
@@ -154,6 +180,14 @@ public sealed class CrashEnvironment : EntityBase<Guid>
     public string? OvertakingControlCode { get; set; }
     public string? BriefDescription { get; set; }
     public string? AccidentSketchBlobKey { get; set; }
+
+    // "Specify" text for the Other/98/99 options
+    public string? TrafficControlSpecify { get; set; }
+    public string? RoadSignsOther { get; set; }
+    public string? CrashTypeSpecify { get; set; }
+    public string? RoadFunctionalOther { get; set; }
+    public string? ObstructionOther { get; set; }
+    public string? WeatherOther { get; set; }
 
     public ICollection<CrashWeatherCondition> WeatherConditions { get; set; } = [];
 }
@@ -183,6 +217,9 @@ public sealed class CrashWitness : EntityBase<Guid>
     public string? IdNumber { get; set; }
     public string? WorkOrContactAddress { get; set; }
     public string? CellOrOtherPhone { get; set; }
+    public string? PostalCode { get; set; }
+    public string? OtherPhone { get; set; }
+    public string? OtherPhoneType { get; set; } // H(ome), W(ork), O(ther)
 }
 
 // SECTION G: CR1 Page 4 Law Enforcement Official Use (1-to-0..1)

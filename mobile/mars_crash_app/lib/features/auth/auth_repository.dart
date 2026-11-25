@@ -36,6 +36,16 @@ class AuthRepository {
 
   Future<void> logout() => _storage.clear();
 
+  /// GET /api/auth/me: scope and jurisdiction of the signed-in user.
+  Future<Map<String, dynamic>> me() async {
+    try {
+      final res = await _dio.get('/api/auth/me');
+      return res.data as Map<String, dynamic>;
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
   Future<AuthUser> _issue(String path, Map<String, dynamic> body) async {
     try {
       final res = await _dio.post(path, data: body);

@@ -1,0 +1,40 @@
+<div class="layout">
+  <aside class="side">
+    <nav class="side__nav card" aria-label="Admin">
+      <a routerLink="/admin" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+        <i class="ph ph-squares-four" aria-hidden="true"></i>
+        Command centre
+      </a>
+      <a routerLink="/admin/review" routerLinkActive="is-active">
+        <i class="ph ph-check-square" aria-hidden="true"></i>
+        Review queue
+        @if (store.pendingCount()) { <span class="badge badge--amber">{{ store.pendingCount() }}</span> }
+      </a>
+      <a routerLink="/admin/transfers" routerLinkActive="is-active">
+        <i class="ph ph-arrow-up-right" aria-hidden="true"></i>
+        Station transfers
+        @if (store.transferCount()) { <span class="badge">{{ store.transferCount() }}</span> }
+      </a>
+      <a routerLink="/reports">
+        <i class="ph ph-file-text" aria-hidden="true"></i>
+        All reports
+      </a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin/users" routerLinkActive="is-active">
+          <i class="ph ph-users" aria-hidden="true"></i>
+          Users &amp; access
+        </a>
+      }
+    </nav>
+
+    <section class="scope">
+      <p class="eyebrow scope__eyebrow">Your access</p>
+      <strong class="scope__title">{{ roleLabel() }}</strong>
+      <p class="scope__text">{{ scopeText() }}</p>
+    </section>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

@@ -31,6 +31,8 @@ class CrashReportSummary {
     required this.expiresAt,
     required this.savedSections,
     required this.totalSections,
+    this.pendingSync = false,
+    this.localOnly = false,
   });
 
   final String id;
@@ -42,6 +44,24 @@ class CrashReportSummary {
   final DateTime? expiresAt;
   final int savedSections;
   final int totalSections;
+  final bool pendingSync; // has queued changes not yet on the server
+  final bool localOnly; // created offline; no MARS ID yet
+
+  String get displayId => marsId.isEmpty ? 'Pending MARS ID' : marsId;
+
+  CrashReportSummary withPendingSync() => CrashReportSummary(
+        id: id,
+        marsId: marsId,
+        paperBookBarcode: paperBookBarcode,
+        status: status,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        expiresAt: expiresAt,
+        savedSections: savedSections,
+        totalSections: totalSections,
+        pendingSync: true,
+        localOnly: localOnly,
+      );
 
   double get progress => totalSections == 0 ? 0 : savedSections / totalSections;
 

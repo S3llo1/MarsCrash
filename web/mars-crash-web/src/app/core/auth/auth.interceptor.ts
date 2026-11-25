@@ -1,16 +1,28 @@
-// src/app/core/auth/auth.interceptor.ts
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, from, switchMap, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
+
+const PUBLIC_AUTH = ['auth/login', 'auth/register', 'auth/verify-otp', 'auth/refresh'];
+
+function toApiUrl(url: string): string {
+  if (url.startsWith('/api/')) return environment.apiUrl + url.slice('/api/'.length);
+  if (url.startsWith('api/')) return environment.apiUrl + url.slice('api/'.length);
+  return url;
+}
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
 
-  if (req.url.includes('/api/auth/login') || req.url.includes('/api/auth/register') ||
-      req.url.includes('/api/auth/verify-otp') || req.url.includes('/api/auth/refresh')) {
-    return next(req);
-  }
+  const url = toApiUrl(req.url);
+  if (url !== req.url) req = req.clone({ url });
+
+  // Only our API gets the token.
+  if (!req.url.startsWith(environment.apiUrl)) return next(req);
+
+  const path = req.url.slice(environment.apiUrl.length);
+  if (PUBLIC_AUTH.some(p => path.startsWith(p))) return next(req);
 
   const token = auth.accessToken();
   const authedReq = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;

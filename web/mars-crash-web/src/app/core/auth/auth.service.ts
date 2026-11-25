@@ -2,44 +2,49 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { AuthUser, AuthTokenResponse } from '../models/mars-crash.models';
 
 const TOKEN_KEY = 'mc_access_token';
 const REFRESH_KEY = 'mc_refresh_token';
 const USER_KEY = 'mc_user';
 
+const OFFICIAL_ROLES = ['Officer', 'DistrictAdmin', 'NationalAdmin'];
+const ADMIN_ROLES = ['DistrictAdmin', 'NationalAdmin'];
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
+  private readonly api = `${environment.apiUrl}auth`;
 
   readonly accessToken = signal<string | null>(localStorage.getItem(TOKEN_KEY));
   readonly refreshToken = signal<string | null>(localStorage.getItem(REFRESH_KEY));
   readonly user = signal<AuthUser | null>(this.readUser());
 
+  readonly roles = computed(() => this.user()?.roles ?? []);
   readonly isAuthenticated = computed(() => !!this.accessToken());
-  readonly isOfficerOrAdmin = computed(() => {
-    const roles = this.user()?.roles ?? [];
-    return roles.some(r => r === 'Officer' || r === 'DistrictAdmin' || r === 'NationalAdmin');
-  });
+  readonly isOfficerOrAdmin = computed(() => this.roles().some(r => OFFICIAL_ROLES.includes(r)));
+  readonly isAdmin = computed(() => this.roles().some(r => ADMIN_ROLES.includes(r)));
+  readonly isNationalAdmin = computed(() => this.roles().includes('NationalAdmin'));
 
   async register(payload: {
     idNumber: string; cellNumber: string; email: string; password: string | null;
     firstName: string; lastName: string; initials: string; preferredChannel: 'Email' | 'Sms';
   }): Promise<{ message: string }> {
-    return firstValueFrom(this.http.post<{ message: string }>('/api/auth/register', payload));
+    return firstValueFrom(this.http.post<{ message: string }>(`${this.api}/register`, payload));
   }
 
   async verifyOtp(identifier: string, otpCode: string, newPassword: string | null): Promise<void> {
     const res = await firstValueFrom(
-      this.http.post<AuthTokenResponse>('/api/auth/verify-otp', { identifier, otpCode, newPassword })
+      this.http.post<AuthTokenResponse>(`${this.api}/verify-otp`, { identifier, otpCode, newPassword })
     );
     this.storeSession(res);
   }
 
   async login(identifier: string, password: string): Promise<void> {
     const res = await firstValueFrom(
-      this.http.post<AuthTokenResponse>('/api/auth/login', { identifier, password })
+      this.http.post<AuthTokenResponse>(`${this.api}/login`, { identifier, password })
     );
     this.storeSession(res);
   }
@@ -49,7 +54,7 @@ export class AuthService {
     if (!rt) return null;
     try {
       const res = await firstValueFrom(
-        this.http.post<AuthTokenResponse>('/api/auth/refresh', { refreshToken: rt })
+        this.http.post<AuthTokenResponse>(`${this.api}/refresh`, { refreshToken: rt })
       );
       this.storeSession(res);
       return res.accessToken;

@@ -1,15 +1,18 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using MarsCrash.Api.Endpoints;
 using MarsCrash.Api.Services;
+using MarsCrash.Application;
 using MarsCrash.Application.Abstractions;
+using MarsCrash.Application.Admin;
 using MarsCrash.Infrastructure;
+using MarsCrash.PdfEngine;
 using MarsCrash.Persistence;
 using MarsCrash.Persistence.Seed;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using MarsCrash.PdfEngine;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,9 +20,14 @@ builder.Services.AddOpenApi();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserContext, HttpCurrentUserContext>();
+builder.Services.AddScoped<IUserAdminService, UserAdminService>();
 
+builder.Services.AddApplication();
 builder.Services.AddInfrastructure();
 builder.Services.AddPersistence(builder.Configuration);
+
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddCors(options =>
 {

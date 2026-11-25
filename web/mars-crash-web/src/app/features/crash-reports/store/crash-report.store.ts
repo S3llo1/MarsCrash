@@ -1,8 +1,8 @@
 import { computed, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { signalStore, withComputed, withMethods, withState, patchState } from '@ngrx/signals';
-import { firstValueFrom } from 'rxjs';
 import { CrashReportStatus, SectionCode } from '../../../core/models/mars-crash.models';
+import { CrashReportApiService } from '../../../core/services/crash-report-api.service';
+import { problemMessage } from '../../../core/services/admin-api.service';
 
 export interface CrashReportDetail {
   id: string;
@@ -17,6 +17,11 @@ export interface CrashReportDetail {
   expiresAtUtc?: string;
   createdAtUtc: string;
   updatedAtUtc?: string;
+  submittedAtUtc?: string;
+  cancelledAtUtc?: string;
+  cancelledReason?: string;
+  requiresOfficerVerification?: boolean;
+  requiresChocorEscalation?: boolean;
   sectionProgress: Array<{ section: SectionCode; isSaved: boolean; lastSavedAtUtc?: string }>;
   location?: any;
   environment?: any;
@@ -48,6 +53,12 @@ const initialState: CrashReportState = {
   bannerMessage: null,
 };
 
+function openBlob(blob: Blob): void {
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 export const CrashReportStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
@@ -70,141 +81,145 @@ export const CrashReportStore = signalStore(
       return new Set(prog.filter(p => p.isSaved).map(p => p.section));
     }),
   })),
-  withMethods((store, http = inject(HttpClient)) => ({
-    setActiveSection(section: SectionCode): void {
-      patchState(store, { activeSection: section, bannerMessage: null, error: null });
-    },
+  withMethods((store, api = inject(CrashReportApiService)) => {
+    /** Re-read the open report after any change. */
+    const refresh = async (id: string): Promise<void> => {
+      patchState(store, { report: await api.getReportById(id) });
+    };
 
-    markDirty(section: SectionCode): void {
-      const current = store.dirtySections();
-      if (!current.includes(section)) {
-        patchState(store, { dirtySections: [...current, section] });
-      }
-    },
+    return {
+      setActiveSection(section: SectionCode): void {
+        patchState(store, { activeSection: section, bannerMessage: null, error: null });
+      },
 
-    clearDirty(section: SectionCode): void {
-      patchState(store, { dirtySections: store.dirtySections().filter(s => s !== section) });
-    },
+      markDirty(section: SectionCode): void {
+        const current = store.dirtySections();
+        if (!current.includes(section)) {
+          patchState(store, { dirtySections: [...current, section] });
+        }
+      },
 
-    async load(id: string): Promise<void> {
-      patchState(store, { loading: true, error: null });
-      try {
-        const data = await firstValueFrom(http.get<CrashReportDetail>(`/api/crash-reports/${id}`));
-        patchState(store, { report: data, loading: false, dirtySections: [] });
-      } catch {
-        patchState(store, { loading: false, error: 'Failed to load CR1 report.' });
-      }
-    },
+      clearDirty(section: SectionCode): void {
+        patchState(store, { dirtySections: store.dirtySections().filter(s => s !== section) });
+      },
 
-    async saveSection(section: SectionCode, payload: unknown): Promise<boolean> {
-      const id = store.report()?.id;
-      if (!id) return false;
+      async load(id: string): Promise<void> {
+        patchState(store, { loading: true, error: null });
+        try {
+          const data = await api.getReportById(id);
+          patchState(store, { report: data, loading: false, dirtySections: [] });
+        } catch (err) {
+          patchState(store, { loading: false, error: problemMessage(err, 'Failed to load CR1 report.') });
+        }
+      },
 
-      patchState(store, { savingSection: section, error: null, bannerMessage: null });
-      try {
-        await firstValueFrom(http.put(`/api/crash-reports/${id}/section-${section.toLowerCase()}`, payload));
-        const refreshed = await firstValueFrom(http.get<CrashReportDetail>(`/api/crash-reports/${id}`));
-        patchState(store, {
-          report: refreshed,
-          savingSection: null,
-          dirtySections: store.dirtySections().filter(s => s !== section),
-          bannerMessage: `Section ${section} saved successfully.`,
-        });
-        return true;
-      } catch (err: any) {
-        patchState(store, {
-          savingSection: null,
-          error: err?.error?.error ?? `Failed to save Section ${section}.`,
-        });
-        return false;
-      }
-    },
+      /** Used by the officer panel after extend-draft / Rule 29 updates. */
+      async reload(): Promise<void> {
+        const id = store.report()?.id;
+        if (!id) return;
+        try {
+          await refresh(id);
+        } catch (err) {
+          patchState(store, { error: problemMessage(err, 'Failed to refresh CR1 report.') });
+        }
+      },
 
-    async uploadAttachment(file: Blob, fileName: string, category: string): Promise<boolean> {
-      const id = store.report()?.id;
-      if (!id) return false;
+      async saveSection(section: SectionCode, payload: unknown): Promise<boolean> {
+        const id = store.report()?.id;
+        if (!id) return false;
 
-      const formData = new FormData();
-      formData.append('file', file, fileName);
+        patchState(store, { savingSection: section, error: null, bannerMessage: null });
+        try {
+          await api.saveSection(id, section, payload);
+          await refresh(id);
+          patchState(store, {
+            savingSection: null,
+            dirtySections: store.dirtySections().filter(s => s !== section),
+            bannerMessage: `Section ${section} saved successfully.`,
+          });
+          return true;
+        } catch (err) {
+          patchState(store, { savingSection: null, error: problemMessage(err, `Failed to save Section ${section}.`) });
+          return false;
+        }
+      },
 
-      try {
-        await firstValueFrom(
-          http.post(`/api/crash-reports/${id}/attachments?category=${category}`, formData)
-        );
-        const refreshed = await firstValueFrom(http.get<CrashReportDetail>(`/api/crash-reports/${id}`));
-        patchState(store, { report: refreshed });
-        return true;
-      } catch {
-        patchState(store, { error: 'Attachment upload failed.' });
-        return false;
-      }
-    },
+      async uploadAttachment(file: Blob, fileName: string, category: string): Promise<boolean> {
+        const id = store.report()?.id;
+        if (!id) return false;
 
-    async downloadAttachment(attachmentId: string): Promise<void> {
-      const id = store.report()?.id;
-      if (!id) return;
-      const blob = await firstValueFrom(
-        http.get(`/api/crash-reports/${id}/attachments/${attachmentId}`, { responseType: 'blob' })
-      );
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    },
+        try {
+          await api.uploadAttachment(id, file, fileName, category);
+          await refresh(id);
+          return true;
+        } catch (err) {
+          patchState(store, { error: problemMessage(err, 'Attachment upload failed.') });
+          return false;
+        }
+      },
 
-    async submitReport(): Promise<boolean> {
-      const id = store.report()?.id;
-      if (!id) return false;
+      async downloadAttachment(attachmentId: string): Promise<void> {
+        const id = store.report()?.id;
+        if (!id) return;
+        try {
+          openBlob(await api.downloadAttachmentBlob(id, attachmentId));
+        } catch (err) {
+          patchState(store, { error: problemMessage(err, 'Could not open attachment.') });
+        }
+      },
 
-      patchState(store, { savingSection: 'G', error: null, bannerMessage: null });
-      try {
-        await firstValueFrom(http.post(`/api/crash-reports/${id}/submit`, {}));
-        const refreshed = await firstValueFrom(http.get<CrashReportDetail>(`/api/crash-reports/${id}`));
-        patchState(store, {
-          report: refreshed,
-          savingSection: null,
-          dirtySections: [],
-          bannerMessage: 'CR1 Report submitted and locked! Official PDF is ready.',
-        });
-        return true;
-      } catch (err: any) {
-        const missing = err?.error?.errors?.MissingSections?.join(', ');
-        patchState(store, {
-          savingSection: null,
-          error: missing ? `Cannot submit yet — missing: ${missing}` : (err?.error?.error ?? 'Submit failed.'),
-        });
-        return false;
-      }
-    },
+      async submitReport(): Promise<boolean> {
+        const id = store.report()?.id;
+        if (!id) return false;
 
-    async cancelReport(reason: string): Promise<boolean> {
-      const id = store.report()?.id;
-      if (!id || !reason.trim()) return false;
+        patchState(store, { savingSection: 'G', error: null, bannerMessage: null });
+        try {
+          await api.submitReport(id);
+          await refresh(id);
+          patchState(store, {
+            savingSection: null,
+            dirtySections: [],
+            bannerMessage: 'CR1 Report submitted and locked! Official PDF is ready.',
+          });
+          return true;
+        } catch (err: any) {
+          const missing: string[] | undefined = err?.error?.errors?.MissingSections;
+          patchState(store, {
+            savingSection: null,
+            error: missing?.length ? `Cannot submit yet — missing: ${missing.join(', ')}` : problemMessage(err, 'Submit failed.'),
+          });
+          return false;
+        }
+      },
 
-      patchState(store, { savingSection: 'G', error: null, bannerMessage: null });
-      try {
-        await firstValueFrom(http.post(`/api/crash-reports/${id}/cancel`, { reason }));
-        const refreshed = await firstValueFrom(http.get<CrashReportDetail>(`/api/crash-reports/${id}`));
-        patchState(store, {
-          report: refreshed,
-          savingSection: null,
-          bannerMessage: 'Report marked CANCELLED (Rule 31). PDF now carries diagonal cancellation lines.',
-        });
-        return true;
-      } catch (err: any) {
-        patchState(store, { savingSection: null, error: err?.error?.error ?? 'Cancel failed.' });
-        return false;
-      }
-    },
+      async cancelReport(reason: string): Promise<boolean> {
+        const id = store.report()?.id;
+        if (!id || !reason.trim()) return false;
 
-    async downloadPdf(certified = false): Promise<void> {
-      const r = store.report();
-      if (!r) return;
-      const blob = await firstValueFrom(
-        http.get(`/api/crash-reports/${r.id}/pdf?certified=${certified}`, { responseType: 'blob' })
-      );
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-    },
-  }))
+        patchState(store, { savingSection: 'G', error: null, bannerMessage: null });
+        try {
+          await api.cancelReport(id, reason);
+          await refresh(id);
+          patchState(store, {
+            savingSection: null,
+            bannerMessage: 'Report marked CANCELLED (Rule 31). PDF now carries diagonal cancellation lines.',
+          });
+          return true;
+        } catch (err) {
+          patchState(store, { savingSection: null, error: problemMessage(err, 'Cancel failed.') });
+          return false;
+        }
+      },
+
+      async downloadPdf(certified = false): Promise<void> {
+        const r = store.report();
+        if (!r) return;
+        try {
+          openBlob(await api.downloadPdfBlob(r.id, certified));
+        } catch (err) {
+          patchState(store, { error: problemMessage(err, 'Could not generate the PDF.') });
+        }
+      },
+    };
+  }),
 );

@@ -1,0 +1,132 @@
+<div class="page">
+  <div class="crumbs">
+    <a routerLink="/admin">← Command centre</a>
+    <span class="sep">/</span>
+    <h1 class="page-title">Users &amp; access</h1>
+    <label class="search tools">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" placeholder="ID number, email or surname" aria-label="Search users"
+             [value]="search()" (input)="onSearch(value($event))" />
+    </label>
+  </div>
+
+  <div class="filters" role="group" aria-label="Filter users">
+    @for (f of filters; track f.id) {
+      <button type="button" class="chip" [class.chip--on]="filter() === f.id" [attr.aria-pressed]="filter() === f.id"
+              (click)="setFilter(f.id)">{{ f.label }}</button>
+    }
+  </div>
+
+  <div class="split">
+    <!-- Table -->
+    <section class="card table-card">
+      <div class="table">
+        <div class="thead">
+          <span>User</span><span>Role</span><span>Jurisdiction</span><span>Status</span>
+        </div>
+        @for (u of users(); track u.id) {
+          <button type="button" class="tr" [class.tr--on]="u.id === selected()?.id" (click)="open(u)">
+            <span class="user">
+              <span class="avatar">{{ initial(u) }}</span>
+              <span class="user__text">
+                <span class="user__name">{{ displayName(u) }}</span>
+                <span class="user__id">{{ maskedId(u) }}</span>
+              </span>
+            </span>
+            <span><span class="pill {{ roleTone(u) }}">{{ u.role ? roleLabels[u.role] : 'No role' }}</span></span>
+            <span class="cell">{{ scopeText(u) }}</span>
+            <span class="status" [class.status--warn]="status(u).tone === 'warn'" [class.status--bad]="status(u).tone === 'bad'">
+              <i></i>{{ status(u).text }}
+            </span>
+          </button>
+        } @empty {
+          <div class="empty">
+            @if (loading()) { Loading… } @else { <strong>No users match</strong><span>Try another filter or search.</span> }
+          </div>
+        }
+      </div>
+      <div class="tfoot">
+        <span>{{ rangeText() }}</span>
+        <span class="pager">
+          <button type="button" class="btn btn--ghost btn--sm" [disabled]="page() === 1" (click)="goTo(page() - 1)">Previous</button>
+          <button type="button" class="btn btn--ghost btn--sm" [disabled]="page() >= pageCount()" (click)="goTo(page() + 1)">Next</button>
+        </span>
+      </div>
+    </section>
+
+    <!-- Access panel -->
+    <aside class="card panel" aria-label="Access">
+      @if (selected(); as u) {
+        <div class="panel__head">
+          <span class="avatar avatar--lg">{{ initial(u) }}</span>
+          <span class="panel__who">
+            <strong>{{ displayName(u) }}</strong>
+            <span class="muted">Currently {{ u.role ? roleLabels[u.role] : 'no role' }} · {{ scopeText(u) }}</span>
+          </span>
+          <button type="button" class="panel__close" aria-label="Close" (click)="close()">
+            <i class="ph ph-x icon-lg" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="panel__body">
+          <fieldset class="group">
+            <legend class="label">Role</legend>
+            <div class="roles">
+              @for (c of roleCards(); track c.role) {
+                <button type="button" class="role" [class.role--on]="role() === c.role" [disabled]="c.disabled"
+                        [attr.aria-pressed]="role() === c.role" (click)="pickRole(c)">
+                  <strong>{{ c.label }}</strong>
+                  <span>{{ c.disabled ? 'National admins only' : c.hint }}</span>
+                </button>
+              }
+            </div>
+          </fieldset>
+
+          @if (needsProvince()) {
+            <fieldset class="group">
+              <legend class="label">Jurisdiction</legend>
+              <label class="field">Province
+                <select class="input" [value]="provinceId()" (change)="onProvince(value($event))">
+                  <option value="">Choose a province</option>
+                  @for (p of provinces(); track p.id) { <option [value]="p.id" [selected]="p.id === provinceId()">{{ p.name }}</option> }
+                </select>
+              </label>
+              @if (needsDistrict()) {
+                <label class="field">District
+                  <select class="input" [value]="districtId()" [disabled]="!provinceId()" (change)="onDistrict(value($event))">
+                    <option value="">{{ provinceId() ? 'Choose a district' : 'Choose a province first' }}</option>
+                    @for (d of districts(); track d.id) { <option [value]="d.id" [selected]="d.id === districtId()">{{ d.name }}</option> }
+                  </select>
+                </label>
+              }
+              @if (needsOffice()) {
+                <label class="field">Station / office
+                  <select class="input" [value]="officeId()" [disabled]="!districtId()" (change)="officeId.set(value($event))">
+                    <option value="">{{ districtId() ? 'Choose a station' : 'Choose a district first' }}</option>
+                    @for (o of offices(); track o.id) { <option [value]="o.id" [selected]="o.id === officeId()">{{ o.name }}</option> }
+                  </select>
+                </label>
+              }
+            </fieldset>
+          }
+
+          <p class="hint">Replaces their current role and office. It applies the next time they sign in.</p>
+        </div>
+
+        <div class="panel__foot">
+          @if (formError(); as e) { <span class="error">{{ e }}</span> }
+          <button type="button" class="btn btn--ghost btn--lg" (click)="close()">Cancel</button>
+          <button type="button" class="btn btn--primary btn--lg" [disabled]="!!formError() || saving()" (click)="save()">
+            {{ saving() ? 'Saving…' : 'Save access' }}
+          </button>
+        </div>
+      } @else {
+        <div class="empty">
+          <i class="ph ph-user icon-xl" aria-hidden="true"></i>
+          <strong>Pick a user</strong>
+          <span>Choose someone in the list to change their role or office.</span>
+        </div>
+      }
+    </aside>
+  </div>
+</div>

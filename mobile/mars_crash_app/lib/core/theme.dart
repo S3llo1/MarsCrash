@@ -58,7 +58,7 @@ class AppTheme {
 
     return base.copyWith(
       scaffoldBackgroundColor: CrColors.surface,
-            textTheme: base.textTheme.apply(
+      textTheme: base.textTheme.apply(
         fontFamily: GoogleFonts.inter().fontFamily,
         bodyColor: CrColors.ink,
         displayColor: CrColors.ink,

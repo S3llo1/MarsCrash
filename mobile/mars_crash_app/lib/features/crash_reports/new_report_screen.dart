@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/api_error.dart';
 import '../../core/theme.dart';
 import '../jurisdictions/jurisdiction_repository.dart';
 import '../scan/disc_info.dart';
+import '../sync/sync_controller.dart';
 import 'reports_repository.dart';
 
 class NewReportScreen extends ConsumerStatefulWidget {
@@ -136,16 +136,17 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
       _error = null;
     });
     try {
-      final id = await ref.read(reportsRepositoryProvider).create(
+      // Queued: the report exists on the phone at once and syncs on its own.
+      final id = await ref.read(reportsRepositoryProvider).createQueued(
+            ref.read(syncProvider.notifier),
             provinceId: provinceId,
             districtId: districtId,
             stationId: _selected?.id,
             paperBookBarcode: _bookCtrl.text,
           );
-      ref.invalidate(reportsProvider);
       if (mounted) context.pushReplacement('/reports/$id/capture', extra: widget.initialDisc);
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _creating = false);
     }
@@ -279,7 +280,7 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
                     : const Text('Create report'),
               ),
               const SizedBox(height: 8),
-              const Text('A MARS ID is issued when you continue',
+              const Text('Works offline · the MARS ID arrives once it syncs',
                   style: TextStyle(fontSize: 12, color: CrColors.muted)),
             ],
           ),
