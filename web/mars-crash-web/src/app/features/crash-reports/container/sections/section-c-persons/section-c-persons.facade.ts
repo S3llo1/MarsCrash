@@ -130,8 +130,12 @@ export class SectionCPersonsFacade {
       untracked(() => {
         this.persons.set(existing.map((p: any) => {
           const lic = p.driverLicence;
-          const [liY, liM, liD] = splitDate(lic?.dateOfIssue);
-          const [prY, prM, prD] = splitDate(p.prdpExpiryDate);
+          const isDriver = p.role === 'Driver';
+          const [liY, liM, liD] = splitDate(lic?.issueDate);
+          const [prY, prM, prD] = splitDate(lic?.prPdExpiryDate);
+          const [home1, home2] = splitLines(p.residentialAddress);
+          const [work1, work2] = splitLines(p.workAddress);
+          const [amb1, amb2] = splitLines(p.ambulanceAndHospital);
           return {
             role: p.role,
             partyCode: p.partyCode ?? 'A',
@@ -139,18 +143,18 @@ export class SectionCPersonsFacade {
             idType: p.idType ?? 'SA ID',
             idNumber: p.idNumber ?? '',
             age: p.age != null ? String(p.age) : '',
-            idCountry: p.idCountry ?? '',
+            idCountry: p.countryOfOrigin ?? '',
             nationality: p.nationality ?? '',
             surname: p.surname ?? '',
             initials: p.initials ?? '',
             fullNames: p.fullNames ?? '',
-            homeAddressLine1: p.homeAddressLine1 ?? '',
-            homeAddressLine2: p.homeAddressLine2 ?? '',
+            homeAddressLine1: home1,
+            homeAddressLine2: home2,
             cellPhone: p.cellPhone ?? '',
             otherPhone: p.otherPhone ?? '',
             otherPhoneType: p.otherPhoneType ?? '',
-            workAddressLine1: p.workAddressLine1 ?? '',
-            workAddressLine2: p.workAddressLine2 ?? '',
+            workAddressLine1: work1,
+            workAddressLine2: work2,
             populationGroupCode: p.populationGroupCode ?? '',
             genderCode: p.genderCode ?? '',
             licenceTypeCode: LICENCE_TYPE_FROM_API[String(lic?.licenceType ?? '').toLowerCase()] ?? (p.role === 'Driver' ? '1' : ''),
@@ -158,20 +162,21 @@ export class SectionCPersonsFacade {
             licenceIssueDay: liD, licenceIssueMonth: liM, licenceIssueYear: liY,
             licenceCode: lic?.licenceCode ?? 'B',
             licenceCodeOther: lic?.licenceCodeOther ?? '',
-            prdpCode: p.prdpCode ?? '',
+            prdpCode: lic?.prPdCode ?? '',
             prdpExpiryDay: prD, prdpExpiryMonth: prM, prdpExpiryYear: prY,
-            alcoholSuspectedCode: p.alcoholSuspectedCode ?? '',
-            alcoholTestCode: p.alcoholTestCode ?? '',
+            alcoholSuspectedCode: isDriver ? p.alcoholSuspectedCode ?? '' : '',
+            alcoholTestCode: isDriver ? p.alcoholTestCode ?? '' : '',
             drugSuspectedCode: p.drugSuspectedCode ?? '',
             drugTestCode: p.drugTestCode ?? '',
             anyPassengersOrPedestrians: p.anyPassengersOrPedestrians ?? null,
             seatingPositionCode: p.seatingPositionCode ?? '',
             childRestraintCode: p.childRestraintCode ?? '',
-            liquorDrugSuspectedCode: p.liquorDrugSuspectedCode ?? '',
-            liquorDrugTestedCode: p.liquorDrugTestedCode ?? '',
+            // Passengers have one "Liquor / drug" question on the CR1; the API keeps it in the alcohol fields (as mobile does).
+            liquorDrugSuspectedCode: isDriver ? '' : p.alcoholSuspectedCode ?? '',
+            liquorDrugTestedCode: isDriver ? '' : p.alcoholTestCode ?? '',
             injurySeverityCode: p.injurySeverityCode ?? '4',
-            ambulanceLine1: p.ambulanceLine1 ?? '',
-            ambulanceLine2: p.ambulanceLine2 ?? '',
+            ambulanceLine1: amb1,
+            ambulanceLine2: amb2,
             seatbeltHelmetCode: p.seatbeltHelmetCode ?? '1',
           } satisfies PersonFormModel;
         }));
@@ -219,48 +224,44 @@ export class SectionCPersonsFacade {
           idType: p.idType || 'SA ID',
           idNumber: p.idNumber || null,
           age: toInt(p.age),
-          idCountry: p.idCountry || null,
+          countryOfOrigin: p.idCountry || null,
           nationality: isDriver ? p.nationality || null : null,
           surname: p.surname || null,
           initials: p.initials || null,
           fullNames: p.fullNames || null,
-          homeAddressLine1: p.homeAddressLine1 || null,
-          homeAddressLine2: p.homeAddressLine2 || null,
+          residentialAddress: joinLines(p.homeAddressLine1, p.homeAddressLine2),
           cellPhone: p.cellPhone || null,
           otherPhone: p.otherPhone || null,
           otherPhoneType: p.otherPhoneType || null,
-          workAddressLine1: isDriver ? p.workAddressLine1 || null : null,
-          workAddressLine2: isDriver ? p.workAddressLine2 || null : null,
+          workAddress: isDriver ? joinLines(p.workAddressLine1, p.workAddressLine2) : null,
           populationGroupCode: p.populationGroupCode || null,
           genderCode: p.genderCode || null,
           injurySeverityCode: p.injurySeverityCode,
-          ambulanceLine1: p.ambulanceLine1 || null,
-          ambulanceLine2: p.ambulanceLine2 || null,
+          ambulanceAndHospital: joinLines(p.ambulanceLine1, p.ambulanceLine2),
           seatbeltHelmetCode: p.seatbeltHelmetCode,
 
-          // Driver block (page 1)
-          prdpCode: isDriver ? p.prdpCode || null : null,
-          prdpExpiryDate: isDriver ? joinDate(p.prdpExpiryYear, p.prdpExpiryMonth, p.prdpExpiryDay) : null,
-          alcoholSuspectedCode: isDriver ? p.alcoholSuspectedCode || null : null,
-          alcoholTestCode: isDriver ? p.alcoholTestCode || null : null,
+          // Driver block (page 1); passengers' single "Liquor / drug" question goes in the alcohol fields.
+          alcoholSuspectedCode: (isDriver ? p.alcoholSuspectedCode : p.liquorDrugSuspectedCode) || null,
+          alcoholTestCode: (isDriver ? p.alcoholTestCode : p.liquorDrugTestedCode) || null,
           drugSuspectedCode: isDriver ? p.drugSuspectedCode || null : null,
           drugTestCode: isDriver ? p.drugTestCode || null : null,
           anyPassengersOrPedestrians: isDriver ? p.anyPassengersOrPedestrians : null,
           driverLicence: isDriver
             ? {
                 licenceType: LICENCE_TYPE_TO_API[p.licenceTypeCode] ?? 'Dl',
-                licenceCode: p.licenceCode,
-                licenceCodeOther: p.licenceCodeOther || null,
                 licenceNumber: p.licenceNumber || null,
-                dateOfIssue: joinDate(p.licenceIssueYear, p.licenceIssueMonth, p.licenceIssueDay),
+                issueDate: joinDate(p.licenceIssueYear, p.licenceIssueMonth, p.licenceIssueDay),
+                licenceCode: p.licenceCode || null,
+                prPdCode: p.prdpCode || null,
+                prPdExpiryDate: joinDate(p.prdpExpiryYear, p.prdpExpiryMonth, p.prdpExpiryDay),
+                licenceCodeOther: p.licenceCodeOther || null,
               }
             : null,
+          pedestrianDetails: null,
 
           // Passenger block (page 3)
           seatingPositionCode: isDriver ? null : p.seatingPositionCode || null,
           childRestraintCode: isDriver ? null : p.childRestraintCode || null,
-          liquorDrugSuspectedCode: isDriver ? null : p.liquorDrugSuspectedCode || null,
-          liquorDrugTestedCode: isDriver ? null : p.liquorDrugTestedCode || null,
         };
       }),
     });
@@ -303,6 +304,17 @@ function splitDate(iso: string | null | undefined): [string, string, string] {
 function joinDate(y: string, m: string, d: string): string | null {
   if (!y || !m || !d) return null;
   return `${y.padStart(4, '20')}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+}
+
+/** The form has two lines where the API keeps one text field; lines are joined with a newline. */
+function joinLines(...lines: string[]): string | null {
+  const text = lines.map(l => l.trim()).filter(Boolean).join('\n');
+  return text || null;
+}
+
+function splitLines(value: string | null | undefined): [string, string] {
+  const [first = '', ...rest] = String(value ?? '').split('\n');
+  return [first, rest.join(' ')];
 }
 
 function toInt(value: string): number | null {

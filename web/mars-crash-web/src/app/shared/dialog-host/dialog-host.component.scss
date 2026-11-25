@@ -57,34 +57,7 @@ $timer: 2200ms; // keep in sync with SUCCESS_TIMER_MS in dialog.service.ts
   margin: 0 auto 0.9rem;
   background: var(--tone-bg);
   border-radius: 50%;
-
-  svg { width: 3.25rem; height: 3.25rem; }
-
-  .ring {
-    fill: none;
-    stroke: var(--tone);
-    stroke-width: 2.5;
-    stroke-dasharray: 145;
-    stroke-dashoffset: 145;
-    animation: draw 420ms ease-out 60ms forwards;
-  }
-
-  .mark {
-    fill: none;
-    stroke: var(--tone);
-    stroke-width: 3.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0;
-    animation: fade 200ms ease-out 260ms forwards;
-
-    &.draw {
-      opacity: 1;
-      stroke-dasharray: 48;
-      stroke-dashoffset: 48;
-      animation: draw 320ms ease-out 360ms forwards;
-    }
-  }
+  color: var(--tone);
 }
 
 .title {
@@ -158,12 +131,10 @@ $timer: 2200ms; // keep in sync with SUCCESS_TIMER_MS in dialog.service.ts
   to { opacity: 1; transform: none; }
 }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 @media (prefers-reduced-motion: reduce) {
   .panel, .backdrop { animation: none; }
-  .icon .ring, .icon .mark, .icon .mark.draw { animation: none; opacity: 1; stroke-dashoffset: 0; }
 }
 
 @media (max-width: 520px) {

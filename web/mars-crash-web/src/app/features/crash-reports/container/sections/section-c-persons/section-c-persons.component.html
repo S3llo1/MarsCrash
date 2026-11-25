@@ -19,7 +19,7 @@
 
   @if (facade.store.savedVehicles().length === 0) {
     <div class="notice">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></svg>
+      <i class="ph ph-warning-circle" aria-hidden="true"></i>
       Save at least one vehicle in <strong>Section B</strong> first so drivers and passengers can be linked to it.
     </div>
   }
@@ -28,7 +28,7 @@
   <div class="block-head">
     <strong class="heading">PARTICULARS OF DRIVER</strong>
     <button type="button" class="btn-ghost" (click)="facade.addPerson('Driver')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <i class="ph ph-plus icon-sm" aria-hidden="true"></i>
       Add driver
     </button>
   </div>
@@ -72,7 +72,7 @@
               }
             </select>
             <button type="button" class="btn-remove" (click)="facade.removePerson(idx)" [attr.aria-label]="'Remove driver ' + p.partyCode">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              <i class="ph ph-x icon-sm" aria-hidden="true"></i>
             </button>
           </div>
 
@@ -222,7 +222,7 @@
 
       @if (pair.length === 1) {
         <button type="button" class="pr-empty" (click)="facade.addPerson('Driver')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <i class="ph ph-plus" aria-hidden="true"></i>
           Add driver
         </button>
       }
@@ -233,14 +233,14 @@
   <div class="block-head">
     <strong class="heading">PARTICULARS OF FATALITIES OR INJURED PASSENGERS</strong>
     <button type="button" class="btn-ghost" (click)="facade.addPerson('Passenger')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <i class="ph ph-plus icon-sm" aria-hidden="true"></i>
       Add passenger
     </button>
   </div>
 
   @if (facade.passengerPairs().length === 0) {
     <button type="button" class="pr-empty solo" (click)="facade.addPerson('Passenger')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <i class="ph ph-plus" aria-hidden="true"></i>
       No passengers captured — add one if any passenger was killed or injured
     </button>
   }
@@ -276,7 +276,7 @@
               }
             </select>
             <button type="button" class="btn-remove" (click)="facade.removePerson(idx)" [attr.aria-label]="'Remove passenger ' + p.partyCode">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              <i class="ph ph-x icon-sm" aria-hidden="true"></i>
             </button>
           </div>
 
@@ -356,7 +356,7 @@
 
       @if (pair.length === 1) {
         <button type="button" class="pr-empty" (click)="facade.addPerson('Passenger')">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <i class="ph ph-plus" aria-hidden="true"></i>
           Add passenger
         </button>
       }

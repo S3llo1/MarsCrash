@@ -31,7 +31,7 @@
           <span class="spinner" aria-hidden="true"></span>
           <span>Uploading &amp; verifying SHA-256…</span>
         } @else {
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" /></svg>
+          <i class="ph ph-upload-simple" aria-hidden="true"></i>
           <span><strong>Choose a file</strong> or drag it here</span>
         }
       </label>
@@ -42,14 +42,14 @@
         @for (att of facade.attachments(); track att.id) {
           <div class="att-row">
             <span class="file-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 00-1 1v16a1 1 0 001 1h10a1 1 0 001-1V7l-4-4z" /><path d="M14 3v4h4" /></svg>
+              <i class="ph ph-file" aria-hidden="true"></i>
             </span>
             <span class="att-name" [title]="att.originalFileName">{{ att.originalFileName }}</span>
             <span class="att-cat">{{ att.category }}</span>
             <span class="rev-pill" [attr.data-status]="att.reviewStatus">{{ att.reviewStatus }}</span>
             <span class="att-date">{{ att.createdAtUtc | date: 'dd/MM/yyyy HH:mm' }}</span>
             <button type="button" class="btn-tool" (click)="facade.store.downloadAttachment(att.id)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+              <i class="ph ph-download-simple icon-sm" aria-hidden="true"></i>
               Download
             </button>
           </div>
@@ -65,7 +65,7 @@
 
   @if (!facade.auth.isOfficerOrAdmin()) {
     <div class="locked">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>
+      <i class="ph ph-lock-simple icon-lg" aria-hidden="true"></i>
       <span>This block is locked to authorised <strong>SAPS / MMT officers and admins</strong> after station verification (CR1 Rules 21 &amp; 27).</span>
     </div>
   } @else {
@@ -208,7 +208,7 @@
 
     <div class="official-actions">
       <button type="button" class="btn-ghost solid" [disabled]="facade.store.isLocked() || facade.savingOfficial()" (click)="saveOfficial()">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        <i class="ph ph-check icon-sm" aria-hidden="true"></i>
         {{ facade.savingOfficial() ? 'Saving…' : 'Save official review' }}
       </button>
     </div>

@@ -47,7 +47,7 @@
     opacity: 0;
     cursor: pointer;
   }
-  svg { width: 18px; height: 18px; fill: none; stroke: var(--cr-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ph { color: var(--cr-accent); }
   strong { color: var(--cr-accent); }
 
   &:hover,
@@ -86,7 +86,7 @@
   & + & { border-top: 1px solid var(--cr-line); }
   &:hover { background: color-mix(in srgb, var(--cr-paper) 40%, #fff); }
 }
-.file-ico svg { display: block; width: 18px; height: 18px; fill: none; stroke: var(--cr-muted); stroke-width: 1.8; stroke-linejoin: round; }
+.file-ico { display: flex; color: var(--cr-muted); }
 .att-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cr-ink); font-weight: 600; }
 .att-cat { color: var(--cr-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .att-date { color: var(--cr-muted); font-variant-numeric: tabular-nums; }
@@ -145,7 +145,7 @@
   color: var(--cr-label);
   font-size: 0.8rem;
 
-  svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--cr-muted); stroke-width: 1.8; stroke-linecap: round; }
+  .ph { color: var(--cr-muted); }
 }
 
 .official-cols {
@@ -239,7 +239,6 @@
 .btn-ghost.solid {
   border-style: solid;
 
-  svg { stroke-width: 2.4; }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 

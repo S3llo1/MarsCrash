@@ -11,7 +11,7 @@ import { DialogService } from '../../core/ui/dialog.service';
   template: `
     @if (dialog.current(); as d) {
       <div class="overlay">
-        <div class="backdrop" (click)="dialog.close(false)"></div>
+        <div class="backdrop"></div>
 
         <section
           class="panel"
@@ -24,22 +24,22 @@ import { DialogService } from '../../core/ui/dialog.service';
           <div class="icon" aria-hidden="true">
             @switch (d.kind) {
               @case ('success') {
-                <svg viewBox="0 0 52 52"><circle class="ring" cx="26" cy="26" r="23" /><path class="mark draw" d="M15 27l7.5 7.5L37.5 19" /></svg>
+                <i class="ph ph-check-circle icon-xl" aria-hidden="true"></i>
               }
               @case ('error') {
-                <svg viewBox="0 0 52 52"><circle class="ring" cx="26" cy="26" r="23" /><path class="mark draw" d="M18 18l16 16M34 18L18 34" /></svg>
+                <i class="ph ph-x-circle icon-xl" aria-hidden="true"></i>
               }
               @case ('danger') {
-                <svg viewBox="0 0 52 52"><circle class="ring" cx="26" cy="26" r="23" /><path class="mark" d="M18 20h16M23 20v-3h6v3M20 20l1.2 15h9.6L32 20" /></svg>
+                <i class="ph ph-trash icon-xl" aria-hidden="true"></i>
               }
               @case ('warning') {
-                <svg viewBox="0 0 52 52"><circle class="ring" cx="26" cy="26" r="23" /><path class="mark" d="M26 15v13M26 35v.5" /></svg>
+                <i class="ph ph-warning icon-xl" aria-hidden="true"></i>
               }
               @case ('question') {
-                <svg viewBox="0 0 52 52"><circle class="ring" cx="26" cy="26" r="23" /><path class="mark" d="M20.5 21a5.5 5.5 0 1 1 7.7 5c-1.4.6-2.2 1.6-2.2 3.1V30M26 35v.5" /></svg>
+                <i class="ph ph-question icon-xl" aria-hidden="true"></i>
               }
               @default {
-                <svg viewBox="0 0 52 52"><circle class="ring" cx="26" cy="26" r="23" /><path class="mark" d="M26 24v11M26 17v.5" /></svg>
+                <i class="ph ph-info icon-xl" aria-hidden="true"></i>
               }
             }
           </div>

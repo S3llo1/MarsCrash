@@ -33,7 +33,7 @@
                 [attr.aria-pressed]="facade.majorCode() === f.code"
                 [attr.aria-label]="'Encircle ' + f.label + ' as the major factor'"
                 (click)="facade.toggleMajor(f.code)">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /></svg>
+                <i class="ph ph-circle icon-xs" aria-hidden="true"></i>
                 <span>{{ facade.majorCode() === f.code ? 'Major' : 'Encircle' }}</span>
               </button>
             </div>
@@ -53,14 +53,14 @@
   <div class="block-head">
     <strong class="heading">INDEPENDENT WITNESS / WITNESSES</strong>
     <button type="button" class="btn-ghost" (click)="facade.addWitness()">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <i class="ph ph-plus icon-sm" aria-hidden="true"></i>
       Add witness
     </button>
   </div>
 
   @if (facade.witnesses().length === 0) {
     <button type="button" class="pr-empty solo" (click)="facade.addWitness()">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      <i class="ph ph-plus" aria-hidden="true"></i>
       No witnesses captured — add one if an independent witness was present
     </button>
   }
@@ -83,7 +83,7 @@
               <span class="req">Surname required to save</span>
             }
             <button type="button" class="btn-remove" (click)="facade.removeWitness(idx)" [attr.aria-label]="'Remove witness ' + (idx + 1)">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              <i class="ph ph-x icon-sm" aria-hidden="true"></i>
             </button>
           </div>
 
@@ -129,7 +129,7 @@
 
       @if (pair.length === 1) {
         <button type="button" class="pr-empty" (click)="facade.addWitness()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <i class="ph ph-plus" aria-hidden="true"></i>
           Add witness
         </button>
       }

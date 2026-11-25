@@ -228,10 +228,7 @@ button.tick {
   cursor: pointer;
   transition: border-color 120ms ease, background-color 120ms ease;
 
-  svg {
-    width: 15px; height: 15px;
-    fill: none; stroke: var(--cr-accent); stroke-width: 2.2; stroke-linecap: round;
-  }
+  .ph { color: var(--cr-accent); }
   .rule {
     padding: 0.05rem 0.35rem;
     background: var(--cr-tan);
@@ -354,7 +351,7 @@ button.tick {
   cursor: pointer;
   transition: border-color 120ms ease;
 
-  svg { width: 13px; height: 13px; fill: none; stroke: var(--cr-accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .ph { color: var(--cr-accent); }
   &:hover:not(:disabled) { border-color: var(--cr-box-border); }
   &:disabled { opacity: 0.45; cursor: not-allowed; }
   &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
@@ -384,7 +381,6 @@ button.tick {
   font-size: 0.8rem;
   font-weight: 500;
 
-  svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   strong { font-weight: 700; }
 }
 
@@ -522,7 +518,6 @@ button.tick {
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 
-  svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   &:hover { background: #fbeceb; border-color: #ecc2bd; color: var(--cr-red, #9b2c22); }
   &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
 }
@@ -546,7 +541,7 @@ button.tick {
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 
-  svg { width: 16px; height: 16px; fill: none; stroke: var(--cr-accent); stroke-width: 2.2; stroke-linecap: round; }
+  .ph { color: var(--cr-accent); }
   &:hover { background: color-mix(in srgb, #fff 65%, transparent); border-color: var(--cr-accent); color: var(--cr-ink); }
   &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
 

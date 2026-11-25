@@ -113,32 +113,34 @@ export class SectionEPedestriansFacade {
       untracked(() => {
         this.persons.set(existing.map((p: any) => {
           const d = p.pedestrianDetails ?? {};
+          const [home1, home2] = splitLines(p.residentialAddress);
+          const [amb1, amb2] = splitLines(p.ambulanceAndHospital);
           return {
             role: p.role,
             partyCode: p.partyCode ?? 'P',
             idType: p.idType ?? 'SA ID',
             idNumber: p.idNumber ?? '',
             age: p.age != null ? String(p.age) : '',
-            idCountry: p.idCountry ?? '',
+            idCountry: p.countryOfOrigin ?? '',
             surname: p.surname ?? '',
             initials: p.initials ?? '',
             fullNames: p.fullNames ?? '',
-            homeAddressLine1: p.homeAddressLine1 ?? '',
-            homeAddressLine2: p.homeAddressLine2 ?? '',
+            homeAddressLine1: home1,
+            homeAddressLine2: home2,
             cellPhone: p.cellPhone ?? '',
             otherPhone: p.otherPhone ?? '',
             otherPhoneType: p.otherPhoneType ?? '',
             populationGroupCode: p.populationGroupCode ?? '',
             genderCode: p.genderCode ?? '',
             injurySeverityCode: p.injurySeverityCode ?? '3',
-            ambulanceLine1: p.ambulanceLine1 ?? '',
-            ambulanceLine2: p.ambulanceLine2 ?? '',
+            ambulanceLine1: amb1,
+            ambulanceLine2: amb2,
             helmetCode: p.seatbeltHelmetCode ?? '',
-            liquorDrugSuspectedCode: p.liquorDrugSuspectedCode ?? '',
-            liquorDrugTestedCode: p.liquorDrugTestedCode ?? '',
+            liquorDrugSuspectedCode: p.alcoholSuspectedCode ?? '',
+            liquorDrugTestedCode: p.alcoholTestCode ?? '',
             positionCode: d.positionCode ?? '1',
             locationCode: d.locationCode ?? '1',
-            movementCode: d.movementCode ?? '',
+            movementCode: d.manoeuvreCode ?? '',
             actionCode: d.actionCode ?? '1',
             actionOther: d.actionOther ?? '',
             clothingColourCode: d.clothingColourCode ?? '1',
@@ -189,27 +191,27 @@ export class SectionEPedestriansFacade {
         idType: p.idType || 'SA ID',
         idNumber: p.idNumber || null,
         age: toInt(p.age),
-        idCountry: p.idCountry || null,
+        countryOfOrigin: p.idCountry || null,
         surname: p.surname || null,
         initials: p.initials || null,
         fullNames: p.fullNames || null,
-        homeAddressLine1: p.homeAddressLine1 || null,
-        homeAddressLine2: p.homeAddressLine2 || null,
+        residentialAddress: joinLines(p.homeAddressLine1, p.homeAddressLine2),
         cellPhone: p.cellPhone || null,
         otherPhone: p.otherPhone || null,
         otherPhoneType: p.otherPhoneType || null,
         populationGroupCode: p.populationGroupCode || null,
         genderCode: p.genderCode || null,
         injurySeverityCode: p.injurySeverityCode,
-        ambulanceLine1: p.ambulanceLine1 || null,
-        ambulanceLine2: p.ambulanceLine2 || null,
+        ambulanceAndHospital: joinLines(p.ambulanceLine1, p.ambulanceLine2),
         seatbeltHelmetCode: p.role === 'Bicyclist' ? p.helmetCode || null : null,
-        liquorDrugSuspectedCode: p.liquorDrugSuspectedCode || null,
-        liquorDrugTestedCode: p.liquorDrugTestedCode || null,
+        // The CR1 asks one "Liquor / drug" question here; the API keeps it in the alcohol fields (as mobile does).
+        alcoholSuspectedCode: p.liquorDrugSuspectedCode || null,
+        alcoholTestCode: p.liquorDrugTestedCode || null,
+        driverLicence: null,
         pedestrianDetails: {
           positionCode: p.positionCode,
           locationCode: p.locationCode,
-          movementCode: p.movementCode || null,
+          manoeuvreCode: p.movementCode || null,
           actionCode: p.actionCode,
           actionOther: p.actionOther || null,
           clothingColourCode: p.clothingColourCode,
@@ -246,4 +248,14 @@ export class SectionEPedestriansFacade {
 function toInt(value: string): number | null {
   const n = parseInt(value, 10);
   return Number.isFinite(n) ? n : null;
+}
+/** The form has two lines where the API keeps one text field; lines are joined with a newline. */
+function joinLines(...lines: string[]): string | null {
+  const text = lines.map(l => l.trim()).filter(Boolean).join('\n');
+  return text || null;
+}
+
+function splitLines(value: string | null | undefined): [string, string] {
+  const [first = '', ...rest] = String(value ?? '').split('\n');
+  return [first, rest.join(' ')];
 }

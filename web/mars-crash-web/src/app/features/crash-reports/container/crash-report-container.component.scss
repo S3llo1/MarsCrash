@@ -20,14 +20,6 @@
   font-family: Inter, 'Segoe UI', Roboto, system-ui, sans-serif;
 }
 
-svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  flex: none;
-}
 
 // ── Header card ──
 .cr-header {
@@ -60,7 +52,6 @@ svg {
   font-weight: 600;
   cursor: pointer;
 
-  svg { width: 15px; height: 15px; }
   &:hover { text-decoration: underline; text-underline-offset: 3px; }
   &:focus-visible { outline: none; box-shadow: var(--cr-ring); }
 }
@@ -124,7 +115,6 @@ svg {
   color: var(--cr-label);
   font-variant-numeric: tabular-nums;
 
-  svg { width: 13px; height: 13px; }
   &.tone-warn   { background: #fdf6e7; border-color: #ecd3a0; color: var(--cr-amber); }
   &.tone-danger { background: #fbeceb; border-color: #ecc2bd; color: var(--cr-red); }
 }
@@ -180,7 +170,7 @@ svg {
   cursor: pointer;
   transition: background-color 120ms ease, border-color 120ms ease;
 
-  svg { width: 16px; height: 16px; color: var(--cr-accent); }
+  .ph { color: var(--cr-accent); }
   &:hover { background: color-mix(in srgb, var(--cr-paper) 50%, #fff); border-color: var(--cr-box-border-hover); }
   &:focus-visible { outline: none; box-shadow: var(--cr-ring); }
 }
@@ -304,7 +294,7 @@ svg {
   color: var(--cr-accent);
 }
 
-.check { width: 14px; height: 14px; color: var(--cr-accent); stroke-width: 2.6; }
+.check { color: var(--cr-accent); }
 .dot-dirty {
   flex: none;
   width: 7px;
@@ -352,7 +342,6 @@ svg {
   font-size: 0.85rem;
   font-weight: 600;
 
-  svg { width: 18px; height: 18px; }
 }
 .alert-success { background: #eef4ea; border-color: #b9d3ae; border-left-color: var(--cr-accent); color: #24502f; }
 .alert-error   { background: #fbeceb; border-color: #ecc2bd; border-left-color: var(--cr-red); color: var(--cr-red); }

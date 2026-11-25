@@ -10,7 +10,7 @@
     <header class="cr-header">
       <div class="title-block">
         <button type="button" class="back-link" (click)="facade.backToGrid()">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>
+          <i class="ph ph-caret-left icon-sm" aria-hidden="true"></i>
           Back to Main Records
         </button>
         <div class="title-row">
@@ -18,7 +18,7 @@
           <span class="status-pill status-{{ r.status.toLowerCase() }}">{{ r.status }}</span>
           @if (facade.expiryLabel(); as exp) {
             <span class="expiry-pill tone-{{ facade.expiryTone() }}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <i class="ph ph-clock icon-xs" aria-hidden="true"></i>
               Expires in {{ exp }}
             </span>
           }
@@ -41,7 +41,7 @@
           </div>
         </div>
         <button type="button" class="btn-secondary" (click)="facade.store.downloadPdf(false)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+          <i class="ph ph-download-simple" aria-hidden="true"></i>
           Download CR1 PDF
         </button>
       </div>
@@ -68,7 +68,7 @@
               @if (facade.store.dirtySections().includes(s.code)) {
                 <span class="dot-dirty" title="Unsaved changes"></span>
               } @else if (facade.store.savedSectionSet().has(s.code)) {
-                <svg class="check" viewBox="0 0 24 24" aria-label="Saved"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                <i class="ph ph-check icon-sm check" role="img" aria-label="Saved"></i>
               }
             </button>
           }

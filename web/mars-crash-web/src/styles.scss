@@ -15,7 +15,20 @@
   --cr1-ink: #111827;
   --mc-shadow-sm: 0 1px 3px rgb(15 23 42 / 0.06);
   --mc-shadow-md: 0 10px 25px -5px rgb(15 23 42 / 0.1);
+
+  /* Icon size scale (Phosphor, regular). Colour always comes from currentColor. */
+  --icon-xs: 12px;  /* inside chips, badges, tab counts */
+  --icon-sm: 14px;  /* small buttons (.btn-sm, row actions), menu items, inline with 12–13px text */
+  --icon-md: 16px;  /* default: normal buttons, inputs, KPI tile icons, sidebar and header nav */
+  --icon-lg: 20px;  /* card headers, section titles, attention cards */
+  --icon-xl: 24px;  /* empty states, dialogs */
 }
+
+.ph { font-size: var(--icon-md); line-height: 1; vertical-align: -0.125em; flex-shrink: 0; }
+.ph.icon-xs { font-size: var(--icon-xs); }
+.ph.icon-sm { font-size: var(--icon-sm); }
+.ph.icon-lg { font-size: var(--icon-lg); }
+.ph.icon-xl { font-size: var(--icon-xl); }
 
 *, *::before, *::after { box-sizing: border-box; }
 

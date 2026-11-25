@@ -86,9 +86,9 @@ export class SectionGOfficialFacade {
       if (!r) return;
       untracked(() => {
         const rev: any = r.officialReview ?? {};
-        const [sy, sm, sd] = splitDate(rev.dateStamp);
-        const [cy, cm, cd] = splitDate(rev.completedDate);
-        const [ch = '', cmin = ''] = String(rev.completedTime ?? '').split(':');
+        // The API takes date/time parts but returns them as one timestamp each; show them in SAST, as captured.
+        const [sy, sm, sd] = sastParts(rev.officialDateStampUtc);
+        const [cy, cm, cd, ch, cmin] = sastParts(rev.completedAtUtc);
         this.form.set({
           occurredObNumber: rev.occurredObNumber ?? '',
           occurredAccidentRegisterNo: rev.occurredAccidentRegisterNo ?? '',
@@ -245,9 +245,16 @@ export class SectionGOfficialFacade {
   }
 }
 
-function splitDate(iso: string | null | undefined): [string, string, string] {
-  const [y = '', m = '', d = ''] = String(iso ?? '').slice(0, 10).split('-');
-  return [y, m, d];
+const SAST_OFFSET_MS = 2 * 60 * 60 * 1000; // South Africa: UTC+2, no daylight saving
+
+/** [year, month, day, hour, minute] of a timestamp in SAST; empty strings when there is none. */
+function sastParts(iso: string | null | undefined): [string, string, string, string, string] {
+  const ms = iso ? Date.parse(iso) : NaN;
+  if (Number.isNaN(ms)) return ['', '', '', '', ''];
+  const [date, time] = new Date(ms + SAST_OFFSET_MS).toISOString().split('T');
+  const [y, m, d] = date.split('-');
+  const [h, min] = time.split(':');
+  return [y, m, d, h, min];
 }
 
 function joinDate(y: string, m: string, d: string): string | null {

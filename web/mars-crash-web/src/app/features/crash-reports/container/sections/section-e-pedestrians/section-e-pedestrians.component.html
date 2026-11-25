@@ -21,11 +21,11 @@
     <strong class="heading">PEDESTRIANS AND BICYCLISTS</strong>
     <span class="add-group">
       <button type="button" class="btn-ghost" (click)="facade.addPerson('Pedestrian')">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <i class="ph ph-plus icon-sm" aria-hidden="true"></i>
         Add pedestrian
       </button>
       <button type="button" class="btn-ghost" (click)="facade.addPerson('Bicyclist')">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <i class="ph ph-plus icon-sm" aria-hidden="true"></i>
         Add bicyclist
       </button>
     </span>
@@ -33,7 +33,7 @@
 
   @if (facade.persons().length === 0) {
     <div class="pr-empty solo static">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M8 12.5l2.8 2.8L16 10" /></svg>
+      <i class="ph ph-check-circle" aria-hidden="true"></i>
       No pedestrians or bicyclists recorded. Save Section E as-is if none were involved.
     </div>
   }
@@ -80,7 +80,7 @@
               }
             </span>
             <button type="button" class="btn-remove" (click)="facade.removePerson(idx)" [attr.aria-label]="'Remove ' + p.partyCode">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+              <i class="ph ph-x icon-sm" aria-hidden="true"></i>
             </button>
           </div>
 
@@ -193,11 +193,11 @@
       @if (pair.length === 1) {
         <div class="pr-empty two">
           <button type="button" class="slot-btn" (click)="facade.addPerson('Pedestrian')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <i class="ph ph-plus icon-sm" aria-hidden="true"></i>
             Add pedestrian
           </button>
           <button type="button" class="slot-btn" (click)="facade.addPerson('Bicyclist')">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <i class="ph ph-plus icon-sm" aria-hidden="true"></i>
             Add bicyclist
           </button>
         </div>

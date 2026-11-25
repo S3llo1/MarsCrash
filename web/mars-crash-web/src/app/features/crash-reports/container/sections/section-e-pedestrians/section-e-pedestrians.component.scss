@@ -46,7 +46,7 @@
 .pr-empty.static {
   cursor: default;
 
-  svg { stroke: var(--cr-accent); }
+  .ph { color: var(--cr-accent); }
   &:hover { background: color-mix(in srgb, #fff 35%, transparent); border-color: var(--cr-box-border); color: var(--cr-label); }
 }
 
@@ -75,7 +75,7 @@
   cursor: pointer;
   transition: border-color 120ms ease;
 
-  svg { width: 15px; height: 15px; fill: none; stroke: var(--cr-accent); stroke-width: 2.2; stroke-linecap: round; }
+  .ph { color: var(--cr-accent); }
   &:hover { border-color: var(--cr-accent); }
   &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
 }
