@@ -15,26 +15,27 @@ public static class CrashSectionEndpoints
             .RequireAuthorization();
 
         group.MapPut("/section-a", async (Guid id, SaveSectionALocationRequest req, ICrashSectionService sections, CancellationToken ct) =>
-            (await sections.SaveLocationAsync(id, req, ct)).ToHttpResult()).Produces<SectionSavedResponse>();
+            (await sections.SaveLocationAsync(id, req, ct)).ToHttpResult()).Validate<SaveSectionALocationRequest>().Produces<SectionSavedResponse>();
 
         group.MapPut("/section-b", async (Guid id, SaveSectionBVehiclesRequest req, ICrashSectionService sections, CancellationToken ct) =>
-            (await sections.SaveVehiclesAsync(id, req, ct)).ToHttpResult()).Produces<SectionSavedResponse>();
+            (await sections.SaveVehiclesAsync(id, req, ct)).ToHttpResult()).Validate<SaveSectionBVehiclesRequest>().Produces<SectionSavedResponse>();
 
         group.MapPut("/section-c", async (Guid id, SaveSectionCPersonsRequest req, ICrashSectionService sections, CancellationToken ct) =>
-            (await sections.SavePersonsAsync(id, req, pedestrians: false, ct)).ToHttpResult()).Produces<SectionSavedResponse>();
+            (await sections.SavePersonsAsync(id, req, pedestrians: false, ct)).ToHttpResult()).Validate<SaveSectionCPersonsRequest>().Produces<SectionSavedResponse>();
 
         group.MapPut("/section-d", async (Guid id, SaveSectionDEnvironmentRequest req, ICrashSectionService sections, CancellationToken ct) =>
-            (await sections.SaveEnvironmentAsync(id, req, ct)).ToHttpResult()).Produces<SectionSavedResponse>();
+            (await sections.SaveEnvironmentAsync(id, req, ct)).ToHttpResult()).Validate<SaveSectionDEnvironmentRequest>().Produces<SectionSavedResponse>();
 
         group.MapPut("/section-e", async (Guid id, SaveSectionCPersonsRequest req, ICrashSectionService sections, CancellationToken ct) =>
-            (await sections.SavePersonsAsync(id, req, pedestrians: true, ct)).ToHttpResult()).Produces<SectionSavedResponse>();
+            (await sections.SavePersonsAsync(id, req, pedestrians: true, ct)).ToHttpResult()).Validate<SaveSectionCPersonsRequest>().Produces<SectionSavedResponse>();
 
         group.MapPut("/section-f", async (Guid id, SaveSectionFFactorsWitnessesRequest req, ICrashSectionService sections, CancellationToken ct) =>
-            (await sections.SaveFactorsAsync(id, req, ct)).ToHttpResult()).Produces<SectionSavedResponse>();
+            (await sections.SaveFactorsAsync(id, req, ct)).ToHttpResult()).Validate<SaveSectionFFactorsWitnessesRequest>().Produces<SectionSavedResponse>();
 
         // Section G: law-enforcement officials only
         group.MapPut("/section-g", async (Guid id, SaveSectionGOfficialRequest req, ICrashSectionService sections, CancellationToken ct) =>
                 (await sections.SaveOfficialAsync(id, req, ct)).ToHttpResult())
+            .Validate<SaveSectionGOfficialRequest>()
             .RequireAuthorization(p => p.RequireRole(Roles.Officials))
             .Produces<SectionSavedResponse>();
 

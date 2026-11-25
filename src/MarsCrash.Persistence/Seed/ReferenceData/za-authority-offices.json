@@ -1,0 +1,5070 @@
+{
+ "version": "2026-11-25",
+ "source": "OpenStreetMap amenity=police, grouped by district / metro municipality (admin_level 6) via Overpass API",
+ "licence": "Data © OpenStreetMap contributors, Open Database Licence (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+ "districts": [
+  {
+   "code": "EC-BUF",
+   "name": "Buffalo City Metro",
+   "provinceCode": "EC"
+  },
+  {
+   "code": "EC-DC10",
+   "name": "Sarah Baartman District",
+   "provinceCode": "EC"
+  },
+  {
+   "code": "EC-DC12",
+   "name": "Amathole District",
+   "provinceCode": "EC"
+  },
+  {
+   "code": "EC-DC13",
+   "name": "Chris Hani District",
+   "provinceCode": "EC"
+  },
+  {
+   "code": "EC-DC14",
+   "name": "Joe Gqabi District",
+   "provinceCode": "EC"
+  },
+  {
+   "code": "EC-DC15",
+   "name": "O.R. Tambo District",
+   "provinceCode": "EC"
+  },
+  {
+   "code": "EC-DC44",
+   "name": "Alfred Nzo District",
+   "provinceCode": "EC"
+  },
+  {
+   "code": "EC-NMA",
+   "name": "Nelson Mandela Bay Metro",
+   "provinceCode": "EC"
+  },
+  {
+   "code": "FS-DC16",
+   "name": "Xhariep District",
+   "provinceCode": "FS"
+  },
+  {
+   "code": "FS-DC18",
+   "name": "Lejweleputswa District",
+   "provinceCode": "FS"
+  },
+  {
+   "code": "FS-DC19",
+   "name": "Thabo Mofutsanyana District",
+   "provinceCode": "FS"
+  },
+  {
+   "code": "FS-DC20",
+   "name": "Fezile Dabi District",
+   "provinceCode": "FS"
+  },
+  {
+   "code": "FS-MAN",
+   "name": "Mangaung Metro",
+   "provinceCode": "FS"
+  },
+  {
+   "code": "GP-DC42",
+   "name": "Sedibeng District",
+   "provinceCode": "GP"
+  },
+  {
+   "code": "GP-DC48",
+   "name": "West Rand District",
+   "provinceCode": "GP"
+  },
+  {
+   "code": "GP-EKU",
+   "name": "City of Ekurhuleni Metro",
+   "provinceCode": "GP"
+  },
+  {
+   "code": "GP-JHB",
+   "name": "City of Johannesburg Metro",
+   "provinceCode": "GP"
+  },
+  {
+   "code": "GP-TSH",
+   "name": "City of Tshwane Metro",
+   "provinceCode": "GP"
+  },
+  {
+   "code": "KZN-DC21",
+   "name": "Ugu District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC22",
+   "name": "uMgungundlovu District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC23",
+   "name": "Uthukela District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC24",
+   "name": "Umzinyathi District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC25",
+   "name": "Amajuba District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC26",
+   "name": "Zululand District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC27",
+   "name": "Umkhanyakude District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC28",
+   "name": "King Cetswayo District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC29",
+   "name": "iLembe District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-DC43",
+   "name": "Sisonke District",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "KZN-ETH",
+   "name": "eThekwini Metro",
+   "provinceCode": "KZN"
+  },
+  {
+   "code": "LM-DC33",
+   "name": "Mopani District",
+   "provinceCode": "LM"
+  },
+  {
+   "code": "LM-DC34",
+   "name": "Vhembe District",
+   "provinceCode": "LM"
+  },
+  {
+   "code": "LM-DC35",
+   "name": "Capricorn District",
+   "provinceCode": "LM"
+  },
+  {
+   "code": "LM-DC36",
+   "name": "Waterberg District",
+   "provinceCode": "LM"
+  },
+  {
+   "code": "LM-DC47",
+   "name": "Sekhukhune District",
+   "provinceCode": "LM"
+  },
+  {
+   "code": "MP-DC30",
+   "name": "Gert Sibande",
+   "provinceCode": "MP"
+  },
+  {
+   "code": "MP-DC31",
+   "name": "Nkangala",
+   "provinceCode": "MP"
+  },
+  {
+   "code": "MP-DC32",
+   "name": "Ehlanzeni",
+   "provinceCode": "MP"
+  },
+  {
+   "code": "NC-DC45",
+   "name": "John Taolo Gaetsewe District",
+   "provinceCode": "NC"
+  },
+  {
+   "code": "NC-DC6",
+   "name": "Namakwa District",
+   "provinceCode": "NC"
+  },
+  {
+   "code": "NC-DC7",
+   "name": "Pixley ka Seme District",
+   "provinceCode": "NC"
+  },
+  {
+   "code": "NC-DC8",
+   "name": "ZF Mgcawu District",
+   "provinceCode": "NC"
+  },
+  {
+   "code": "NC-DC9",
+   "name": "Frances Baard District",
+   "provinceCode": "NC"
+  },
+  {
+   "code": "NW-DC37",
+   "name": "Bojanala Platinum District",
+   "provinceCode": "NW"
+  },
+  {
+   "code": "NW-DC38",
+   "name": "Ngaka Modiri Molema District",
+   "provinceCode": "NW"
+  },
+  {
+   "code": "NW-DC39",
+   "name": "Dr Ruth Segomotsi Mompati District",
+   "provinceCode": "NW"
+  },
+  {
+   "code": "NW-DC40",
+   "name": "Dr Kenneth Kaunda District",
+   "provinceCode": "NW"
+  },
+  {
+   "code": "WC-CPT",
+   "name": "City of Cape Town",
+   "provinceCode": "WC"
+  },
+  {
+   "code": "WC-DC1",
+   "name": "West Coast District",
+   "provinceCode": "WC"
+  },
+  {
+   "code": "WC-DC2",
+   "name": "Cape Winelands District",
+   "provinceCode": "WC"
+  },
+  {
+   "code": "WC-DC3",
+   "name": "Overberg District",
+   "provinceCode": "WC"
+  },
+  {
+   "code": "WC-DC4",
+   "name": "Garden Route District",
+   "provinceCode": "WC"
+  },
+  {
+   "code": "WC-DC5",
+   "name": "Central Karoo District",
+   "provinceCode": "WC"
+  }
+ ],
+ "offices": [
+  {
+   "code": "MMT-FS-TRAFFIC-LEJWELEPUT",
+   "name": "Traffic Department – Lejweleputswa District",
+   "type": "Mmt",
+   "districtCode": "FS-DC18",
+   "lat": -27.396195,
+   "lng": 26.62,
+   "osmId": "way/778458062"
+  },
+  {
+   "code": "MMT-GP-BRANCH-CITY-OF-TSH",
+   "name": "Metro Police Branch – City of Tshwane Metro",
+   "type": "Mmt",
+   "districtCode": "GP-TSH",
+   "lat": -25.739154,
+   "lng": 28.52992,
+   "osmId": "node/3249192262"
+  },
+  {
+   "code": "MMT-GP-CITY-OF-TSHWANE",
+   "name": "Metro Police – City of Tshwane Metro",
+   "type": "Mmt",
+   "districtCode": "GP-TSH",
+   "lat": -25.741353,
+   "lng": 28.193861,
+   "osmId": "way/686921624"
+  },
+  {
+   "code": "MMT-GP-EKURHULENI",
+   "name": "Ekurhuleni Metro Police Department",
+   "type": "Mmt",
+   "districtCode": "GP-EKU",
+   "lat": -26.104801,
+   "lng": 28.230737,
+   "osmId": "node/11210895466"
+  },
+  {
+   "code": "MMT-GP-EKURHULENI-ALBERTO",
+   "name": "Ekurhuleni Metro Police Department Alberton Precinct",
+   "type": "Mmt",
+   "districtCode": "GP-EKU",
+   "lat": -26.287662,
+   "lng": 28.120887,
+   "osmId": "node/2379356480"
+  },
+  {
+   "code": "MMT-GP-EKURHULENI-EQUESTR",
+   "name": "Ekurhuleni Metro Police Department - Equestrian Centre",
+   "type": "Mmt",
+   "districtCode": "GP-EKU",
+   "lat": -26.088021,
+   "lng": 28.366731,
+   "osmId": "way/640546865"
+  },
+  {
+   "code": "MMT-GP-JOHANNESBURG",
+   "name": "Johannesburg Metro Police",
+   "type": "Mmt",
+   "districtCode": "GP-JHB",
+   "lat": -25.923289,
+   "lng": 28.021828,
+   "osmId": "node/2920309164"
+  },
+  {
+   "code": "MMT-GP-JOHANNESBURG-2",
+   "name": "Johannesburg Metropolitan Police",
+   "type": "Mmt",
+   "districtCode": "GP-JHB",
+   "lat": -26.211116,
+   "lng": 28.044127,
+   "osmId": "node/8061851185"
+  },
+  {
+   "code": "MMT-GP-JOHANNESBURG-3",
+   "name": "Johannesburg Metropolitan Police Department",
+   "type": "Mmt",
+   "districtCode": "GP-JHB",
+   "lat": -26.211214,
+   "lng": 28.043153,
+   "osmId": "way/1565029976"
+  },
+  {
+   "code": "MMT-GP-TSHWANE",
+   "name": "Tshwane Metro Police Station",
+   "type": "Mmt",
+   "districtCode": "GP-TSH",
+   "lat": -25.507619,
+   "lng": 28.040763,
+   "osmId": "way/440727533"
+  },
+  {
+   "code": "MMT-GP-TSHWANE-HQ",
+   "name": "Tshwane Metro Police HQ",
+   "type": "Mmt",
+   "districtCode": "GP-TSH",
+   "lat": -25.749429,
+   "lng": 28.172518,
+   "osmId": "way/316485517"
+  },
+  {
+   "code": "MMT-GP-TSHWANE-SATELLITE",
+   "name": "Tshwane Metro Police Satellite station",
+   "type": "Mmt",
+   "districtCode": "GP-TSH",
+   "lat": -25.812013,
+   "lng": 28.305446,
+   "osmId": "node/9192426578"
+  },
+  {
+   "code": "MMT-KZN-DURBAN-SERVICE",
+   "name": "Durban Metropolitan Police Service",
+   "type": "Mmt",
+   "districtCode": "KZN-ETH",
+   "lat": -29.855316,
+   "lng": 31.039284,
+   "osmId": "node/11210627795"
+  },
+  {
+   "code": "MMT-KZN-ETEZA-TRAFFIC-CONT",
+   "name": "Eteza Traffic Control Centre",
+   "type": "Mmt",
+   "districtCode": "KZN-DC28",
+   "lat": -28.520006,
+   "lng": 32.136237,
+   "osmId": "way/588608388"
+  },
+  {
+   "code": "MMT-KZN-ETHEKWINI",
+   "name": "Metro Police – eThekwini Metro",
+   "type": "Mmt",
+   "districtCode": "KZN-ETH",
+   "lat": -29.812322,
+   "lng": 30.636687,
+   "osmId": "node/6207354114"
+  },
+  {
+   "code": "MMT-KZN-KOKSTAD-TRAFFIC-CO",
+   "name": "Kokstad Traffic Control Centre",
+   "type": "Mmt",
+   "districtCode": "KZN-DC43",
+   "lat": -30.574994,
+   "lng": 29.44352,
+   "osmId": "way/1580229478"
+  },
+  {
+   "code": "MMT-MP-GRASKOP-TRAFFIC",
+   "name": "Graskop Traffic Department",
+   "type": "Mmt",
+   "districtCode": "MP-DC32",
+   "lat": -24.931001,
+   "lng": 30.84091,
+   "osmId": "node/1166889459"
+  },
+  {
+   "code": "MMT-MP-PROVINCIAL-TRAFFIC",
+   "name": "Provincial Traffic – Gert Sibande",
+   "type": "Mmt",
+   "districtCode": "MP-DC30",
+   "lat": -26.664512,
+   "lng": 28.586897,
+   "osmId": "node/8849187138"
+  },
+  {
+   "code": "MMT-NW-MATLOSANA-TRAFFIC",
+   "name": "Matlosana Traffic Office",
+   "type": "Mmt",
+   "districtCode": "NW-DC40",
+   "lat": -26.873402,
+   "lng": 26.665633,
+   "osmId": "node/7458140275"
+  },
+  {
+   "code": "MMT-WC-FISH-HOEK-LAW-ENFO",
+   "name": "Fish Hoek Law Enforcement",
+   "type": "Mmt",
+   "districtCode": "WC-CPT",
+   "lat": -34.139943,
+   "lng": 18.432229,
+   "osmId": "way/1347486578"
+  },
+  {
+   "code": "MMT-WC-GOODWOOD-TRAFFIC",
+   "name": "Goodwood Traffic Department",
+   "type": "Mmt",
+   "districtCode": "WC-CPT",
+   "lat": -33.89525,
+   "lng": 18.561708,
+   "osmId": "way/453298033"
+  },
+  {
+   "code": "MMT-WC-MELKBOSSTRAND-LAW",
+   "name": "Melkbosstrand Law Enforcement",
+   "type": "Mmt",
+   "districtCode": "WC-CPT",
+   "lat": -33.731589,
+   "lng": 18.43655,
+   "osmId": "node/271726825"
+  },
+  {
+   "code": "MMT-WC-OTTERY-HILLSTAR-TR",
+   "name": "Ottery Hillstar Traffic Police",
+   "type": "Mmt",
+   "districtCode": "WC-CPT",
+   "lat": -34.007327,
+   "lng": 18.499745,
+   "osmId": "node/263703759"
+  },
+  {
+   "code": "MMT-WC-PROVINCIAL-TRAFFIC",
+   "name": "Provincial Traffic – Overberg District",
+   "type": "Mmt",
+   "districtCode": "WC-DC3",
+   "lat": -34.232048,
+   "lng": 19.425952,
+   "osmId": "node/12337489003"
+  },
+  {
+   "code": "SAPS-EC-ADELAIDE",
+   "name": "Adelaide SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.707228,
+   "lng": 26.292531,
+   "osmId": "way/1433950960"
+  },
+  {
+   "code": "SAPS-EC-ALGOA-PARK",
+   "name": "Algoa Park SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.902951,
+   "lng": 25.571116,
+   "osmId": "way/1028673702"
+  },
+  {
+   "code": "SAPS-EC-ALICEDALE",
+   "name": "Alicedale SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.316644,
+   "lng": 26.085207,
+   "osmId": "node/11793879399"
+  },
+  {
+   "code": "SAPS-EC-BEACON-BAY",
+   "name": "Beacon Bay SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.968877,
+   "lng": 27.938463,
+   "osmId": "way/1508349568"
+  },
+  {
+   "code": "SAPS-EC-BEDFORD",
+   "name": "Bedford SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.683549,
+   "lng": 26.082598,
+   "osmId": "node/2622208611"
+  },
+  {
+   "code": "SAPS-EC-BETHELSDORP",
+   "name": "Bethelsdorp SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.870646,
+   "lng": 25.512472,
+   "osmId": "way/1025456422"
+  },
+  {
+   "code": "SAPS-EC-BHISHO",
+   "name": "Bhisho SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.85038,
+   "lng": 27.440861,
+   "osmId": "way/1500049269"
+  },
+  {
+   "code": "SAPS-EC-BLUEWATER-BAY",
+   "name": "Bluewater Bay SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.851478,
+   "lng": 25.604373,
+   "osmId": "way/1025536655"
+  },
+  {
+   "code": "SAPS-EC-BUFFALO-FLATS",
+   "name": "Buffalo Flats SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -33.024015,
+   "lng": 27.860171,
+   "osmId": "way/901368394"
+  },
+  {
+   "code": "SAPS-EC-CACADU",
+   "name": "Cacadu SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC13",
+   "lat": -31.701582,
+   "lng": 27.236222,
+   "osmId": "way/1533486270"
+  },
+  {
+   "code": "SAPS-EC-CAMBRIDGE",
+   "name": "Cambridge SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.979365,
+   "lng": 27.897941,
+   "osmId": "way/426988844"
+  },
+  {
+   "code": "SAPS-EC-CENTRE",
+   "name": "Centre SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.934147,
+   "lng": 25.562044,
+   "osmId": "way/1043102407"
+  },
+  {
+   "code": "SAPS-EC-CHURCH-STREET",
+   "name": "Church Street SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.765653,
+   "lng": 25.40103,
+   "osmId": "way/563464705"
+  },
+  {
+   "code": "SAPS-EC-COMMITTEES",
+   "name": "Committees SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.159804,
+   "lng": 26.836215,
+   "osmId": "node/11406127529"
+  },
+  {
+   "code": "SAPS-EC-COOKHOUSE",
+   "name": "Cookhouse SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -32.750105,
+   "lng": 25.800441,
+   "osmId": "way/1297484911"
+  },
+  {
+   "code": "SAPS-EC-DESPATCH",
+   "name": "Despatch SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.803121,
+   "lng": 25.472761,
+   "osmId": "node/5451994583"
+  },
+  {
+   "code": "SAPS-EC-DIKENI",
+   "name": "Dikeni SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.790305,
+   "lng": 26.835922,
+   "osmId": "way/1505032468"
+  },
+  {
+   "code": "SAPS-EC-DIMBAZA",
+   "name": "Dimbaza SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.832574,
+   "lng": 27.206176,
+   "osmId": "node/1222226384"
+  },
+  {
+   "code": "SAPS-EC-DUNCAN-VILLAGE",
+   "name": "Duncan Village SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -33.005441,
+   "lng": 27.888846,
+   "osmId": "way/1563845602"
+  },
+  {
+   "code": "SAPS-EC-DUTYWA",
+   "name": "Dutywa SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.10046,
+   "lng": 28.308261,
+   "osmId": "way/1580602661"
+  },
+  {
+   "code": "SAPS-EC-EAST-LONDON",
+   "name": "East London SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -33.020634,
+   "lng": 27.902739,
+   "osmId": "way/1499954804"
+  },
+  {
+   "code": "SAPS-EC-EKHEPHINI",
+   "name": "Ekhephini SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC14",
+   "lat": -30.969142,
+   "lng": 27.597611,
+   "osmId": "way/1493282288"
+  },
+  {
+   "code": "SAPS-EC-ELAND-HEIGHTS",
+   "name": "Eland Heights SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC14",
+   "lat": -30.803661,
+   "lng": 28.226518,
+   "osmId": "way/1486698330"
+  },
+  {
+   "code": "SAPS-EC-EZIBELENI",
+   "name": "Ezibeleni SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC13",
+   "lat": -31.904845,
+   "lng": 26.952888,
+   "osmId": "way/1532643439"
+  },
+  {
+   "code": "SAPS-EC-FORT-BROWN",
+   "name": "Fort Brown SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.129728,
+   "lng": 26.617394,
+   "osmId": "node/3683156300"
+  },
+  {
+   "code": "SAPS-EC-GCUWA",
+   "name": "Gcuwa SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.329297,
+   "lng": 28.142226,
+   "osmId": "way/1524468435"
+  },
+  {
+   "code": "SAPS-EC-GELVANDALE",
+   "name": "Gelvandale SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.910691,
+   "lng": 25.550031,
+   "osmId": "way/1558594943"
+  },
+  {
+   "code": "SAPS-EC-GONUBIE",
+   "name": "Gonubie SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.936996,
+   "lng": 28.000911,
+   "osmId": "way/682937230"
+  },
+  {
+   "code": "SAPS-EC-HAMBURG",
+   "name": "Hamburg SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -33.288719,
+   "lng": 27.46734,
+   "osmId": "node/704336878"
+  },
+  {
+   "code": "SAPS-EC-HEALDTOWN",
+   "name": "Healdtown SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.74822,
+   "lng": 26.649867,
+   "osmId": "way/1503789236"
+  },
+  {
+   "code": "SAPS-EC-HUMANSDORP",
+   "name": "Humansdorp SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -34.028051,
+   "lng": 24.772883,
+   "osmId": "way/1030555656"
+  },
+  {
+   "code": "SAPS-EC-HUMEWOOD",
+   "name": "Humewood SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.974017,
+   "lng": 25.626057,
+   "osmId": "way/30009698"
+  },
+  {
+   "code": "SAPS-EC-INYIBIBA",
+   "name": "Inyibiba SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.95618,
+   "lng": 27.694691,
+   "osmId": "way/1493538149"
+  },
+  {
+   "code": "SAPS-EC-JAMES-CALATA",
+   "name": "James Calata SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC14",
+   "lat": -31.120411,
+   "lng": 26.810328,
+   "osmId": "way/1493083302"
+  },
+  {
+   "code": "SAPS-EC-JOZA",
+   "name": "Joza SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.284701,
+   "lng": 26.570877,
+   "osmId": "way/1524737311"
+  },
+  {
+   "code": "SAPS-EC-KABEGA-PARK",
+   "name": "Kabega Park SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.940049,
+   "lng": 25.498602,
+   "osmId": "node/453672763"
+  },
+  {
+   "code": "SAPS-EC-KEI-MOUTH",
+   "name": "Kei Mouth SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.678885,
+   "lng": 28.374821,
+   "osmId": "way/1551521312"
+  },
+  {
+   "code": "SAPS-EC-KENTON-ON-SEA",
+   "name": "Kenton-On-Sea SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.680504,
+   "lng": 26.666856,
+   "osmId": "way/1409660795"
+  },
+  {
+   "code": "SAPS-EC-KLIPPLAAT",
+   "name": "Klipplaat SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.021666,
+   "lng": 24.332722,
+   "osmId": "node/2905916185"
+  },
+  {
+   "code": "SAPS-EC-KOMGA",
+   "name": "Komga SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.575296,
+   "lng": 27.892292,
+   "osmId": "way/1497503087"
+  },
+  {
+   "code": "SAPS-EC-KUBUSIEDRIFT",
+   "name": "Kubusiedrift SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.567879,
+   "lng": 27.624375,
+   "osmId": "node/3930405596"
+  },
+  {
+   "code": "SAPS-EC-KWABUHLE",
+   "name": "Kwabuhle SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.814109,
+   "lng": 25.397897,
+   "osmId": "way/1020710725"
+  },
+  {
+   "code": "SAPS-EC-KWAMAQOMA",
+   "name": "KwaMaqoma SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.777014,
+   "lng": 26.635583,
+   "osmId": "way/1502935867"
+  },
+  {
+   "code": "SAPS-EC-KWAZAKHELE",
+   "name": "KwaZakhele SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.876356,
+   "lng": 25.583273,
+   "osmId": "way/1026094071"
+  },
+  {
+   "code": "SAPS-EC-LADY-GREY",
+   "name": "Lady Grey SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC14",
+   "lat": -30.711837,
+   "lng": 27.209365,
+   "osmId": "node/1633753526"
+  },
+  {
+   "code": "SAPS-EC-MACLEANTOWN",
+   "name": "Macleantown SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.786748,
+   "lng": 27.744789,
+   "osmId": "way/1494301729"
+  },
+  {
+   "code": "SAPS-EC-MAKHANDA",
+   "name": "Makhanda SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.311598,
+   "lng": 26.534303,
+   "osmId": "way/370144724"
+  },
+  {
+   "code": "SAPS-EC-MALETSWAI",
+   "name": "Maletswai SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC14",
+   "lat": -30.694366,
+   "lng": 26.691881,
+   "osmId": "way/1536144761"
+  },
+  {
+   "code": "SAPS-EC-MBEZENI",
+   "name": "Mbezeni SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC14",
+   "lat": -30.75602,
+   "lng": 28.361676,
+   "osmId": "node/712702708"
+  },
+  {
+   "code": "SAPS-EC-MDANTSANE",
+   "name": "Mdantsane SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.94896,
+   "lng": 27.775768,
+   "osmId": "way/1493877281"
+  },
+  {
+   "code": "SAPS-EC-MLUNGISI",
+   "name": "Mlungisi SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC13",
+   "lat": -31.91099,
+   "lng": 26.865249,
+   "osmId": "way/1532047904"
+  },
+  {
+   "code": "SAPS-EC-MOTHERWELL",
+   "name": "Motherwell SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.796587,
+   "lng": 25.584388,
+   "osmId": "way/1021731682"
+  },
+  {
+   "code": "SAPS-EC-MOUNT-ROAD",
+   "name": "Mount Road SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.954966,
+   "lng": 25.594871,
+   "osmId": "way/1030211346"
+  },
+  {
+   "code": "SAPS-EC-MOUNT-RUTH-RAILWAY",
+   "name": "Mount Ruth Station Railway SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.922868,
+   "lng": 27.757394,
+   "osmId": "node/5182093826"
+  },
+  {
+   "code": "SAPS-EC-MTHATHA",
+   "name": "Mthatha SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC15",
+   "lat": -31.581908,
+   "lng": 28.772061,
+   "osmId": "way/1497051248"
+  },
+  {
+   "code": "SAPS-EC-MZAMBA",
+   "name": "Mzamba SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC44",
+   "lat": -31.074933,
+   "lng": 30.184461,
+   "osmId": "way/835263632"
+  },
+  {
+   "code": "SAPS-EC-NDEVANA",
+   "name": "Ndevana SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.919602,
+   "lng": 27.490229,
+   "osmId": "way/1531381807"
+  },
+  {
+   "code": "SAPS-EC-NEEDS-CAMP",
+   "name": "Needs Camp SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -33.00515,
+   "lng": 27.647686,
+   "osmId": "way/1492912314"
+  },
+  {
+   "code": "SAPS-EC-NQWEBA",
+   "name": "Nqweba SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.398972,
+   "lng": 25.444125,
+   "osmId": "way/1537675480"
+  },
+  {
+   "code": "SAPS-EC-NTABOZUKO",
+   "name": "Ntabozuko SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.878679,
+   "lng": 27.57312,
+   "osmId": "way/1494697845"
+  },
+  {
+   "code": "SAPS-EC-NXUBA",
+   "name": "Nxuba SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC13",
+   "lat": -32.175107,
+   "lng": 25.625666,
+   "osmId": "way/1493725290"
+  },
+  {
+   "code": "SAPS-EC-OFFICE",
+   "name": "Police Station SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC15",
+   "lat": -31.311346,
+   "lng": 28.758897,
+   "osmId": "way/787032234"
+  },
+  {
+   "code": "SAPS-EC-PORT-ALFRED",
+   "name": "Port Alfred SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.590287,
+   "lng": 26.889443,
+   "osmId": "way/1430860030"
+  },
+  {
+   "code": "SAPS-EC-QONCE",
+   "name": "Qonce SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.871343,
+   "lng": 27.391438,
+   "osmId": "way/1527232920"
+  },
+  {
+   "code": "SAPS-EC-RIEBEEK-OOS",
+   "name": "Riebeek-Oos SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.203003,
+   "lng": 26.153035,
+   "osmId": "node/6917154617"
+  },
+  {
+   "code": "SAPS-EC-RIETBRON",
+   "name": "Rietbron SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -32.901184,
+   "lng": 23.152205,
+   "osmId": "way/594277322"
+  },
+  {
+   "code": "SAPS-EC-ROBERT-SOBUKWE",
+   "name": "Robert Sobukwe SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -32.252963,
+   "lng": 24.540096,
+   "osmId": "way/1538248947"
+  },
+  {
+   "code": "SAPS-EC-SEAVIEW",
+   "name": "Seaview SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -34.011796,
+   "lng": 25.354325,
+   "osmId": "way/1028174509"
+  },
+  {
+   "code": "SAPS-EC-STEYTLERVILLE",
+   "name": "Steytlerville SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.327498,
+   "lng": 24.341762,
+   "osmId": "way/1320691569"
+  },
+  {
+   "code": "SAPS-EC-STORMS-RIVER",
+   "name": "Storms River SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.974268,
+   "lng": 23.889399,
+   "osmId": "node/1828123928"
+  },
+  {
+   "code": "SAPS-EC-STUTTERHEIM",
+   "name": "Stutterheim SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.571312,
+   "lng": 27.427322,
+   "osmId": "node/3931602495"
+  },
+  {
+   "code": "SAPS-EC-TARKASTAD",
+   "name": "Tarkastad SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC13",
+   "lat": -32.00703,
+   "lng": 26.257332,
+   "osmId": "node/6154150365"
+  },
+  {
+   "code": "SAPS-EC-THORNHILL",
+   "name": "Thornhill SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC10",
+   "lat": -33.902171,
+   "lng": 25.140957,
+   "osmId": "way/739500602"
+  },
+  {
+   "code": "SAPS-EC-TLOKOENG",
+   "name": "Tlokoeng SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC14",
+   "lat": -30.690588,
+   "lng": 28.50996,
+   "osmId": "way/1493038518"
+  },
+  {
+   "code": "SAPS-EC-VENTERSTAD",
+   "name": "Venterstad SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC14",
+   "lat": -30.7738,
+   "lng": 25.801177,
+   "osmId": "node/7788949813"
+  },
+  {
+   "code": "SAPS-EC-VULINDLELA",
+   "name": "Vulindlela SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.921882,
+   "lng": 27.71242,
+   "osmId": "way/1236760837"
+  },
+  {
+   "code": "SAPS-EC-WALMER",
+   "name": "Walmer SAPS",
+   "type": "Saps",
+   "districtCode": "EC-NMA",
+   "lat": -33.978877,
+   "lng": 25.584791,
+   "osmId": "way/1389157824"
+  },
+  {
+   "code": "SAPS-EC-XESI",
+   "name": "Xesi SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.819653,
+   "lng": 26.990288,
+   "osmId": "way/1495751703"
+  },
+  {
+   "code": "SAPS-EC-ZELE",
+   "name": "Zele SAPS",
+   "type": "Saps",
+   "districtCode": "EC-DC12",
+   "lat": -32.770661,
+   "lng": 27.375884,
+   "osmId": "way/975133207"
+  },
+  {
+   "code": "SAPS-EC-ZWELITSHA",
+   "name": "Zwelitsha SAPS",
+   "type": "Saps",
+   "districtCode": "EC-BUF",
+   "lat": -32.914377,
+   "lng": 27.421184,
+   "osmId": "way/1531515727"
+  },
+  {
+   "code": "SAPS-FS-ALLANRIDGE",
+   "name": "Allanridge SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -27.749265,
+   "lng": 26.648113,
+   "osmId": "way/778474497"
+  },
+  {
+   "code": "SAPS-FS-ARLINGTON",
+   "name": "Arlington SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -28.0289,
+   "lng": 27.8509,
+   "osmId": "node/3208899663"
+  },
+  {
+   "code": "SAPS-FS-BAINSVLEI",
+   "name": "Bainsvlei SAPS",
+   "type": "Saps",
+   "districtCode": "FS-MAN",
+   "lat": -29.066042,
+   "lng": 26.128263,
+   "osmId": "way/1095483536"
+  },
+  {
+   "code": "SAPS-FS-BATHO",
+   "name": "Batho SAPS",
+   "type": "Saps",
+   "districtCode": "FS-MAN",
+   "lat": -29.13474,
+   "lng": 26.22524,
+   "osmId": "node/3209084672"
+  },
+  {
+   "code": "SAPS-FS-BAYSWATER",
+   "name": "Bayswater SAPS",
+   "type": "Saps",
+   "districtCode": "FS-MAN",
+   "lat": -29.088896,
+   "lng": 26.230205,
+   "osmId": "node/3227787400"
+  },
+  {
+   "code": "SAPS-FS-BETHLEHEM",
+   "name": "Bethlehem SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -28.231147,
+   "lng": 28.308752,
+   "osmId": "node/3227788075"
+  },
+  {
+   "code": "SAPS-FS-BETHULIE",
+   "name": "Bethulie SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -30.498944,
+   "lng": 25.976825,
+   "osmId": "node/3227796168"
+  },
+  {
+   "code": "SAPS-FS-BETHULIE-STOCK-THE",
+   "name": "Bethulie Stock Theft Unit SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -30.492663,
+   "lng": 25.981385,
+   "osmId": "node/12973262980"
+  },
+  {
+   "code": "SAPS-FS-BLOEMSPRUIT",
+   "name": "Bloemspruit SAPS",
+   "type": "Saps",
+   "districtCode": "FS-MAN",
+   "lat": -29.139249,
+   "lng": 26.278971,
+   "osmId": "node/3227803225"
+  },
+  {
+   "code": "SAPS-FS-BOSHOF",
+   "name": "Boshof SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -28.540363,
+   "lng": 25.239621,
+   "osmId": "node/3227898661"
+  },
+  {
+   "code": "SAPS-FS-BOTHAVILLE",
+   "name": "Bothaville SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -27.388797,
+   "lng": 26.614425,
+   "osmId": "node/3227905612"
+  },
+  {
+   "code": "SAPS-FS-BOTSHABELO",
+   "name": "Botshabelo SAPS",
+   "type": "Saps",
+   "districtCode": "FS-MAN",
+   "lat": -29.236562,
+   "lng": 26.716528,
+   "osmId": "way/1567660916"
+  },
+  {
+   "code": "SAPS-FS-BRANDFORT",
+   "name": "Brandfort SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -28.702906,
+   "lng": 26.458992,
+   "osmId": "node/3227912350"
+  },
+  {
+   "code": "SAPS-FS-BULTFONTEIN",
+   "name": "Bultfontein SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -28.293404,
+   "lng": 26.152999,
+   "osmId": "way/1481445049"
+  },
+  {
+   "code": "SAPS-FS-CLARENS",
+   "name": "Clarens SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -28.515237,
+   "lng": 28.419792,
+   "osmId": "way/643430767"
+  },
+  {
+   "code": "SAPS-FS-DENEYSVILLE",
+   "name": "Deneysville SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC20",
+   "lat": -26.88708,
+   "lng": 28.095236,
+   "osmId": "node/1041602323"
+  },
+  {
+   "code": "SAPS-FS-EXCELSIOR",
+   "name": "- Excelsior SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -28.938228,
+   "lng": 27.060929,
+   "osmId": "way/479875062"
+  },
+  {
+   "code": "SAPS-FS-FAURESMITH",
+   "name": "Fauresmith SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -29.746582,
+   "lng": 25.310997,
+   "osmId": "way/1324118930"
+  },
+  {
+   "code": "SAPS-FS-GOEDEMOED",
+   "name": "Goedemoed SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -30.558135,
+   "lng": 26.403944,
+   "osmId": "way/1545964470"
+  },
+  {
+   "code": "SAPS-FS-HARRISMITH",
+   "name": "Harrismith SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -28.269675,
+   "lng": 29.127979,
+   "osmId": "node/3933434982"
+  },
+  {
+   "code": "SAPS-FS-HEIDEDAL",
+   "name": "Heidedal SAPS",
+   "type": "Saps",
+   "districtCode": "FS-MAN",
+   "lat": -29.1423,
+   "lng": 26.250457,
+   "osmId": "node/6271251889"
+  },
+  {
+   "code": "SAPS-FS-HENNENMAN",
+   "name": "Hennenman SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -27.979024,
+   "lng": 27.027546,
+   "osmId": "node/4606896989"
+  },
+  {
+   "code": "SAPS-FS-HOBHOUSE",
+   "name": "Hobhouse SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -29.528441,
+   "lng": 27.142711,
+   "osmId": "node/11767522429"
+  },
+  {
+   "code": "SAPS-FS-KESTELL",
+   "name": "Kestell SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -28.314471,
+   "lng": 28.705121,
+   "osmId": "node/2354762597"
+  },
+  {
+   "code": "SAPS-FS-KOFFIEFONTEIN",
+   "name": "Koffiefontein SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -29.409531,
+   "lng": 25.00343,
+   "osmId": "node/694338839"
+  },
+  {
+   "code": "SAPS-FS-KOPPIES",
+   "name": "Koppies SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC20",
+   "lat": -27.244794,
+   "lng": 27.575616,
+   "osmId": "node/2177792420"
+  },
+  {
+   "code": "SAPS-FS-KROONSTAD",
+   "name": "Kroonstad SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC20",
+   "lat": -27.668597,
+   "lng": 27.234773,
+   "osmId": "way/759010896"
+  },
+  {
+   "code": "SAPS-FS-MANGAUNG",
+   "name": "Mangaung SAPS",
+   "type": "Saps",
+   "districtCode": "FS-MAN",
+   "lat": -29.156632,
+   "lng": 26.249367,
+   "osmId": "way/581578280"
+  },
+  {
+   "code": "SAPS-FS-MARQUARD",
+   "name": "Marquard SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -28.665417,
+   "lng": 27.425996,
+   "osmId": "node/7947558477"
+  },
+  {
+   "code": "SAPS-FS-MONYAKENG",
+   "name": "Monyakeng SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -27.832675,
+   "lng": 26.371332,
+   "osmId": "node/8727952082"
+  },
+  {
+   "code": "SAPS-FS-NO-THROUGH-ROAD",
+   "name": "NO THROUGH ROAD SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -28.617861,
+   "lng": 28.203715,
+   "osmId": "node/9379319019"
+  },
+  {
+   "code": "SAPS-FS-ODENDAALRUS",
+   "name": "Odendaalrus SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -27.874394,
+   "lng": 26.685723,
+   "osmId": "node/1606124611"
+  },
+  {
+   "code": "SAPS-FS-ORANJEVILLE",
+   "name": "Oranjeville SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC20",
+   "lat": -26.989054,
+   "lng": 28.20427,
+   "osmId": "node/2018171233"
+  },
+  {
+   "code": "SAPS-FS-PARKWEG",
+   "name": "Parkweg SAPS",
+   "type": "Saps",
+   "districtCode": "FS-MAN",
+   "lat": -29.120036,
+   "lng": 26.211493,
+   "osmId": "way/938117033"
+  },
+  {
+   "code": "SAPS-FS-PARYS",
+   "name": "Parys SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC20",
+   "lat": -26.898218,
+   "lng": 27.456338,
+   "osmId": "node/2165976664"
+  },
+  {
+   "code": "SAPS-FS-PETRUSBURG",
+   "name": "Petrusburg SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -29.112745,
+   "lng": 25.413743,
+   "osmId": "way/1512084998"
+  },
+  {
+   "code": "SAPS-FS-SASOLBURG",
+   "name": "Sasolburg SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC20",
+   "lat": -26.81357,
+   "lng": 27.828785,
+   "osmId": "node/5261301454"
+  },
+  {
+   "code": "SAPS-FS-SMITHFIELD",
+   "name": "Smithfield SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -30.209542,
+   "lng": 26.5316,
+   "osmId": "way/1323593648"
+  },
+  {
+   "code": "SAPS-FS-SOUTPAN",
+   "name": "Soutpan SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -28.721505,
+   "lng": 26.060812,
+   "osmId": "way/747529119"
+  },
+  {
+   "code": "SAPS-FS-SPRINGFONTEIN",
+   "name": "Springfontein SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -30.266225,
+   "lng": 25.704809,
+   "osmId": "way/1323568115"
+  },
+  {
+   "code": "SAPS-FS-SUID-AFRIKAANSE-PO",
+   "name": "Suid-Afrikaanse Polisiediens SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC20",
+   "lat": -27.006365,
+   "lng": 27.367542,
+   "osmId": "way/239755788"
+  },
+  {
+   "code": "SAPS-FS-THABONG",
+   "name": "Thabong SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -27.973875,
+   "lng": 26.780514,
+   "osmId": "node/1606130282"
+  },
+  {
+   "code": "SAPS-FS-TWEESPRUIT",
+   "name": "Tweespruit SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -29.186482,
+   "lng": 27.029903,
+   "osmId": "node/1623400437"
+  },
+  {
+   "code": "SAPS-FS-VIRGINIA",
+   "name": "Virginia SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -28.104741,
+   "lng": 26.873159,
+   "osmId": "node/1606132808"
+  },
+  {
+   "code": "SAPS-FS-VREDE",
+   "name": "Vrede SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC19",
+   "lat": -27.423386,
+   "lng": 29.16864,
+   "osmId": "node/692795192"
+  },
+  {
+   "code": "SAPS-FS-WANDA",
+   "name": "Wanda SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -29.599847,
+   "lng": 24.432537,
+   "osmId": "node/694357791"
+  },
+  {
+   "code": "SAPS-FS-WELKOM-HQ",
+   "name": "Welkom Police Station HQ SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -27.973065,
+   "lng": 26.736699,
+   "osmId": "node/1606128136"
+  },
+  {
+   "code": "SAPS-FS-WEPENER",
+   "name": "Wepener SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC16",
+   "lat": -29.731202,
+   "lng": 27.037032,
+   "osmId": "node/11268689471"
+  },
+  {
+   "code": "SAPS-FS-WESSESLBRON",
+   "name": "Wesseslbron SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -27.856875,
+   "lng": 26.363352,
+   "osmId": "node/9299786724"
+  },
+  {
+   "code": "SAPS-FS-WINBURG",
+   "name": "Winburg SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC18",
+   "lat": -28.52155,
+   "lng": 27.009591,
+   "osmId": "node/1621437814"
+  },
+  {
+   "code": "SAPS-FS-ZAMDELA",
+   "name": "Zamdela SAPS",
+   "type": "Saps",
+   "districtCode": "FS-DC20",
+   "lat": -26.844127,
+   "lng": 27.856645,
+   "osmId": "way/745642454"
+  },
+  {
+   "code": "SAPS-GP-ACTONVILLE",
+   "name": "Actonville SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.212124,
+   "lng": 28.299842,
+   "osmId": "node/1710465373"
+  },
+  {
+   "code": "SAPS-GP-ALBERTON",
+   "name": "Alberton SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.260824,
+   "lng": 28.126997,
+   "osmId": "node/14412036587"
+  },
+  {
+   "code": "SAPS-GP-ALEXANDRA",
+   "name": "Alexandra SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.105707,
+   "lng": 28.100662,
+   "osmId": "way/1233250528"
+  },
+  {
+   "code": "SAPS-GP-BEDFORDVIEW",
+   "name": "Bedfordview SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.179654,
+   "lng": 28.137027,
+   "osmId": "way/625082028"
+  },
+  {
+   "code": "SAPS-GP-BENONI",
+   "name": "Benoni SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.196235,
+   "lng": 28.313385,
+   "osmId": "way/1573327449"
+  },
+  {
+   "code": "SAPS-GP-BOIPATONG",
+   "name": "Boipatong SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.669504,
+   "lng": 27.843489,
+   "osmId": "node/3931744962"
+  },
+  {
+   "code": "SAPS-GP-BOOYSENS",
+   "name": "Booysens SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.23356,
+   "lng": 28.021739,
+   "osmId": "node/6314675426"
+  },
+  {
+   "code": "SAPS-GP-BRAKPAN-SUID-AFRIK",
+   "name": "Brakpan Suid-Afrikaanse Polisiediens SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.234788,
+   "lng": 28.362509,
+   "osmId": "way/626512615"
+  },
+  {
+   "code": "SAPS-GP-BRAMLEY",
+   "name": "Bramley SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.121035,
+   "lng": 28.084158,
+   "osmId": "node/897267239"
+  },
+  {
+   "code": "SAPS-GP-BRIXTON",
+   "name": "Brixton SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.193782,
+   "lng": 28.007549,
+   "osmId": "node/4897288258"
+  },
+  {
+   "code": "SAPS-GP-BRIXTON-2",
+   "name": "Brixton SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.19271,
+   "lng": 27.993513,
+   "osmId": "way/542939357"
+  },
+  {
+   "code": "SAPS-GP-CLEVELAND",
+   "name": "Cleveland SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.203802,
+   "lng": 28.115466,
+   "osmId": "way/1580072951"
+  },
+  {
+   "code": "SAPS-GP-COSMO-CITY",
+   "name": "Cosmo City SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.03791,
+   "lng": 27.921648,
+   "osmId": "node/14385595793"
+  },
+  {
+   "code": "SAPS-GP-DAVEYTON",
+   "name": "Daveyton SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.153168,
+   "lng": 28.415426,
+   "osmId": "way/1479586939"
+  },
+  {
+   "code": "SAPS-GP-DAWN-PARK",
+   "name": "Dawn Park SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.313681,
+   "lng": 28.246876,
+   "osmId": "node/4306250998"
+  },
+  {
+   "code": "SAPS-GP-DE-WAGENSDRIFT-REA",
+   "name": "De Wagensdrift Reaction & Patrol Unit SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.515612,
+   "lng": 28.527909,
+   "osmId": "node/1416059049"
+  },
+  {
+   "code": "SAPS-GP-DIEPKLOOF",
+   "name": "Diepkloof SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.23888,
+   "lng": 27.942014,
+   "osmId": "way/1580389312"
+  },
+  {
+   "code": "SAPS-GP-DIEPSLOOT",
+   "name": "Diepsloot SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -25.922304,
+   "lng": 28.022067,
+   "osmId": "node/2920286357"
+  },
+  {
+   "code": "SAPS-GP-DOBSONVILLE",
+   "name": "Dobsonville SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.215584,
+   "lng": 27.870286,
+   "osmId": "way/77162003"
+  },
+  {
+   "code": "SAPS-GP-DOUGLASDALE",
+   "name": "Douglasdale SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.026394,
+   "lng": 27.99069,
+   "osmId": "node/3292255864"
+  },
+  {
+   "code": "SAPS-GP-EDENVALE",
+   "name": "Edenvale SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.148443,
+   "lng": 28.149193,
+   "osmId": "node/271671270"
+  },
+  {
+   "code": "SAPS-GP-EERSTERUST",
+   "name": "Eersterust SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.706046,
+   "lng": 28.318913,
+   "osmId": "way/620771529"
+  },
+  {
+   "code": "SAPS-GP-ELDORADO-PARK",
+   "name": "Eldorado Park SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.29149,
+   "lng": 27.90067,
+   "osmId": "node/6271251919"
+  },
+  {
+   "code": "SAPS-GP-ENNERDALE",
+   "name": "Ennerdale SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.403919,
+   "lng": 27.832051,
+   "osmId": "way/1228827339"
+  },
+  {
+   "code": "SAPS-GP-ERASMIA",
+   "name": "Erasmia SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.813045,
+   "lng": 28.089057,
+   "osmId": "way/410812572"
+  },
+  {
+   "code": "SAPS-GP-FAIRLAND",
+   "name": "Fairland SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.14424,
+   "lng": 27.937638,
+   "osmId": "node/2137777999"
+  },
+  {
+   "code": "SAPS-GP-FLORIDA",
+   "name": "Florida SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.169217,
+   "lng": 27.905323,
+   "osmId": "way/1455562990"
+  },
+  {
+   "code": "SAPS-GP-GA-RANKUWA",
+   "name": "Ga-Rankuwa SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.599433,
+   "lng": 27.998878,
+   "osmId": "node/2920580536"
+  },
+  {
+   "code": "SAPS-GP-GALLO-MANOR",
+   "name": "Gallo Manor SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.064729,
+   "lng": 28.074056,
+   "osmId": "node/4231661892"
+  },
+  {
+   "code": "SAPS-GP-HAMMANSKRAAL",
+   "name": "Hammanskraal SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.404608,
+   "lng": 28.275263,
+   "osmId": "way/1479846011"
+  },
+  {
+   "code": "SAPS-GP-HEKPOORT",
+   "name": "Hekpoort SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC48",
+   "lat": -25.896036,
+   "lng": 27.617987,
+   "osmId": "way/1532928387"
+  },
+  {
+   "code": "SAPS-GP-HERCULES",
+   "name": "Hercules SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.719149,
+   "lng": 28.148923,
+   "osmId": "way/884272960"
+  },
+  {
+   "code": "SAPS-GP-HONEYDEW",
+   "name": "Honeydew SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.072908,
+   "lng": 27.920199,
+   "osmId": "node/7561751297"
+  },
+  {
+   "code": "SAPS-GP-IMMIGRATION",
+   "name": "Immigration SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.133633,
+   "lng": 28.232285,
+   "osmId": "node/5073780008"
+  },
+  {
+   "code": "SAPS-GP-IVORY-PARK",
+   "name": "Ivory Park SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -25.989814,
+   "lng": 28.201963,
+   "osmId": "way/1583669438"
+  },
+  {
+   "code": "SAPS-GP-JABULANI",
+   "name": "Jabulani SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.248182,
+   "lng": 27.858599,
+   "osmId": "node/6271251918"
+  },
+  {
+   "code": "SAPS-GP-JEPPE",
+   "name": "Jeppe SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.202114,
+   "lng": 28.060483,
+   "osmId": "way/625080750"
+  },
+  {
+   "code": "SAPS-GP-JOHANNESBURG-CENTR",
+   "name": "Johannesburg Central SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.206757,
+   "lng": 28.031414,
+   "osmId": "node/453543620"
+  },
+  {
+   "code": "SAPS-GP-KAGISO",
+   "name": "Kagiso SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC48",
+   "lat": -26.164337,
+   "lng": 27.781563,
+   "osmId": "way/414455635"
+  },
+  {
+   "code": "SAPS-GP-KAMEELDRIF",
+   "name": "Kameeldrif SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.650385,
+   "lng": 28.307938,
+   "osmId": "node/259181705"
+  },
+  {
+   "code": "SAPS-GP-KATLEHONG",
+   "name": "Katlehong SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.315078,
+   "lng": 28.157092,
+   "osmId": "node/6271255319"
+  },
+  {
+   "code": "SAPS-GP-KLIPRIVIER",
+   "name": "Kliprivier SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.420189,
+   "lng": 28.084673,
+   "osmId": "way/1433952074"
+  },
+  {
+   "code": "SAPS-GP-KRUGERSDORP",
+   "name": "Krugersdorp SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC48",
+   "lat": -26.099494,
+   "lng": 27.766321,
+   "osmId": "way/1573787969"
+  },
+  {
+   "code": "SAPS-GP-KWATHEMA",
+   "name": "Kwathema Station SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.278944,
+   "lng": 28.394282,
+   "osmId": "node/3889304786"
+  },
+  {
+   "code": "SAPS-GP-LANGLAAGTE",
+   "name": "Langlaagte SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.207984,
+   "lng": 27.984607,
+   "osmId": "way/1568920923"
+  },
+  {
+   "code": "SAPS-GP-LAUDIUM",
+   "name": "Laudium SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.785555,
+   "lng": 28.09794,
+   "osmId": "way/1442876876"
+  },
+  {
+   "code": "SAPS-GP-LENASIA",
+   "name": "Lenasia SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.32207,
+   "lng": 27.824793,
+   "osmId": "way/1231790653"
+  },
+  {
+   "code": "SAPS-GP-LENASIA-SOUTH",
+   "name": "Lenasia South SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.394265,
+   "lng": 27.858887,
+   "osmId": "way/1225126261"
+  },
+  {
+   "code": "SAPS-GP-LINDEN",
+   "name": "Linden SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.119736,
+   "lng": 27.993796,
+   "osmId": "node/479912843"
+  },
+  {
+   "code": "SAPS-GP-LOATE",
+   "name": "Loate SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.494955,
+   "lng": 28.073732,
+   "osmId": "way/698600892"
+  },
+  {
+   "code": "SAPS-GP-LOCHVAAL",
+   "name": "Lochvaal SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.764445,
+   "lng": 27.679576,
+   "osmId": "node/3704142791"
+  },
+  {
+   "code": "SAPS-GP-LYTTLETON-POLISIES",
+   "name": "Lyttleton Polisiestasie SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.83879,
+   "lng": 28.19875,
+   "osmId": "node/300386048"
+  },
+  {
+   "code": "SAPS-GP-MABOPANE",
+   "name": "Mabopane SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.511151,
+   "lng": 28.057074,
+   "osmId": "way/816300749"
+  },
+  {
+   "code": "SAPS-GP-MEADOWLANDS",
+   "name": "Meadowlands SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.221465,
+   "lng": 27.899908,
+   "osmId": "node/670311327"
+  },
+  {
+   "code": "SAPS-GP-MOFFATVIEW",
+   "name": "Moffatview SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.242776,
+   "lng": 28.088377,
+   "osmId": "node/6271255310"
+  },
+  {
+   "code": "SAPS-GP-MOOT",
+   "name": "Moot SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.712906,
+   "lng": 28.216087,
+   "osmId": "node/3226100327"
+  },
+  {
+   "code": "SAPS-GP-MOROKA",
+   "name": "Moroka SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.267721,
+   "lng": 27.875795,
+   "osmId": "way/240355360"
+  },
+  {
+   "code": "SAPS-GP-MULDERSDRIFT",
+   "name": "Muldersdrift SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC48",
+   "lat": -26.038131,
+   "lng": 27.850826,
+   "osmId": "node/1812520400"
+  },
+  {
+   "code": "SAPS-GP-NEW-CANADA",
+   "name": "New Canada SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.21532,
+   "lng": 27.942384,
+   "osmId": "node/10593619905"
+  },
+  {
+   "code": "SAPS-GP-NORWOOD",
+   "name": "Norwood SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.161433,
+   "lng": 28.07811,
+   "osmId": "way/788737903"
+  },
+  {
+   "code": "SAPS-GP-ORANGE-FARM",
+   "name": "Orange Farm SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.478311,
+   "lng": 27.867298,
+   "osmId": "way/1290377774"
+  },
+  {
+   "code": "SAPS-GP-ORLANDO-EEST",
+   "name": "Orlando Eest SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.238596,
+   "lng": 27.91948,
+   "osmId": "node/2906416320"
+  },
+  {
+   "code": "SAPS-GP-PARKVIEW",
+   "name": "Parkview SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.159194,
+   "lng": 28.026558,
+   "osmId": "node/1503756339"
+  },
+  {
+   "code": "SAPS-GP-PRETORIA-CENTRAL",
+   "name": "Pretoria Central SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.748325,
+   "lng": 28.185515,
+   "osmId": "node/1539366111"
+  },
+  {
+   "code": "SAPS-GP-PRETORIA-NORTH",
+   "name": "Pretoria North SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.671122,
+   "lng": 28.173674,
+   "osmId": "node/1471840999"
+  },
+  {
+   "code": "SAPS-GP-PRETORIA-WEST",
+   "name": "Pretoria West SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.748143,
+   "lng": 28.158273,
+   "osmId": "way/617320878"
+  },
+  {
+   "code": "SAPS-GP-PROTEA-GLEN",
+   "name": "Protea Glen SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.276635,
+   "lng": 27.83822,
+   "osmId": "way/329562219"
+  },
+  {
+   "code": "SAPS-GP-RABIE-RIDGE-SOUTH",
+   "name": "Rabie Ridge South African Police Services SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.020635,
+   "lng": 28.170972,
+   "osmId": "way/1009629470"
+  },
+  {
+   "code": "SAPS-GP-RAILWAY",
+   "name": "RAILWAY SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.198338,
+   "lng": 28.042904,
+   "osmId": "node/6271255288"
+  },
+  {
+   "code": "SAPS-GP-RAMOKONAPI",
+   "name": "Ramokonapi SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.361501,
+   "lng": 28.157204,
+   "osmId": "way/871547484"
+  },
+  {
+   "code": "SAPS-GP-RANDBURG",
+   "name": "Randburg SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.075993,
+   "lng": 27.99661,
+   "osmId": "node/10561988291"
+  },
+  {
+   "code": "SAPS-GP-RANDFONTEIN",
+   "name": "Randfontein SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC48",
+   "lat": -26.180755,
+   "lng": 27.706137,
+   "osmId": "node/2918332515"
+  },
+  {
+   "code": "SAPS-GP-RATANDA",
+   "name": "Ratanda SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.553646,
+   "lng": 28.32786,
+   "osmId": "node/12298143201"
+  },
+  {
+   "code": "SAPS-GP-RIETGAT",
+   "name": "Rietgat SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.497743,
+   "lng": 28.090165,
+   "osmId": "way/978159258"
+  },
+  {
+   "code": "SAPS-GP-ROSEBANK",
+   "name": "Rosebank SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.145344,
+   "lng": 28.038349,
+   "osmId": "way/787073147"
+  },
+  {
+   "code": "SAPS-GP-SANDRINGHAM",
+   "name": "Sandringham SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.136559,
+   "lng": 28.118421,
+   "osmId": "node/6377524985"
+  },
+  {
+   "code": "SAPS-GP-SANDTON",
+   "name": "Sandton SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.079658,
+   "lng": 28.061429,
+   "osmId": "way/780061795"
+  },
+  {
+   "code": "SAPS-GP-SEBOKENG",
+   "name": "Sebokeng SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.609262,
+   "lng": 27.848055,
+   "osmId": "way/1237501602"
+  },
+  {
+   "code": "SAPS-GP-SHARPEVILLE",
+   "name": "Sharpeville SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.688443,
+   "lng": 27.871886,
+   "osmId": "way/429961213"
+  },
+  {
+   "code": "SAPS-GP-SHARPEVILLE-2",
+   "name": "Sharpeville SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.681452,
+   "lng": 27.877579,
+   "osmId": "way/1441876791"
+  },
+  {
+   "code": "SAPS-GP-SILVERTON",
+   "name": "Silverton SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.73323,
+   "lng": 28.29628,
+   "osmId": "node/290403324"
+  },
+  {
+   "code": "SAPS-GP-SINOVILLE",
+   "name": "Sinoville Police Department SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.676109,
+   "lng": 28.225926,
+   "osmId": "node/26350535"
+  },
+  {
+   "code": "SAPS-GP-SOPHIATOWN",
+   "name": "Sophiatown SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.177574,
+   "lng": 27.971548,
+   "osmId": "way/87921843"
+  },
+  {
+   "code": "SAPS-GP-SUNNYSIDE",
+   "name": "Sunnyside SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.754433,
+   "lng": 28.207648,
+   "osmId": "node/1539333147"
+  },
+  {
+   "code": "SAPS-GP-TEMBA",
+   "name": "Temba SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.3888,
+   "lng": 28.260362,
+   "osmId": "way/440933638"
+  },
+  {
+   "code": "SAPS-GP-TOKOZA",
+   "name": "Tokoza SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.328425,
+   "lng": 28.142822,
+   "osmId": "node/6271254706"
+  },
+  {
+   "code": "SAPS-GP-VANDERBIJLPARK",
+   "name": "Vanderbijlpark SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.698937,
+   "lng": 27.833082,
+   "osmId": "way/147730098"
+  },
+  {
+   "code": "SAPS-GP-VEHICLE-IDENTIFICA",
+   "name": "Vehicle Identification Centre SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.343845,
+   "lng": 27.852792,
+   "osmId": "way/887429377"
+  },
+  {
+   "code": "SAPS-GP-VEREENIGING",
+   "name": "Vereeniging SAPS",
+   "type": "Saps",
+   "districtCode": "GP-DC42",
+   "lat": -26.679192,
+   "lng": 27.93024,
+   "osmId": "node/6271251941"
+  },
+  {
+   "code": "SAPS-GP-VILLIERS",
+   "name": "Villiers SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.718221,
+   "lng": 28.24548,
+   "osmId": "node/296434866"
+  },
+  {
+   "code": "SAPS-GP-VOSLOORUS",
+   "name": "Vosloorus SAPS",
+   "type": "Saps",
+   "districtCode": "GP-EKU",
+   "lat": -26.342562,
+   "lng": 28.211323,
+   "osmId": "node/7572080186"
+  },
+  {
+   "code": "SAPS-GP-WONDERBOOMPOORT",
+   "name": "Wonderboompoort SAPS",
+   "type": "Saps",
+   "districtCode": "GP-TSH",
+   "lat": -25.704224,
+   "lng": 28.185817,
+   "osmId": "node/1587432892"
+  },
+  {
+   "code": "SAPS-GP-YEOVILLE",
+   "name": "Yeoville SAPS",
+   "type": "Saps",
+   "districtCode": "GP-JHB",
+   "lat": -26.183362,
+   "lng": 28.062307,
+   "osmId": "node/1471843171"
+  },
+  {
+   "code": "SAPS-KZN-ALEXANDRA-ROAD",
+   "name": "Alexandra Road SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.619432,
+   "lng": 30.387791,
+   "osmId": "way/169822873"
+  },
+  {
+   "code": "SAPS-KZN-AMANZIMTOTI",
+   "name": "Amanzimtoti SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -30.051584,
+   "lng": 30.880105,
+   "osmId": "node/5663087556"
+  },
+  {
+   "code": "SAPS-KZN-BABANANGO",
+   "name": "Babanango SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -28.375757,
+   "lng": 31.082698,
+   "osmId": "way/520326264"
+  },
+  {
+   "code": "SAPS-KZN-BARRAKS",
+   "name": "Barraks SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC25",
+   "lat": -27.730776,
+   "lng": 29.958177,
+   "osmId": "way/114439990"
+  },
+  {
+   "code": "SAPS-KZN-BOSTON",
+   "name": "Boston SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.682496,
+   "lng": 30.030587,
+   "osmId": "way/170017976"
+  },
+  {
+   "code": "SAPS-KZN-BRIGHTON-BEACH",
+   "name": "Brighton Beach SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.936236,
+   "lng": 31.006307,
+   "osmId": "node/483637463"
+  },
+  {
+   "code": "SAPS-KZN-CEZA",
+   "name": "Ceza SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -27.995196,
+   "lng": 31.37819,
+   "osmId": "way/1526683075"
+  },
+  {
+   "code": "SAPS-KZN-CHATSWORTH",
+   "name": "Chatsworth SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.912494,
+   "lng": 30.885108,
+   "osmId": "node/1611864760"
+  },
+  {
+   "code": "SAPS-KZN-COLENSO",
+   "name": "Colenso SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC23",
+   "lat": -28.735065,
+   "lng": 29.821996,
+   "osmId": "node/11860434585"
+  },
+  {
+   "code": "SAPS-KZN-DONNYBROOK",
+   "name": "Donnybrook SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC43",
+   "lat": -29.930154,
+   "lng": 29.879576,
+   "osmId": "way/1106963133"
+  },
+  {
+   "code": "SAPS-KZN-DURBAN-CENTRAL",
+   "name": "Durban Central SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.842494,
+   "lng": 31.028666,
+   "osmId": "node/4451767774"
+  },
+  {
+   "code": "SAPS-KZN-DURBAN-NORTH",
+   "name": "Durban North SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.777182,
+   "lng": 31.048483,
+   "osmId": "node/5451705585"
+  },
+  {
+   "code": "SAPS-KZN-EKOMBE",
+   "name": "Ekombe SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC28",
+   "lat": -28.644597,
+   "lng": 30.897544,
+   "osmId": "way/263454516"
+  },
+  {
+   "code": "SAPS-KZN-ELANDSLAAGTE",
+   "name": "Elandslaagte SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC23",
+   "lat": -28.401043,
+   "lng": 29.958896,
+   "osmId": "way/324979217"
+  },
+  {
+   "code": "SAPS-KZN-EMANGUZI",
+   "name": "Emanguzi SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -26.99772,
+   "lng": 32.743427,
+   "osmId": "way/858832555"
+  },
+  {
+   "code": "SAPS-KZN-ESHOWE",
+   "name": "Eshowe SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC28",
+   "lat": -28.902435,
+   "lng": 31.456903,
+   "osmId": "way/256717076"
+  },
+  {
+   "code": "SAPS-KZN-ESIKHAWINI",
+   "name": "Esikhawini SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC28",
+   "lat": -28.874727,
+   "lng": 31.904893,
+   "osmId": "way/404083714"
+  },
+  {
+   "code": "SAPS-KZN-FRANKLIN",
+   "name": "Franklin SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC43",
+   "lat": -30.317525,
+   "lng": 29.451035,
+   "osmId": "way/1503563541"
+  },
+  {
+   "code": "SAPS-KZN-GOWAN-LEA",
+   "name": "Gowan Lea SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC43",
+   "lat": -30.347399,
+   "lng": 29.702857,
+   "osmId": "way/1498299407"
+  },
+  {
+   "code": "SAPS-KZN-HARBURG",
+   "name": "Harburg SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.412322,
+   "lng": 30.737791,
+   "osmId": "way/1005911775"
+  },
+  {
+   "code": "SAPS-KZN-HELPMEKAAR",
+   "name": "Helpmekaar SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC24",
+   "lat": -28.44671,
+   "lng": 30.419213,
+   "osmId": "way/1409462746"
+  },
+  {
+   "code": "SAPS-KZN-HILTON",
+   "name": "Hilton SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.564974,
+   "lng": 30.295873,
+   "osmId": "way/122080183"
+  },
+  {
+   "code": "SAPS-KZN-HIMEVILLE",
+   "name": "Himeville SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC43",
+   "lat": -29.752271,
+   "lng": 29.511511,
+   "osmId": "way/87199908"
+  },
+  {
+   "code": "SAPS-KZN-HLABISA",
+   "name": "Hlabisa SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -28.140614,
+   "lng": 31.857287,
+   "osmId": "way/1394119201"
+  },
+  {
+   "code": "SAPS-KZN-HLOBANE",
+   "name": "Hlobane SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -27.736954,
+   "lng": 31.009289,
+   "osmId": "node/878049754"
+  },
+  {
+   "code": "SAPS-KZN-HLUHLUWE",
+   "name": "Hluhluwe SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -28.020183,
+   "lng": 32.269259,
+   "osmId": "node/2203181041"
+  },
+  {
+   "code": "SAPS-KZN-INCHANGA",
+   "name": "Inchanga SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.74233,
+   "lng": 30.678426,
+   "osmId": "way/797426120"
+  },
+  {
+   "code": "SAPS-KZN-INGWAVUMA",
+   "name": "Ingwavuma Police Department SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -27.133603,
+   "lng": 31.997448,
+   "osmId": "way/1353712529"
+  },
+  {
+   "code": "SAPS-KZN-KLOOF",
+   "name": "Kloof SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.7839,
+   "lng": 30.827905,
+   "osmId": "node/210152359"
+  },
+  {
+   "code": "SAPS-KZN-KWADUKUZA",
+   "name": "KwaDukuza SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC29",
+   "lat": -29.347343,
+   "lng": 31.284328,
+   "osmId": "way/168965195"
+  },
+  {
+   "code": "SAPS-KZN-MAGUDU",
+   "name": "Magudu SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -27.545813,
+   "lng": 31.648536,
+   "osmId": "way/1323372145"
+  },
+  {
+   "code": "SAPS-KZN-MAHLABATHINI",
+   "name": "Police Station Mahlabathini SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -28.233939,
+   "lng": 31.468955,
+   "osmId": "way/483637123"
+  },
+  {
+   "code": "SAPS-KZN-MANDENI",
+   "name": "Mandeni SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC29",
+   "lat": -29.154815,
+   "lng": 31.411484,
+   "osmId": "node/2817388817"
+  },
+  {
+   "code": "SAPS-KZN-MID-ILLOVO",
+   "name": "Mid Illovo SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.965905,
+   "lng": 30.515156,
+   "osmId": "way/1496011510"
+  },
+  {
+   "code": "SAPS-KZN-MPUMALANGA-KZN",
+   "name": "Mpumalanga Police Station (KZN) SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.814173,
+   "lng": 30.63626,
+   "osmId": "way/1500250784"
+  },
+  {
+   "code": "SAPS-KZN-MTUBATUBA",
+   "name": "Mtubatuba SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -28.419382,
+   "lng": 32.184602,
+   "osmId": "node/12805954868"
+  },
+  {
+   "code": "SAPS-KZN-MUDEN",
+   "name": "Muden SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC24",
+   "lat": -28.974888,
+   "lng": 30.367645,
+   "osmId": "way/294794966"
+  },
+  {
+   "code": "SAPS-KZN-NDUMO",
+   "name": "Ndumo SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -26.920139,
+   "lng": 32.264796,
+   "osmId": "way/861322387"
+  },
+  {
+   "code": "SAPS-KZN-NEWCASTLE",
+   "name": "Newcastle SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC25",
+   "lat": -27.760652,
+   "lng": 29.938256,
+   "osmId": "node/1289499523"
+  },
+  {
+   "code": "SAPS-KZN-NEWLANDS-EAST",
+   "name": "Newlands East SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.78509,
+   "lng": 30.974837,
+   "osmId": "node/6136428491"
+  },
+  {
+   "code": "SAPS-KZN-NGOME",
+   "name": "Ngome SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -27.832946,
+   "lng": 31.389462,
+   "osmId": "way/655953476"
+  },
+  {
+   "code": "SAPS-KZN-NONGOMA",
+   "name": "Nongoma SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -27.898658,
+   "lng": 31.647144,
+   "osmId": "way/1311615623"
+  },
+  {
+   "code": "SAPS-KZN-NORMANDIEN",
+   "name": "Normandien SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC25",
+   "lat": -27.986908,
+   "lng": 29.780348,
+   "osmId": "way/715305074"
+  },
+  {
+   "code": "SAPS-KZN-NOTTINGHAM-ROAD",
+   "name": "Nottingham Road SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.35154,
+   "lng": 29.990959,
+   "osmId": "node/6385549958"
+  },
+  {
+   "code": "SAPS-KZN-NTUZUMA",
+   "name": "- Ntuzuma SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.734715,
+   "lng": 30.950684,
+   "osmId": "way/438303329"
+  },
+  {
+   "code": "SAPS-KZN-OFFICE",
+   "name": "Police Station SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC28",
+   "lat": -28.954082,
+   "lng": 31.754538,
+   "osmId": "way/1049086201"
+  },
+  {
+   "code": "SAPS-KZN-OSIZWENI",
+   "name": "Police - Osizweni SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC25",
+   "lat": -27.790278,
+   "lng": 30.129008,
+   "osmId": "node/1212224581"
+  },
+  {
+   "code": "SAPS-KZN-PADDOCK",
+   "name": "Paddock SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC21",
+   "lat": -30.758497,
+   "lng": 30.24997,
+   "osmId": "way/466336856"
+  },
+  {
+   "code": "SAPS-KZN-PAULPIETERSBURG",
+   "name": "Paulpietersburg SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -27.423004,
+   "lng": 30.817255,
+   "osmId": "node/746799920"
+  },
+  {
+   "code": "SAPS-KZN-PIETERMARITZBURG",
+   "name": "Pietermaritzburg SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.604681,
+   "lng": 30.380105,
+   "osmId": "node/1956579024"
+  },
+  {
+   "code": "SAPS-KZN-PINETOWN",
+   "name": "Pinetown SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.818517,
+   "lng": 30.872355,
+   "osmId": "node/2756716180"
+  },
+  {
+   "code": "SAPS-KZN-PORT-EDWARD",
+   "name": "Port Edward SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC21",
+   "lat": -31.052052,
+   "lng": 30.217463,
+   "osmId": "way/792053033"
+  },
+  {
+   "code": "SAPS-KZN-PORT-SHEPSTONE",
+   "name": "Port Shepstone SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC21",
+   "lat": -30.734116,
+   "lng": 30.44891,
+   "osmId": "node/703198163"
+  },
+  {
+   "code": "SAPS-KZN-POSTO-DE-POLICIA-E",
+   "name": "Posto De Policia E Alfandega Da Ponta Do Ouro SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -26.86435,
+   "lng": 32.829499,
+   "osmId": "way/249830583"
+  },
+  {
+   "code": "SAPS-KZN-RICHARDS-BAY",
+   "name": "Richards Bay SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC28",
+   "lat": -28.748526,
+   "lng": 32.055816,
+   "osmId": "node/1716864978"
+  },
+  {
+   "code": "SAPS-KZN-SAWOTI",
+   "name": "Sawoti SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC21",
+   "lat": -30.2728,
+   "lng": 30.490859,
+   "osmId": "way/1408578369"
+  },
+  {
+   "code": "SAPS-KZN-SOUTH-AFRICAN-IMMI",
+   "name": "South African Immigration And Customs SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -26.864449,
+   "lng": 32.829396,
+   "osmId": "way/249830589"
+  },
+  {
+   "code": "SAPS-KZN-ST-LUCIA",
+   "name": "St Lucia SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC27",
+   "lat": -28.376439,
+   "lng": 32.413394,
+   "osmId": "node/5401256421"
+  },
+  {
+   "code": "SAPS-KZN-SUNDUMBILI",
+   "name": "Sundumbili SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC29",
+   "lat": -29.135207,
+   "lng": 31.402301,
+   "osmId": "node/2826512877"
+  },
+  {
+   "code": "SAPS-KZN-SUNWICH-PORT",
+   "name": "Sunwich Port SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC21",
+   "lat": -30.66436,
+   "lng": 30.509689,
+   "osmId": "node/681777249"
+  },
+  {
+   "code": "SAPS-KZN-THORNVILLE",
+   "name": "Thornville SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.736108,
+   "lng": 30.387346,
+   "osmId": "node/1779724892"
+  },
+  {
+   "code": "SAPS-KZN-TOP-CAMP",
+   "name": "Top Camp SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC43",
+   "lat": -30.538089,
+   "lng": 29.421626,
+   "osmId": "way/1149906444"
+  },
+  {
+   "code": "SAPS-KZN-TOWNHILL",
+   "name": "Townhill SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC22",
+   "lat": -29.585405,
+   "lng": 30.351409,
+   "osmId": "node/667266076"
+  },
+  {
+   "code": "SAPS-KZN-UMHLALI",
+   "name": "Umhlali SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC29",
+   "lat": -29.468595,
+   "lng": 31.219559,
+   "osmId": "node/5329532256"
+  },
+  {
+   "code": "SAPS-KZN-UMLAZI",
+   "name": "- Umlazi SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-ETH",
+   "lat": -29.962629,
+   "lng": 30.92815,
+   "osmId": "way/404424830"
+  },
+  {
+   "code": "SAPS-KZN-UMNAMBITHI",
+   "name": "UMnambithi SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC23",
+   "lat": -28.561219,
+   "lng": 29.77877,
+   "osmId": "way/1535668963"
+  },
+  {
+   "code": "SAPS-KZN-UTRECHT",
+   "name": "Utrecht SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC25",
+   "lat": -27.65648,
+   "lng": 30.31944,
+   "osmId": "node/822146803"
+  },
+  {
+   "code": "SAPS-KZN-VAN-REENEN",
+   "name": "Van Reenen SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC23",
+   "lat": -28.378599,
+   "lng": 29.385424,
+   "osmId": "way/1536843990"
+  },
+  {
+   "code": "SAPS-KZN-VRYHEID",
+   "name": "Vryheid SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC26",
+   "lat": -27.767253,
+   "lng": 30.795505,
+   "osmId": "node/471059153"
+  },
+  {
+   "code": "SAPS-KZN-WEENEN",
+   "name": "Weenen SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC23",
+   "lat": -28.853219,
+   "lng": 30.084576,
+   "osmId": "way/1510473652"
+  },
+  {
+   "code": "SAPS-KZN-ZIMBAL-COASTAL-RES",
+   "name": "Zimbal Coastal Resort - North Gate SAPS",
+   "type": "Saps",
+   "districtCode": "KZN-DC29",
+   "lat": -29.542547,
+   "lng": 31.196443,
+   "osmId": "node/4496943491"
+  },
+  {
+   "code": "SAPS-LM-BOLOBEDU",
+   "name": "Bolobedu SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC33",
+   "lat": -23.644155,
+   "lng": 30.222605,
+   "osmId": "node/3591494746"
+  },
+  {
+   "code": "SAPS-LM-DENNILTON",
+   "name": "Dennilton SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC47",
+   "lat": -25.258726,
+   "lng": 29.147334,
+   "osmId": "way/1365586447"
+  },
+  {
+   "code": "SAPS-LM-GIYANI",
+   "name": "Giyani SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC33",
+   "lat": -23.313293,
+   "lng": 30.715741,
+   "osmId": "way/1240504272"
+  },
+  {
+   "code": "SAPS-LM-HAENERTSBURG",
+   "name": "Haenertsburg SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC33",
+   "lat": -23.940806,
+   "lng": 29.940328,
+   "osmId": "node/2653326419"
+  },
+  {
+   "code": "SAPS-LM-HOOPDAL",
+   "name": "Hoopdal SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC36",
+   "lat": -24.27943,
+   "lng": 27.492319,
+   "osmId": "node/5367458895"
+  },
+  {
+   "code": "SAPS-LM-LETSITELE",
+   "name": "Letsitele SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC33",
+   "lat": -23.893873,
+   "lng": 30.392273,
+   "osmId": "node/3623414905"
+  },
+  {
+   "code": "SAPS-LM-MASEMOLA",
+   "name": "Masemola SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC47",
+   "lat": -24.567035,
+   "lng": 29.667609,
+   "osmId": "way/784917151"
+  },
+  {
+   "code": "SAPS-LM-MODJADJISKLOOF",
+   "name": "Modjadjiskloof SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC33",
+   "lat": -23.695583,
+   "lng": 30.143694,
+   "osmId": "node/3591384731"
+  },
+  {
+   "code": "SAPS-LM-NORTHAM",
+   "name": "Northam SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC36",
+   "lat": -24.960101,
+   "lng": 27.264003,
+   "osmId": "node/9635199741"
+  },
+  {
+   "code": "SAPS-LM-PHALABORWA",
+   "name": "Phalaborwa SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC33",
+   "lat": -23.952431,
+   "lng": 31.136602,
+   "osmId": "node/692792583"
+  },
+  {
+   "code": "SAPS-LM-PIENAARSRIVIER",
+   "name": "- Pienaarsrivier SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC36",
+   "lat": -25.202557,
+   "lng": 28.296753,
+   "osmId": "way/434870827"
+  },
+  {
+   "code": "SAPS-LM-RANKIN-S-PASS",
+   "name": "Rankin's Pass SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC36",
+   "lat": -24.529024,
+   "lng": 27.914201,
+   "osmId": "node/6944295889"
+  },
+  {
+   "code": "SAPS-LM-S-A-P-S",
+   "name": "S.A.P.S. SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC36",
+   "lat": -23.069608,
+   "lng": 27.99874,
+   "osmId": "node/5394332315"
+  },
+  {
+   "code": "SAPS-LM-S-A-P-S-CUMBERLAND",
+   "name": "S.A.P.S. Cumberland SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC36",
+   "lat": -23.97561,
+   "lng": 26.919609,
+   "osmId": "node/5367540390"
+  },
+  {
+   "code": "SAPS-LM-SAAMBOUBRUG",
+   "name": "Saamboubrug SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC35",
+   "lat": -22.561988,
+   "lng": 28.584763,
+   "osmId": "way/459584843"
+  },
+  {
+   "code": "SAPS-LM-SAPA-NAMAKGALE",
+   "name": "Sapa - Namakgale SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC33",
+   "lat": -23.93287,
+   "lng": 31.028078,
+   "osmId": "node/2407646851"
+  },
+  {
+   "code": "SAPS-LM-SENWABARWANA",
+   "name": "Senwabarwana SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC35",
+   "lat": -23.285687,
+   "lng": 29.13919,
+   "osmId": "node/5006711794"
+  },
+  {
+   "code": "SAPS-LM-SESHEGO",
+   "name": "Seshego SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC35",
+   "lat": -23.853954,
+   "lng": 29.382852,
+   "osmId": "node/9792244982"
+  },
+  {
+   "code": "SAPS-LM-TOLWE",
+   "name": "Tolwe SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC35",
+   "lat": -22.986007,
+   "lng": 28.575135,
+   "osmId": "way/1243127634"
+  },
+  {
+   "code": "SAPS-LM-TSHAMUTUMBU",
+   "name": "Tshamutumbu SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC34",
+   "lat": -22.384765,
+   "lng": 30.546103,
+   "osmId": "way/1243136415"
+  },
+  {
+   "code": "SAPS-LM-TZANEEN",
+   "name": "Tzaneen SAPS",
+   "type": "Saps",
+   "districtCode": "LM-DC33",
+   "lat": -23.828147,
+   "lng": 30.161928,
+   "osmId": "node/3591460676"
+  },
+  {
+   "code": "SAPS-MP-ACORNHOEK",
+   "name": "Acornhoek SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC32",
+   "lat": -24.5963,
+   "lng": 31.048081,
+   "osmId": "way/1472001257"
+  },
+  {
+   "code": "SAPS-MP-AMSTERDAM",
+   "name": "Amsterdam SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -26.622621,
+   "lng": 30.660449,
+   "osmId": "node/6746490655"
+  },
+  {
+   "code": "SAPS-MP-BREYTEN",
+   "name": "Breyten SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -26.30213,
+   "lng": 29.986583,
+   "osmId": "way/778438226"
+  },
+  {
+   "code": "SAPS-MP-BUSHBUCKRIDGE",
+   "name": "Bushbuckridge SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC32",
+   "lat": -24.845928,
+   "lng": 31.060963,
+   "osmId": "node/5321422222"
+  },
+  {
+   "code": "SAPS-MP-CHARL-CILLIERS",
+   "name": "Charl Cilliers SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -26.659834,
+   "lng": 29.187609,
+   "osmId": "way/499886895"
+  },
+  {
+   "code": "SAPS-MP-CHRISSIESMEER",
+   "name": "Chrissiesmeer SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -26.280775,
+   "lng": 30.21354,
+   "osmId": "node/729766704"
+  },
+  {
+   "code": "SAPS-MP-DETECTIVE-OFFICE",
+   "name": "Detective Office SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -26.664683,
+   "lng": 28.584511,
+   "osmId": "node/8584448824"
+  },
+  {
+   "code": "SAPS-MP-EMAKHAZENI",
+   "name": "EMakhazeni SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC31",
+   "lat": -25.70162,
+   "lng": 30.045942,
+   "osmId": "way/1536946552"
+  },
+  {
+   "code": "SAPS-MP-EMANZANA",
+   "name": "EManzana SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -25.958333,
+   "lng": 30.568481,
+   "osmId": "node/11896766820"
+  },
+  {
+   "code": "SAPS-MP-FAMILY-CHILDREN-AN",
+   "name": "Family, Children And Sexual Offences Unit SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -26.663936,
+   "lng": 28.587311,
+   "osmId": "node/8849187137"
+  },
+  {
+   "code": "SAPS-MP-GRASKOP",
+   "name": "Graskop SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC32",
+   "lat": -24.934893,
+   "lng": 30.839428,
+   "osmId": "node/2055588775"
+  },
+  {
+   "code": "SAPS-MP-KWAMHLANGA",
+   "name": "KwaMhlanga SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC31",
+   "lat": -25.433729,
+   "lng": 28.715699,
+   "osmId": "node/9312759799"
+  },
+  {
+   "code": "SAPS-MP-LOTHAIR",
+   "name": "Lothair SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -26.390706,
+   "lng": 30.440347,
+   "osmId": "way/1434565008"
+  },
+  {
+   "code": "SAPS-MP-LYDENBURG",
+   "name": "Lydenburg SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC32",
+   "lat": -25.096493,
+   "lng": 30.452889,
+   "osmId": "way/884073068"
+  },
+  {
+   "code": "SAPS-MP-NGODWANA",
+   "name": "Ngodwana SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC32",
+   "lat": -25.570542,
+   "lng": 30.674245,
+   "osmId": "way/96689126"
+  },
+  {
+   "code": "SAPS-MP-NOOD-UITGANG",
+   "name": "Nood Uitgang SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC31",
+   "lat": -25.430824,
+   "lng": 29.413417,
+   "osmId": "node/5807938704"
+  },
+  {
+   "code": "SAPS-MP-OFFICE",
+   "name": "Police Station SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -27.35739,
+   "lng": 30.148297,
+   "osmId": "node/1960847238"
+  },
+  {
+   "code": "SAPS-MP-OFFICE-2",
+   "name": "Police Station SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC32",
+   "lat": -25.495258,
+   "lng": 31.510696,
+   "osmId": "node/290752223"
+  },
+  {
+   "code": "SAPS-MP-PIET-RETIEF",
+   "name": "Police - Piet Retief SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -27.00631,
+   "lng": 30.80508,
+   "osmId": "node/956409341"
+  },
+  {
+   "code": "SAPS-MP-TONGA",
+   "name": "Tonga SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC32",
+   "lat": -25.688437,
+   "lng": 31.785389,
+   "osmId": "node/2539240327"
+  },
+  {
+   "code": "SAPS-MP-VOLKSRUST",
+   "name": "Volksrust SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC30",
+   "lat": -27.373586,
+   "lng": 29.886862,
+   "osmId": "node/746792222"
+  },
+  {
+   "code": "SAPS-MP-VOSMAN",
+   "name": "Vosman SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC31",
+   "lat": -25.867398,
+   "lng": 29.127406,
+   "osmId": "way/442013364"
+  },
+  {
+   "code": "SAPS-MP-WATERVAL-BOVEN",
+   "name": "Waterval Boven SAPS",
+   "type": "Saps",
+   "districtCode": "MP-DC31",
+   "lat": -25.64455,
+   "lng": 30.325309,
+   "osmId": "node/945837282"
+  },
+  {
+   "code": "SAPS-NC-BATLHAROS",
+   "name": "Batlharos SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC45",
+   "lat": -27.30535,
+   "lng": 23.341489,
+   "osmId": "way/1378915044"
+  },
+  {
+   "code": "SAPS-NC-BELMONT",
+   "name": "Belmont SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -29.416749,
+   "lng": 24.366395,
+   "osmId": "way/1313867732"
+  },
+  {
+   "code": "SAPS-NC-CALVINIA",
+   "name": "Calvinia SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC6",
+   "lat": -31.473342,
+   "lng": 19.77335,
+   "osmId": "way/1236971209"
+  },
+  {
+   "code": "SAPS-NC-CAMBELL",
+   "name": "Cambell SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -28.803084,
+   "lng": 23.716538,
+   "osmId": "way/931761818"
+  },
+  {
+   "code": "SAPS-NC-COLESBERG",
+   "name": "Colesberg SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -30.719633,
+   "lng": 25.094554,
+   "osmId": "way/1323180588"
+  },
+  {
+   "code": "SAPS-NC-DANIELSKUIL",
+   "name": "Danielskuil SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC8",
+   "lat": -28.182546,
+   "lng": 23.542965,
+   "osmId": "way/1421756805"
+  },
+  {
+   "code": "SAPS-NC-DE-AAR",
+   "name": "De Aar SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -30.660718,
+   "lng": 24.005207,
+   "osmId": "way/395173336"
+  },
+  {
+   "code": "SAPS-NC-GARIES",
+   "name": "Garies SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC6",
+   "lat": -30.565141,
+   "lng": 17.990082,
+   "osmId": "way/112854605"
+  },
+  {
+   "code": "SAPS-NC-HANOVER",
+   "name": "Hanover SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -31.066486,
+   "lng": 24.443951,
+   "osmId": "way/1001596987"
+  },
+  {
+   "code": "SAPS-NC-HARTSWATER",
+   "name": "Hartswater SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC9",
+   "lat": -27.753526,
+   "lng": 24.805177,
+   "osmId": "way/1443433861"
+  },
+  {
+   "code": "SAPS-NC-HONDEKLIPBAAI",
+   "name": "Hondeklipbaai SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC6",
+   "lat": -30.322625,
+   "lng": 17.274495,
+   "osmId": "node/4000221657"
+  },
+  {
+   "code": "SAPS-NC-KAMIESKROON",
+   "name": "Kamieskroon SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC6",
+   "lat": -30.212968,
+   "lng": 17.931496,
+   "osmId": "way/1413028934"
+  },
+  {
+   "code": "SAPS-NC-KENHARDT",
+   "name": "Kenhardt SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC8",
+   "lat": -29.346653,
+   "lng": 21.151927,
+   "osmId": "way/409084689"
+  },
+  {
+   "code": "SAPS-NC-KLEINZEE",
+   "name": "Kleinzee SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC6",
+   "lat": -29.679781,
+   "lng": 17.070638,
+   "osmId": "node/3419897066"
+  },
+  {
+   "code": "SAPS-NC-KURUMAN",
+   "name": "Kuruman SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC45",
+   "lat": -27.458921,
+   "lng": 23.43281,
+   "osmId": "node/8624795128"
+  },
+  {
+   "code": "SAPS-NC-MARYDALE",
+   "name": "Marydale SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -29.406044,
+   "lng": 22.10567,
+   "osmId": "node/8637999290"
+  },
+  {
+   "code": "SAPS-NC-MIDEELPOS",
+   "name": "Mideelpos SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC6",
+   "lat": -31.906274,
+   "lng": 20.231979,
+   "osmId": "way/1125867055"
+  },
+  {
+   "code": "SAPS-NC-NABABEEP",
+   "name": "Nababeep SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC6",
+   "lat": -29.587687,
+   "lng": 17.78607,
+   "osmId": "way/1340087980"
+  },
+  {
+   "code": "SAPS-NC-OFFICE",
+   "name": "Police Station SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC8",
+   "lat": -28.892766,
+   "lng": 21.982274,
+   "osmId": "way/474171696"
+  },
+  {
+   "code": "SAPS-NC-OLIFANTSHOEK",
+   "name": "Olifantshoek SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC45",
+   "lat": -27.947228,
+   "lng": 22.738556,
+   "osmId": "node/1388727312"
+  },
+  {
+   "code": "SAPS-NC-PAMPIERSTAD",
+   "name": "Pampierstad SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC9",
+   "lat": -27.770966,
+   "lng": 24.690174,
+   "osmId": "node/1388678647"
+  },
+  {
+   "code": "SAPS-NC-PETRUSVILLE",
+   "name": "Petrusville SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -30.077271,
+   "lng": 24.658484,
+   "osmId": "way/1421481207"
+  },
+  {
+   "code": "SAPS-NC-PHILIPSTOWN",
+   "name": "Philipstown SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -30.434161,
+   "lng": 24.474027,
+   "osmId": "node/12772816538"
+  },
+  {
+   "code": "SAPS-NC-RIEMVASMAAK",
+   "name": "Riemvasmaak SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC8",
+   "lat": -28.454397,
+   "lng": 20.318687,
+   "osmId": "way/1429450411"
+  },
+  {
+   "code": "SAPS-NC-RIETFONTEIN",
+   "name": "Rietfontein SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC8",
+   "lat": -26.742707,
+   "lng": 20.029231,
+   "osmId": "way/408324938"
+  },
+  {
+   "code": "SAPS-NC-ROODEPAN",
+   "name": "Roodepan SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC9",
+   "lat": -28.672259,
+   "lng": 24.730411,
+   "osmId": "node/442622807"
+  },
+  {
+   "code": "SAPS-NC-S-A-P-S",
+   "name": "S.A.P.S. SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC8",
+   "lat": -26.472499,
+   "lng": 20.611903,
+   "osmId": "way/203266133"
+  },
+  {
+   "code": "SAPS-NC-S-A-P-S-WRENCHVILL",
+   "name": "S.A.P.S. Wrenchville SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC45",
+   "lat": -27.45284,
+   "lng": 23.464314,
+   "osmId": "node/8634517205"
+  },
+  {
+   "code": "SAPS-NC-SAP-DELPORTSHOOP",
+   "name": "SAP Delportshoop SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC9",
+   "lat": -28.416503,
+   "lng": 24.30989,
+   "osmId": "node/1388577527"
+  },
+  {
+   "code": "SAPS-NC-SEVERN",
+   "name": "Severn SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC45",
+   "lat": -26.58692,
+   "lng": 22.858758,
+   "osmId": "way/418108275"
+  },
+  {
+   "code": "SAPS-NC-SPRINGBOK",
+   "name": "Springbok SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC6",
+   "lat": -29.665736,
+   "lng": 17.885262,
+   "osmId": "way/1411608893"
+  },
+  {
+   "code": "SAPS-NC-SUNRISE",
+   "name": "Sunrise SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -30.650018,
+   "lng": 24.020384,
+   "osmId": "node/4443807850"
+  },
+  {
+   "code": "SAPS-NC-TRANSVAAL-ROAD",
+   "name": "Transvaal Road SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC9",
+   "lat": -28.734868,
+   "lng": 24.763079,
+   "osmId": "way/143034182"
+  },
+  {
+   "code": "SAPS-NC-VANWYKSVLEI",
+   "name": "Vanwyksvlei SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC7",
+   "lat": -30.350645,
+   "lng": 21.824545,
+   "osmId": "way/1427464764"
+  },
+  {
+   "code": "SAPS-NC-WARRENTON",
+   "name": "Warrenton SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC9",
+   "lat": -28.115859,
+   "lng": 24.847479,
+   "osmId": "node/1388597769"
+  },
+  {
+   "code": "SAPS-NC-WINDSORTON",
+   "name": "Windsorton SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC9",
+   "lat": -28.326745,
+   "lng": 24.710835,
+   "osmId": "node/1388590239"
+  },
+  {
+   "code": "SAPS-NC-WITDRAAI",
+   "name": "Witdraai SAPS",
+   "type": "Saps",
+   "districtCode": "NC-DC8",
+   "lat": -26.955895,
+   "lng": 20.706546,
+   "osmId": "node/8805763120"
+  },
+  {
+   "code": "SAPS-NW-BIESIESVLEI",
+   "name": "Biesiesvlei SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC38",
+   "lat": -26.378284,
+   "lng": 25.903646,
+   "osmId": "node/8735620906"
+  },
+  {
+   "code": "SAPS-NW-BOIKHUTSO",
+   "name": "Boikhutso SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC38",
+   "lat": -26.179717,
+   "lng": 26.141396,
+   "osmId": "way/1377916486"
+  },
+  {
+   "code": "SAPS-NW-CHRISTIANA",
+   "name": "Christiana SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC39",
+   "lat": -27.908952,
+   "lng": 25.167511,
+   "osmId": "node/7248446156"
+  },
+  {
+   "code": "SAPS-NW-HARTBEESPOORTDAM",
+   "name": "Hartbeespoortdam SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.724931,
+   "lng": 27.871424,
+   "osmId": "node/10889811305"
+  },
+  {
+   "code": "SAPS-NW-HEBRON",
+   "name": "Hebron SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.549409,
+   "lng": 28.017266,
+   "osmId": "way/821523081"
+  },
+  {
+   "code": "SAPS-NW-HEYSTEKRAND",
+   "name": "(Heystekrand) SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.271249,
+   "lng": 27.236729,
+   "osmId": "node/918156017"
+  },
+  {
+   "code": "SAPS-NW-HUHUDI",
+   "name": "Huhudi SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC39",
+   "lat": -26.966969,
+   "lng": 24.740491,
+   "osmId": "way/1345141569"
+  },
+  {
+   "code": "SAPS-NW-IKAGENG",
+   "name": "Ikageng SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -26.720357,
+   "lng": 27.062382,
+   "osmId": "way/1271283718"
+  },
+  {
+   "code": "SAPS-NW-ITSOSENG",
+   "name": "Itsoseng SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC38",
+   "lat": -26.087184,
+   "lng": 25.880544,
+   "osmId": "way/381519737"
+  },
+  {
+   "code": "SAPS-NW-KANANA",
+   "name": "Kanana SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -26.952048,
+   "lng": 26.629781,
+   "osmId": "way/1421589014"
+  },
+  {
+   "code": "SAPS-NW-KLERKSDORP",
+   "name": "Klerksdorp SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -26.864084,
+   "lng": 26.663293,
+   "osmId": "node/7617665913"
+  },
+  {
+   "code": "SAPS-NW-KLERKSKRAAL",
+   "name": "Klerkskraal SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -26.251656,
+   "lng": 27.163533,
+   "osmId": "way/900691450"
+  },
+  {
+   "code": "SAPS-NW-KLIPGAT",
+   "name": "Klipgat SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.473144,
+   "lng": 27.984334,
+   "osmId": "way/238308090"
+  },
+  {
+   "code": "SAPS-NW-LICHTENBURG",
+   "name": "Lichtenburg SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC38",
+   "lat": -26.150984,
+   "lng": 26.158906,
+   "osmId": "node/2062865073"
+  },
+  {
+   "code": "SAPS-NW-LOMANYANENG",
+   "name": "Lomanyaneng SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC38",
+   "lat": -25.894907,
+   "lng": 25.659581,
+   "osmId": "way/1366771726"
+  },
+  {
+   "code": "SAPS-NW-MABIESKRAAL",
+   "name": "Mabieskraal SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.169682,
+   "lng": 26.75403,
+   "osmId": "way/1162976656"
+  },
+  {
+   "code": "SAPS-NW-MADIBOGO",
+   "name": "Madibogo SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC38",
+   "lat": -26.422137,
+   "lng": 25.150721,
+   "osmId": "way/1370674440"
+  },
+  {
+   "code": "SAPS-NW-MADIKWE",
+   "name": "Madikwe SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.351583,
+   "lng": 26.524507,
+   "osmId": "way/1165566838"
+  },
+  {
+   "code": "SAPS-NW-MARIKANA",
+   "name": "Marikana SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.705004,
+   "lng": 27.486322,
+   "osmId": "node/1471832889"
+  },
+  {
+   "code": "SAPS-NW-MOGWASE",
+   "name": "Mogwase SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.270789,
+   "lng": 27.236687,
+   "osmId": "way/1165551422"
+  },
+  {
+   "code": "SAPS-NW-PHOKENG",
+   "name": "Phokeng SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.57344,
+   "lng": 27.162866,
+   "osmId": "way/952425581"
+  },
+  {
+   "code": "SAPS-NW-POTCHEFSTROOM",
+   "name": "Potchefstroom SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -26.714833,
+   "lng": 27.094973,
+   "osmId": "way/1255739131"
+  },
+  {
+   "code": "SAPS-NW-RUSTENBURG",
+   "name": "Rustenburg SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.668309,
+   "lng": 27.248471,
+   "osmId": "way/947306770"
+  },
+  {
+   "code": "SAPS-NW-SETLAGOLE",
+   "name": "Setlagole SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC38",
+   "lat": -26.271611,
+   "lng": 25.11383,
+   "osmId": "way/1370682208"
+  },
+  {
+   "code": "SAPS-NW-STILFONTEIN",
+   "name": "Stilfontein SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -26.844323,
+   "lng": 26.777734,
+   "osmId": "node/6423603081"
+  },
+  {
+   "code": "SAPS-NW-TARFFIC-OFFICES",
+   "name": "Tarffic Offices SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -26.845011,
+   "lng": 26.775546,
+   "osmId": "node/6423616888"
+  },
+  {
+   "code": "SAPS-NW-TLHABANE",
+   "name": "Tlhabane SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC37",
+   "lat": -25.647426,
+   "lng": 27.214494,
+   "osmId": "way/831395112"
+  },
+  {
+   "code": "SAPS-NW-TRAFFIFIC-LINCES-O",
+   "name": "Traffific Linces Office SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -26.845066,
+   "lng": 26.775765,
+   "osmId": "node/6423616889"
+  },
+  {
+   "code": "SAPS-NW-WOLMARANSSTAD",
+   "name": "Wolmaransstad SAPS",
+   "type": "Saps",
+   "districtCode": "NW-DC40",
+   "lat": -27.202044,
+   "lng": 25.980351,
+   "osmId": "node/5385117709"
+  },
+  {
+   "code": "SAPS-WC-ALBERTINIA",
+   "name": "Albertinia SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -34.208574,
+   "lng": 21.582624,
+   "osmId": "node/666706949"
+  },
+  {
+   "code": "SAPS-WC-BARRYDALE",
+   "name": "Barrydale SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -33.902691,
+   "lng": 20.721139,
+   "osmId": "node/1133885177"
+  },
+  {
+   "code": "SAPS-WC-BELHAR",
+   "name": "Belhar SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.947001,
+   "lng": 18.648744,
+   "osmId": "node/822270905"
+  },
+  {
+   "code": "SAPS-WC-BELLVILLE",
+   "name": "Bellville SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.902056,
+   "lng": 18.622136,
+   "osmId": "way/452976254"
+  },
+  {
+   "code": "SAPS-WC-BELVILLE-SOUTH",
+   "name": "Belville South SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.915306,
+   "lng": 18.646563,
+   "osmId": "way/915532857"
+  },
+  {
+   "code": "SAPS-WC-BOTHASIG",
+   "name": "Bothasig SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.855148,
+   "lng": 18.54346,
+   "osmId": "way/288234000"
+  },
+  {
+   "code": "SAPS-WC-BOTRIVIER",
+   "name": "Botrivier SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.226623,
+   "lng": 19.205738,
+   "osmId": "way/184310629"
+  },
+  {
+   "code": "SAPS-WC-BRACKENFELL",
+   "name": "Brackenfell SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.871948,
+   "lng": 18.681573,
+   "osmId": "node/271735743"
+  },
+  {
+   "code": "SAPS-WC-BREDASDORP",
+   "name": "Bredasdorp SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.53656,
+   "lng": 20.04708,
+   "osmId": "node/1483524731"
+  },
+  {
+   "code": "SAPS-WC-CAMPS-BAY",
+   "name": "Camps Bay SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.95591,
+   "lng": 18.376682,
+   "osmId": "way/286863967"
+  },
+  {
+   "code": "SAPS-WC-CAPE-TOWN-AIRPORT",
+   "name": "Cape Town Airport SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.970314,
+   "lng": 18.596644,
+   "osmId": "node/287132477"
+  },
+  {
+   "code": "SAPS-WC-CLANWILLIAM",
+   "name": "Clanwilliam SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -32.176225,
+   "lng": 18.892491,
+   "osmId": "node/1928542238"
+  },
+  {
+   "code": "SAPS-WC-CLAREMONT",
+   "name": "Claremont SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.984295,
+   "lng": 18.472898,
+   "osmId": "way/286865852"
+  },
+  {
+   "code": "SAPS-WC-CLOETESVILLE",
+   "name": "Cloetesville SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.922519,
+   "lng": 18.855436,
+   "osmId": "way/1358526599"
+  },
+  {
+   "code": "SAPS-WC-CONVILLE",
+   "name": "Conville SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -33.983365,
+   "lng": 22.473182,
+   "osmId": "way/1564674885"
+  },
+  {
+   "code": "SAPS-WC-DARLING",
+   "name": "Darling SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -33.376129,
+   "lng": 18.381874,
+   "osmId": "node/582959083"
+  },
+  {
+   "code": "SAPS-WC-DELFT",
+   "name": "Delft SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.974922,
+   "lng": 18.641853,
+   "osmId": "way/1306367528"
+  },
+  {
+   "code": "SAPS-WC-DIEP-RIVER",
+   "name": "Diep River SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.031495,
+   "lng": 18.464847,
+   "osmId": "way/286865853"
+  },
+  {
+   "code": "SAPS-WC-DORINGBAAI",
+   "name": "Doringbaai SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -31.81422,
+   "lng": 18.237167,
+   "osmId": "way/1028437977"
+  },
+  {
+   "code": "SAPS-WC-DURBANVILLE",
+   "name": "Durbanville SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.833816,
+   "lng": 18.649663,
+   "osmId": "way/1447326116"
+  },
+  {
+   "code": "SAPS-WC-EERSTE-RIVER",
+   "name": "Eerste River SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.988231,
+   "lng": 18.718819,
+   "osmId": "way/742277666"
+  },
+  {
+   "code": "SAPS-WC-ELIM",
+   "name": "Elim SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.59278,
+   "lng": 19.758586,
+   "osmId": "node/1616779546"
+  },
+  {
+   "code": "SAPS-WC-ELSIES-RIVER",
+   "name": "Elsies River SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.924499,
+   "lng": 18.564501,
+   "osmId": "way/288235645"
+  },
+  {
+   "code": "SAPS-WC-FISH-HOEK",
+   "name": "Fish Hoek SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.132955,
+   "lng": 18.435005,
+   "osmId": "way/286866444"
+  },
+  {
+   "code": "SAPS-WC-FRANSCHHOEK",
+   "name": "Franschhoek SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.912327,
+   "lng": 19.121593,
+   "osmId": "way/1293275327"
+  },
+  {
+   "code": "SAPS-WC-GANSBAAI",
+   "name": "Gansbaai SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.578191,
+   "lng": 19.351403,
+   "osmId": "way/1534267698"
+  },
+  {
+   "code": "SAPS-WC-GENADENDAL",
+   "name": "Genadendal SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.045053,
+   "lng": 19.563126,
+   "osmId": "node/4818212922"
+  },
+  {
+   "code": "SAPS-WC-GOODWOOD",
+   "name": "Goodwood SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.908871,
+   "lng": 18.561878,
+   "osmId": "way/288235446"
+  },
+  {
+   "code": "SAPS-WC-GORDON-S-BAY",
+   "name": "Gordon's Bay SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.159111,
+   "lng": 18.869383,
+   "osmId": "way/1292364838"
+  },
+  {
+   "code": "SAPS-WC-GREYTON",
+   "name": "Greyton SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.047933,
+   "lng": 19.610681,
+   "osmId": "node/4818212821"
+  },
+  {
+   "code": "SAPS-WC-GUGULETU",
+   "name": "Guguletu SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.975164,
+   "lng": 18.563285,
+   "osmId": "node/822316766"
+  },
+  {
+   "code": "SAPS-WC-HARARE",
+   "name": "Harare SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.051821,
+   "lng": 18.66939,
+   "osmId": "way/370443540"
+  },
+  {
+   "code": "SAPS-WC-HERTBERTSDALE",
+   "name": "Hertbertsdale SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -34.018573,
+   "lng": 21.760245,
+   "osmId": "node/3623979152"
+  },
+  {
+   "code": "SAPS-WC-HOUT-BAY",
+   "name": "Hout Bay SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.030549,
+   "lng": 18.35678,
+   "osmId": "way/286863968"
+  },
+  {
+   "code": "SAPS-WC-KENSINGTON",
+   "name": "Kensington SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.909594,
+   "lng": 18.510521,
+   "osmId": "way/288231493"
+  },
+  {
+   "code": "SAPS-WC-KHAYELITSHA",
+   "name": "Khayelitsha SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.024301,
+   "lng": 18.665817,
+   "osmId": "way/379644004"
+  },
+  {
+   "code": "SAPS-WC-KIRSTENHOF",
+   "name": "Kirstenhof SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.072238,
+   "lng": 18.455171,
+   "osmId": "way/286865854"
+  },
+  {
+   "code": "SAPS-WC-KLAARSTROOM",
+   "name": "Klaarstroom SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC5",
+   "lat": -33.331531,
+   "lng": 22.536194,
+   "osmId": "way/1123617913"
+  },
+  {
+   "code": "SAPS-WC-KNYSNA",
+   "name": "Knysna SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -34.035976,
+   "lng": 23.051583,
+   "osmId": "node/712192929"
+  },
+  {
+   "code": "SAPS-WC-KRAAIFONTEIN",
+   "name": "Kraaifontein SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.856956,
+   "lng": 18.727098,
+   "osmId": "node/271734379"
+  },
+  {
+   "code": "SAPS-WC-KUILS-RIVER",
+   "name": "Kuils River SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.932274,
+   "lng": 18.682779,
+   "osmId": "node/535230857"
+  },
+  {
+   "code": "SAPS-WC-LANSDOWNE",
+   "name": "Lansdowne SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.990364,
+   "lng": 18.505101,
+   "osmId": "way/288233288"
+  },
+  {
+   "code": "SAPS-WC-LWANDLE",
+   "name": "Lwandle SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.115642,
+   "lng": 18.867339,
+   "osmId": "way/1204829924"
+  },
+  {
+   "code": "SAPS-WC-MACASSAR",
+   "name": "Macassar SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.061298,
+   "lng": 18.762596,
+   "osmId": "node/271738455"
+  },
+  {
+   "code": "SAPS-WC-MAITLAND",
+   "name": "Maitland SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.9237,
+   "lng": 18.483242,
+   "osmId": "way/288231864"
+  },
+  {
+   "code": "SAPS-WC-MALMESBURY",
+   "name": "Malmesbury SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -33.453391,
+   "lng": 18.729754,
+   "osmId": "way/288230021"
+  },
+  {
+   "code": "SAPS-WC-MAMRE-SATELLITE",
+   "name": "Mamre Satellite SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.510334,
+   "lng": 18.473927,
+   "osmId": "way/899805695"
+  },
+  {
+   "code": "SAPS-WC-MANENBERG",
+   "name": "Manenberg SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.971901,
+   "lng": 18.555736,
+   "osmId": "node/366212404"
+  },
+  {
+   "code": "SAPS-WC-MARITIME-PORT-OF-E",
+   "name": "Maritime Port Of Entry Control Centre (MPECC) SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.911436,
+   "lng": 18.425508,
+   "osmId": "way/422972190"
+  },
+  {
+   "code": "SAPS-WC-MCGREGOR",
+   "name": "McGregor SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.946312,
+   "lng": 19.829621,
+   "osmId": "node/1107845919"
+  },
+  {
+   "code": "SAPS-WC-MELKBOSSTRAND",
+   "name": "Melkbosstrand SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.699305,
+   "lng": 18.444369,
+   "osmId": "node/271727039"
+  },
+  {
+   "code": "SAPS-WC-MELKBOSSTRAND-2",
+   "name": "Melkbosstrand SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.727492,
+   "lng": 18.448501,
+   "osmId": "node/5911530845"
+  },
+  {
+   "code": "SAPS-WC-MERWEVILLE",
+   "name": "Merweville SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC5",
+   "lat": -32.662394,
+   "lng": 21.519335,
+   "osmId": "way/1317593793"
+  },
+  {
+   "code": "SAPS-WC-MILNERTON",
+   "name": "Milnerton SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.875901,
+   "lng": 18.501703,
+   "osmId": "way/475878758"
+  },
+  {
+   "code": "SAPS-WC-MITCHELL-S-PLAIN",
+   "name": "Mitchell's Plain SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.04783,
+   "lng": 18.623259,
+   "osmId": "node/1577085896"
+  },
+  {
+   "code": "SAPS-WC-MONTAGU",
+   "name": "Montagu SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.784495,
+   "lng": 20.129683,
+   "osmId": "way/893059859"
+  },
+  {
+   "code": "SAPS-WC-MOSSEL-BAY",
+   "name": "Mossel Bay SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -34.181188,
+   "lng": 22.140685,
+   "osmId": "node/509047248"
+  },
+  {
+   "code": "SAPS-WC-MOWBRAY",
+   "name": "Mowbray SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.950192,
+   "lng": 18.472154,
+   "osmId": "way/141284704"
+  },
+  {
+   "code": "SAPS-WC-MUIZENBERG",
+   "name": "Muizenberg SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.108796,
+   "lng": 18.466573,
+   "osmId": "way/286865855"
+  },
+  {
+   "code": "SAPS-WC-OCEAN-VIEW",
+   "name": "Ocean View SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.144197,
+   "lng": 18.346493,
+   "osmId": "way/286866445"
+  },
+  {
+   "code": "SAPS-WC-OFFICE",
+   "name": "Police Station SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -34.377625,
+   "lng": 21.411697,
+   "osmId": "way/789160628"
+  },
+  {
+   "code": "SAPS-WC-OFFICE-2",
+   "name": "Police Station SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC5",
+   "lat": -31.964648,
+   "lng": 23.761405,
+   "osmId": "node/3250676662"
+  },
+  {
+   "code": "SAPS-WC-PAARL-EAST",
+   "name": "Paarl East SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.711173,
+   "lng": 18.993937,
+   "osmId": "way/382065317"
+  },
+  {
+   "code": "SAPS-WC-PAROW",
+   "name": "Parow SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.904811,
+   "lng": 18.59554,
+   "osmId": "way/1171237921"
+  },
+  {
+   "code": "SAPS-WC-PHILADELPHIA",
+   "name": "Philadelphia SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.665731,
+   "lng": 18.582186,
+   "osmId": "way/1567539320"
+  },
+  {
+   "code": "SAPS-WC-PHILIPPI-EAST",
+   "name": "Philippi East SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.010432,
+   "lng": 18.606888,
+   "osmId": "node/9032721699"
+  },
+  {
+   "code": "SAPS-WC-PIKETBERG",
+   "name": "Piketberg SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -32.906107,
+   "lng": 18.75472,
+   "osmId": "node/14300448097"
+  },
+  {
+   "code": "SAPS-WC-PINELANDS",
+   "name": "Pinelands SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.927054,
+   "lng": 18.500355,
+   "osmId": "way/789253255"
+  },
+  {
+   "code": "SAPS-WC-PORT-OF-ENTRY",
+   "name": "Port Of Entry SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.920322,
+   "lng": 18.441435,
+   "osmId": "way/422989436"
+  },
+  {
+   "code": "SAPS-WC-PORTERVILLE",
+   "name": "Porterville SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -33.011631,
+   "lng": 18.992976,
+   "osmId": "node/12040098358"
+  },
+  {
+   "code": "SAPS-WC-PRINCE-ALBERT",
+   "name": "Prince Albert SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC5",
+   "lat": -33.219328,
+   "lng": 22.028411,
+   "osmId": "node/7150357558"
+  },
+  {
+   "code": "SAPS-WC-RAVENSMEAD",
+   "name": "Ravensmead SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.922358,
+   "lng": 18.597304,
+   "osmId": "way/1128344229"
+  },
+  {
+   "code": "SAPS-WC-REGION-OFFICE",
+   "name": "Police Region Office SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -33.948271,
+   "lng": 22.452439,
+   "osmId": "way/275137478"
+  },
+  {
+   "code": "SAPS-WC-RETREAT-RAILWAY",
+   "name": "Retreat Railway SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.059132,
+   "lng": 18.462528,
+   "osmId": "way/702941977"
+  },
+  {
+   "code": "SAPS-WC-RIEBEEK-KASTEEL",
+   "name": "Riebeek Kasteel SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -33.350899,
+   "lng": 18.872615,
+   "osmId": "node/965084759"
+  },
+  {
+   "code": "SAPS-WC-RIVIERSONDEREND",
+   "name": "Riviersonderend SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.15112,
+   "lng": 19.920405,
+   "osmId": "node/13688506101"
+  },
+  {
+   "code": "SAPS-WC-ROBERTSON",
+   "name": "Robertson SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.805097,
+   "lng": 19.875186,
+   "osmId": "way/1510730230"
+  },
+  {
+   "code": "SAPS-WC-RONDEBOSCH",
+   "name": "Rondebosch SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.962616,
+   "lng": 18.468569,
+   "osmId": "way/213485916"
+  },
+  {
+   "code": "SAPS-WC-S-A-GEORGE",
+   "name": "S.A. Police George SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -33.959281,
+   "lng": 22.4582,
+   "osmId": "way/646912488"
+  },
+  {
+   "code": "SAPS-WC-SALDANHA",
+   "name": "Saldanha SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -33.009397,
+   "lng": 17.93968,
+   "osmId": "way/396734911"
+  },
+  {
+   "code": "SAPS-WC-SAMORA-MACHEL",
+   "name": "Samora Machel SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.017517,
+   "lng": 18.572827,
+   "osmId": "way/744435782"
+  },
+  {
+   "code": "SAPS-WC-SAPD-SWELLENDAM",
+   "name": "SAPD Swellendam SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.020648,
+   "lng": 20.444848,
+   "osmId": "way/194663063"
+  },
+  {
+   "code": "SAPS-WC-SEA-POINT",
+   "name": "Sea Point SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.905535,
+   "lng": 18.399527,
+   "osmId": "way/134571965"
+  },
+  {
+   "code": "SAPS-WC-SEDGEFIELD",
+   "name": "Sedgefield SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -34.019981,
+   "lng": 22.804707,
+   "osmId": "node/7615361367"
+  },
+  {
+   "code": "SAPS-WC-SIMON-S-TOWN",
+   "name": "Simon's Town SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.193329,
+   "lng": 18.436502,
+   "osmId": "way/286866446"
+  },
+  {
+   "code": "SAPS-WC-SIR-LOWRY-S-PASS-S",
+   "name": "Sir Lowry's Pass Satellite SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.118225,
+   "lng": 18.910529,
+   "osmId": "way/102621321"
+  },
+  {
+   "code": "SAPS-WC-SOMERSET-WEST",
+   "name": "Somerset West SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.076744,
+   "lng": 18.844674,
+   "osmId": "way/100807228"
+  },
+  {
+   "code": "SAPS-WC-STEENBERG",
+   "name": "Steenberg SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.065367,
+   "lng": 18.476177,
+   "osmId": "way/286865856"
+  },
+  {
+   "code": "SAPS-WC-STELLENBOSCH",
+   "name": "Stellenbosch SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.935604,
+   "lng": 18.856034,
+   "osmId": "way/854500228"
+  },
+  {
+   "code": "SAPS-WC-STOCK-THEFT-UNIT-S",
+   "name": "Stock Theft Unit - Swellendam SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.018576,
+   "lng": 20.446438,
+   "osmId": "way/195211417"
+  },
+  {
+   "code": "SAPS-WC-STRAND",
+   "name": "Strand SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.115927,
+   "lng": 18.832627,
+   "osmId": "way/785795813"
+  },
+  {
+   "code": "SAPS-WC-STRANDFONTEIN",
+   "name": "Strandfontein SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.071915,
+   "lng": 18.576799,
+   "osmId": "node/1194161625"
+  },
+  {
+   "code": "SAPS-WC-STRUISBAAI",
+   "name": "Struisbaai SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC3",
+   "lat": -34.8007,
+   "lng": 20.050964,
+   "osmId": "node/1819170878"
+  },
+  {
+   "code": "SAPS-WC-TABLE-BAY-HARBOUR",
+   "name": "Table Bay Harbour SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.909981,
+   "lng": 18.424607,
+   "osmId": "way/286863969"
+  },
+  {
+   "code": "SAPS-WC-TABLE-VIEW",
+   "name": "Table View SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.826418,
+   "lng": 18.489048,
+   "osmId": "way/24720085"
+  },
+  {
+   "code": "SAPS-WC-THEMBALETHU",
+   "name": "Thembalethu SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -34.003408,
+   "lng": 22.485285,
+   "osmId": "way/1563497974"
+  },
+  {
+   "code": "SAPS-WC-TOUWSRIVIER",
+   "name": "Touwsrivier SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.339121,
+   "lng": 20.031893,
+   "osmId": "way/1317572431"
+  },
+  {
+   "code": "SAPS-WC-TULBAGH",
+   "name": "Tulbagh SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.285074,
+   "lng": 19.140072,
+   "osmId": "node/616726427"
+  },
+  {
+   "code": "SAPS-WC-VELDDRIF",
+   "name": "Velddrif SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -32.771006,
+   "lng": 18.156392,
+   "osmId": "node/3398374743"
+  },
+  {
+   "code": "SAPS-WC-VREDENDAL",
+   "name": "Vredendal SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC1",
+   "lat": -31.661245,
+   "lng": 18.510346,
+   "osmId": "node/4492225527"
+  },
+  {
+   "code": "SAPS-WC-WOODSTOCK",
+   "name": "Woodstock SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -33.928956,
+   "lng": 18.448179,
+   "osmId": "way/286863970"
+  },
+  {
+   "code": "SAPS-WC-WORCESTER-DEPARTEM",
+   "name": "Worcester Police Departement SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC2",
+   "lat": -33.645554,
+   "lng": 19.44359,
+   "osmId": "way/486549560"
+  },
+  {
+   "code": "SAPS-WC-WYNBERG",
+   "name": "Wynberg SAPS",
+   "type": "Saps",
+   "districtCode": "WC-CPT",
+   "lat": -34.004146,
+   "lng": 18.464796,
+   "osmId": "way/286865858"
+  },
+  {
+   "code": "SAPS-WC-ZOAR",
+   "name": "Zoar SAPS",
+   "type": "Saps",
+   "districtCode": "WC-DC4",
+   "lat": -33.496222,
+   "lng": 21.448413,
+   "osmId": "node/652448033"
+  }
+ ],
+ "retiredCodes": [
+  "SAPS-KZN-165-PRINCE-ST-SOUT",
+  "SAPS-LM-SOUTH-AFRICAN-POLI"
+ ]
+}

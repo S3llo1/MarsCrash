@@ -715,6 +715,16 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<bool>("RequiresOfficerVerification")
                         .HasColumnType("bit");
 
+                    b.Property<string>("ReturnReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset?>("ReturnedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ReviewRound")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -727,10 +737,22 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<DateTimeOffset?>("SubmittedAtUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<bool>("SubmittedByCitizen")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("SubmittedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTimeOffset?>("UpdatedAtUtc")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("VerifiedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("VerifiedByUserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -744,11 +766,50 @@ namespace MarsCrash.Persistence.Migrations
 
                     b.HasIndex("ReportedAtOfficeId");
 
+                    b.HasIndex("SubmittedByUserId");
+
                     b.HasIndex("Status", "ExpiresAtUtc");
+
+                    b.HasIndex("Status", "SubmittedByUserId");
 
                     b.HasIndex("ProvinceId", "DistrictId", "OccurredAtStationId", "Status");
 
                     b.ToTable("CrashReports");
+                });
+
+            modelBuilder.Entity("MarsCrash.Domain.CrashReports.CrashReportReviewNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CrashReportId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("ReviewerUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Round")
+                        .HasColumnType("int");
+
+                    b.Property<byte?>("Section")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewerUserId");
+
+                    b.HasIndex("CrashReportId", "Round");
+
+                    b.ToTable("ReviewNotes");
                 });
 
             modelBuilder.Entity("MarsCrash.Domain.CrashReports.CrashReportSectionProgress", b =>
@@ -1620,6 +1681,26 @@ namespace MarsCrash.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ReportedAtOfficeId")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("MarsCrash.Persistence.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("SubmittedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("MarsCrash.Domain.CrashReports.CrashReportReviewNote", b =>
+                {
+                    b.HasOne("MarsCrash.Domain.CrashReports.CrashReport", null)
+                        .WithMany("ReviewNotes")
+                        .HasForeignKey("CrashReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MarsCrash.Persistence.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MarsCrash.Domain.CrashReports.CrashReportSectionProgress", b =>
@@ -1813,6 +1894,8 @@ namespace MarsCrash.Persistence.Migrations
                     b.Navigation("OfficialReview");
 
                     b.Navigation("Persons");
+
+                    b.Navigation("ReviewNotes");
 
                     b.Navigation("SectionProgress");
 

@@ -16,6 +16,7 @@ public static partial class CrashReportResponseMapper
             .Select(s => new SectionStateResponse(s.SectionCode.ToString(), s.IsSaved, s.LastSavedAtUtc))
             .ToList();
         detail.Attachments = report.Attachments.OrderBy(a => a.CreatedAtUtc).Select(ToDto).ToList();
+        detail.SubmitBlockers = CrashReports.SubmitRules.Blockers(report);
         return detail;
     }
 
@@ -44,6 +45,7 @@ public static partial class CrashReportResponseMapper
 
     [MapperIgnoreTarget(nameof(CrashReportDetailResponse.SectionProgress))]
     [MapperIgnoreTarget(nameof(CrashReportDetailResponse.Attachments))]
+    [MapperIgnoreTarget(nameof(CrashReportDetailResponse.SubmitBlockers))]
     private static partial CrashReportDetailResponse ToDetailCore(CrashReport report);
 
     [MapperIgnoreSource(nameof(CrashVehicle.Occupants))]

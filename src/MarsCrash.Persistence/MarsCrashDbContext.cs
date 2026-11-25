@@ -40,6 +40,7 @@ public sealed class MarsCrashDbContext(DbContextOptions<MarsCrashDbContext> opti
     public DbSet<CrashWitness> CrashWitnesses => Set<CrashWitness>();
     public DbSet<CrashOfficialReview> CrashOfficialReviews => Set<CrashOfficialReview>();
     public DbSet<CrashReportAttachment> Attachments => Set<CrashReportAttachment>();
+    public DbSet<CrashReportReviewNote> ReviewNotes => Set<CrashReportReviewNote>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder builder)

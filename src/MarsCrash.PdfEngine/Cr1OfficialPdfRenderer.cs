@@ -16,9 +16,11 @@ public sealed class Cr1OfficialPdfRenderer : ICr1PdfRenderer
         string? stationName,
         byte[]? sketchImageBytes = null,
         bool isCertifiedCopy = false,
+        byte[]? inspectedSignature = null,
+        byte[]? completedSignature = null,
         CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
-        return Task.FromResult(Cr1PaperForm.Render(report, provinceCode, sketchImageBytes, certifiedCopy: isCertifiedCopy));
+        return Task.FromResult(Cr1PaperForm.Render(report, provinceCode, sketchImageBytes, inspectedSignature, completedSignature, isCertifiedCopy));
     }
 }

@@ -26,6 +26,7 @@ public sealed class CrashSectionService(
     IRepository<CrashLocation, Guid> locations,
     IRepository<CrashVehicle, Guid> vehicles,
     IRepository<CrashVehicleDamage, Guid> damages,
+    IRepository<CrashDangerousGoods, Guid> dangerousGoods,
     IRepository<CrashPerson, Guid> persons,
     IRepository<CrashEnvironment, Guid> environments,
     IRepository<CrashWeatherCondition, Guid> weather,
@@ -34,6 +35,7 @@ public sealed class CrashSectionService(
     IRepository<CrashOfficialReview, Guid> reviews,
     IRepository<StationTransfer, Guid> transfers,
     IAuditTrail audit,
+    IReportEventPublisher events,
     IUnitOfWork uow) : ICrashSectionService
 {
     // ───────────── A · Location ─────────────
@@ -87,7 +89,13 @@ public sealed class CrashSectionService(
 
                 if (dto.DangerousGoods is not null)
                 {
-                    vehicle.DangerousGoods ??= new CrashDangerousGoods { Id = Guid.NewGuid(), CrashVehicleId = vehicle.Id };
+                    if (vehicle.DangerousGoods is null)
+                    {
+                        // Registered as new explicitly: attached only through the navigation, EF took it for an
+                        // existing row (its id is already set) and the UPDATE failed with a concurrency error.
+                        vehicle.DangerousGoods = new CrashDangerousGoods { Id = Guid.NewGuid(), CrashVehicleId = vehicle.Id };
+                        await dangerousGoods.AddAsync(vehicle.DangerousGoods, ct);
+                    }
                     SectionRequestMapper.ApplyTo(dto.DangerousGoods, vehicle.DangerousGoods);
                 }
             }
@@ -235,32 +243,17 @@ public sealed class CrashSectionService(
         if (report.ReportedAtOfficeId is Guid from && report.OccurredAtStationId is Guid to && from != to)
             await transfers.AddAsync(new StationTransfer(Guid.NewGuid(), report.Id, from, to), ct);
 
-        await audit.RecordAsync(report.Id, userId, "Submitted", new { chocorEscalation = report.RequiresChocorEscalation }, ct: ct);
+        await audit.RecordAsync(report.Id, userId, report.ReviewRound > 1 ? "Resubmitted" : "Submitted", new { chocorEscalation = report.RequiresChocorEscalation, round = report.ReviewRound }, ct: ct);
         await uow.SaveChangesAsync(ct);
+        await events.PublishAsync(report, "Submitted", ct);
 
         return ServiceResult<CrashReportSubmittedResponse>.Ok(new CrashReportSubmittedResponse(
             report.Id, report.MarsId, report.Status.ToString(), report.SubmittedAtUtc,
             report.RequiresOfficerVerification, report.RequiresChocorEscalation));
     }
 
-    /// <summary>CR1 Rules 10 and 11.</summary>
-    public static List<string> MissingSections(CrashReport report)
-    {
-        var missing = new List<string>();
-        // Rule 10: pages 1 & 2 (A–D) are always required.
-        if (report.Location is null) missing.Add("Section A (Location)");
-        if (report.Vehicles.Count == 0) missing.Add("Section B (Vehicles)");
-        if (!report.Persons.Any(p => p.Role == PersonRole.Driver)) missing.Add("Section C (Driver)");
-        if (report.Environment is null) missing.Add("Section D (Environment)");
-
-        // Rule 11: injury, pedestrian or dangerous goods -> contributory factors required.
-        var injured = report.Persons.Any(p => p.InjurySeverityCode is "1" or "2" or "3");
-        var pedestrian = report.Persons.Any(p => p.Role is PersonRole.Pedestrian or PersonRole.Bicyclist);
-        var dangerousGoods = report.Vehicles.Any(v => v.DangerousGoods?.DangerousGoodsCarriedCode == "1");
-        if ((injured || pedestrian || dangerousGoods) && report.ContributoryFactors.Count == 0)
-            missing.Add("Section F (Contributory Factors required by CR1 Rule 11)");
-        return missing;
-    }
+    /// <summary>CR1 Rules 10 and 11 (see <see cref="SubmitRules"/>).</summary>
+    public static List<string> MissingSections(CrashReport report) => SubmitRules.MissingSections(report);
 
     /// <summary>
     /// Shared section pipeline: load + access/lock check, apply (returns an error message or null),
@@ -280,6 +273,7 @@ public sealed class CrashSectionService(
         report.MarkSectionSaved(section, userId);
         await audit.RecordAsync(report.Id, userId, $"Section{section}Saved", ct: ct);
         await uow.SaveChangesAsync(ct);
+        await events.PublishAsync(report, "SectionSaved", ct);
 
         return ServiceResult<SectionSavedResponse>.Ok(CrashReportResponseMapper.ToSectionSaved(report, section.ToString()));
     }

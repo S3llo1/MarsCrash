@@ -43,5 +43,5 @@ public sealed class ReportAccess(ICurrentUserContext user, IRepository<CrashRepo
     }
 
     public static bool IsLocked(CrashReportStatus status) =>
-        status is CrashReportStatus.Submitted or CrashReportStatus.Expired or CrashReportStatus.Cancelled;
+        status is CrashReportStatus.Submitted or CrashReportStatus.Verified or CrashReportStatus.Expired or CrashReportStatus.Cancelled;
 }

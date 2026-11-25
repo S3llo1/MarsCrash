@@ -31,6 +31,7 @@ public sealed class AdminService(
     IRepository<StationTransfer, Guid> transfers,
     IReadRepository<AuditLog, Guid> auditLogs,
     IAuditTrail audit,
+    IReportEventPublisher events,
     IUnitOfWork uow) : IAdminService
 {
     private const string FatalCode = "1";
@@ -109,6 +110,7 @@ public sealed class AdminService(
         report.ExtendOrReopenDraft(hours, user.UserId!.Value);
         await audit.RecordAsync(report.Id, user.UserId, "DraftExtended", new { hours }, ct: ct);
         await uow.SaveChangesAsync(ct);
+        await events.PublishAsync(report, "DraftExtended", ct);
 
         return ServiceResult<DraftExtendedResponse>.Ok(new(report.Id, report.MarsId, report.Status.ToString(), report.ExpiresAtUtc));
     }
@@ -142,6 +144,7 @@ public sealed class AdminService(
         await audit.RecordAsync(report.Id, user.UserId, "Rule29FatalUpdate",
             new { personId, previousSeverity = previous, reason = req.Reason.Trim() }, ct: ct);
         await uow.SaveChangesAsync(ct);
+        await events.PublishAsync(report, "FatalUpdated", ct);
 
         return ServiceResult<FatalUpdateResponse>.Ok(new(person.Id, person.Surname, person.InjurySeverityCode));
     }

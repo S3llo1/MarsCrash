@@ -11,9 +11,18 @@ public sealed record CreateCrashReportRequest(
     Guid? OccurredAtStationId,
     Guid? ReportedAtOfficeId,
     string? PaperBookBarcode,
-    Guid? ClientReportId = null);
+    Guid? ClientReportId = null,
+    Guid? SuggestedStationId = null);
 
 public sealed record CancelCrashReportRequest(string Reason);
+
+/// <summary>GET /api/crash-reports query. PageSize 15, 25 or 50 in the UI; the API accepts 1–100.</summary>
+/// <param name="Sort">created (default), updated, marsId or status.</param>
+/// <param name="Desc">Newest / Z first when true (default).</param>
+/// <param name="Mine">Only reports the user captured.</param>
+public sealed record CrashReportListQuery(
+    int Page = 1, int PageSize = 25, CrashReportStatus? Status = null, string? Search = null,
+    string? Sort = null, bool Desc = true, bool Mine = false);
 
 // ───────────── Responses ─────────────
 
@@ -29,6 +38,12 @@ public sealed record CrashReportListItemResponse(
     DateTimeOffset? ExpiresAtUtc,
     int SavedSections,
     int TotalSections);
+
+/// <summary>Counts per status across everything the user may see (unaffected by paging), for KPI tiles and tabs.</summary>
+public sealed record ReportCountsResponse(int All, int New, int Incomplete, int Submitted, int Expired, int Cancelled, int ExpiringWithin24h, int Returned = 0, int Verified = 0);
+
+/// <summary>One page of reports plus the counts. RowNumber is the position across all pages.</summary>
+public sealed record CrashReportPageResponse(IReadOnlyList<CrashReportListItemResponse> Items, int Page, int PageSize, int Total, ReportCountsResponse Counts);
 
 public sealed record SectionStateResponse(string Section, bool IsSaved, DateTimeOffset? LastSavedAtUtc);
 
@@ -52,6 +67,7 @@ public sealed record CrashReportSubmittedResponse(
 public sealed record SectionSavedResponse(string Section, string Status, DateTimeOffset? UpdatedAtUtc);
 
 public sealed record PdfFile(byte[] Content, string FileName);
+public sealed record CsvFile(byte[] Content, string FileName, int Rows);
 
 /// <summary>
 /// Full report for the capture screens. Property names match the entities the API used to return,
@@ -76,6 +92,16 @@ public sealed class CrashReportDetailResponse
     public string? CancelledReason { get; init; }
     public bool RequiresOfficerVerification { get; init; }
     public bool RequiresChocorEscalation { get; init; }
+
+    // Review: who submitted, which round, and what the reviewer asked to fix (all rounds).
+    public bool SubmittedByCitizen { get; init; }
+    public int ReviewRound { get; init; }
+    public DateTimeOffset? ReturnedAtUtc { get; init; }
+    public string? ReturnReason { get; init; }
+    public DateTimeOffset? VerifiedAtUtc { get; init; }
+    public bool IsReworkOverdue { get; init; }
+    public IReadOnlyList<ReviewNoteDto> ReviewNotes { get; init; } = [];
+
     public IReadOnlyList<SectionStateResponse> SectionProgress { get; set; } = [];
     public LocationDto? Location { get; init; }
     public EnvironmentDto? Environment { get; init; }
@@ -85,7 +111,15 @@ public sealed class CrashReportDetailResponse
     public IReadOnlyList<WitnessDto> Witnesses { get; init; } = [];
     public OfficialReviewDto? OfficialReview { get; init; }
     public IReadOnlyList<AttachmentDto> Attachments { get; set; } = [];
+
+    /// <summary>What still stops submission (CR1 Rules 10 and 11); empty when the report can be submitted.</summary>
+    public IReadOnlyList<SubmitBlockerResponse> SubmitBlockers { get; set; } = [];
 }
+
+/// <param name="Section">Section code to open (A–G).</param>
+/// <param name="Label">As returned in the MissingSections submit error.</param>
+/// <param name="Hint">What the officer has to do.</param>
+public sealed record SubmitBlockerResponse(string Section, string Label, string Hint);
 
 public sealed class LocationDto
 {

@@ -14,6 +14,26 @@ public static class AdminGovernanceEndpoints
             .WithTags("Admin & Law Enforcement Governance")
             .RequireAuthorization(p => p.RequireRole(Roles.Officials));
 
+        // 0. Report review (admins of the area): queue, officer filter, verify, return for rework
+        var review = admin.MapGroup("/review").RequireAuthorization(p => p.RequireRole(Roles.Admins));
+
+        review.MapGet("/reports", async ([AsParameters] ReviewQueueQuery query, IReviewService svc, CancellationToken ct) =>
+                Results.Ok(await svc.QueueAsync(query, ct)))
+            .Produces<ReviewQueueResponse>();
+
+        review.MapGet("/submitters", async (MarsCrash.Domain.Enums.CrashReportStatus? status, IReviewService svc, CancellationToken ct) =>
+                Results.Ok(await svc.SubmittersAsync(status ?? MarsCrash.Domain.Enums.CrashReportStatus.Submitted, ct)))
+            .Produces<IReadOnlyList<ReviewSubmitterResponse>>();
+
+        review.MapPost("/reports/{id:guid}/verify", async (Guid id, IReviewService svc, CancellationToken ct) =>
+                (await svc.VerifyAsync(id, ct)).ToHttpResult())
+            .Produces<ReviewDecisionResponse>();
+
+        review.MapPost("/reports/{id:guid}/return", async (Guid id, ReturnForReworkRequest req, IReviewService svc, CancellationToken ct) =>
+                (await svc.ReturnAsync(id, req, ct)).ToHttpResult())
+            .Validate<ReturnForReworkRequest>()
+            .Produces<ReviewDecisionResponse>();
+
         // 1. Moderate pending uploads
         admin.MapGet("/attachments/pending", async (IAdminService svc, CancellationToken ct) =>
                 Results.Ok(await svc.PendingAttachmentsAsync(ct)))
@@ -58,6 +78,28 @@ public static class AdminGovernanceEndpoints
 
         users.MapPost("/{userId:guid}/assign-office", async (Guid userId, AssignUserOfficeRequest req, IUserAdminService svc, CancellationToken ct) =>
                 (await svc.AssignOfficeAsync(userId, req, ct)).ToHttpResult())
+            .Validate<AssignUserOfficeRequest>()
             .Produces<OfficeAssignedResponse>();
+
+        // 7. SAPS stations and metro police / traffic offices (DistrictAdmin: own province; NationalAdmin: all)
+        var offices = admin.MapGroup("/offices").RequireAuthorization(p => p.RequireRole(Roles.Admins));
+
+        offices.MapGet("/", async ([AsParameters] AdminOfficeQuery query, IOfficeAdminService svc, CancellationToken ct) =>
+                Results.Ok(await svc.ListAsync(query, ct)))
+            .Produces<PagedResponse<AdminOfficeResponse>>();
+
+        offices.MapPost("/", async (SaveOfficeRequest req, IOfficeAdminService svc, CancellationToken ct) =>
+                (await svc.CreateAsync(req, ct)).ToHttpResult(o => $"/api/admin/offices/{o.Id}"))
+            .Validate<SaveOfficeRequest>()
+            .Produces<AdminOfficeResponse>(StatusCodes.Status201Created);
+
+        offices.MapPut("/{id:guid}", async (Guid id, SaveOfficeRequest req, IOfficeAdminService svc, CancellationToken ct) =>
+                (await svc.UpdateAsync(id, req, ct)).ToHttpResult())
+            .Validate<SaveOfficeRequest>()
+            .Produces<AdminOfficeResponse>();
+
+        offices.MapPost("/{id:guid}/active", async (Guid id, SetOfficeActiveRequest req, IOfficeAdminService svc, CancellationToken ct) =>
+                (await svc.SetActiveAsync(id, req.IsActive, ct)).ToHttpResult())
+            .Produces<AdminOfficeResponse>();
     }
 }

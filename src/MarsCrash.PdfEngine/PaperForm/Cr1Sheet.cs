@@ -173,20 +173,26 @@ public sealed class Cr1Sheet(XGraphics g)
     public void WriteInBlocks(double row, double col, int count, string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return;
-        var text = value.Trim().ToUpperInvariant();
+        var text = string.Join(' ', value.Trim().ToUpperInvariant().Split((char[])[' ', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries));
         var cy = Y(row) + RowH / 2;
-        if (text.Length <= count)
-        {
-            for (var i = 0; i < text.Length; i++)
-                Text(X(col + i) + CellW / 2, cy, text[i].ToString(), 8.4, color: Fill, align: XStringAlignment.Center, narrow: false);
-            return;
-        }
 
-        var size = 8.0;
-        var avail = count * CellW - 1.0;
-        while (size > 4.5 && TextWidth(text, size) > avail) size -= 0.25;
-        Text(X(col) + 0.5, cy, text, size, color: Fill);
+        // Strictly one character per block, as the form asks. What does not fit is continued on the additional page.
+        var shown = Math.Min(text.Length, count);
+        for (var i = 0; i < shown; i++)
+            Text(X(col + i) + CellW / 2, cy, text[i].ToString(), 8.4, color: Fill, align: XStringAlignment.Center, narrow: false);
+
+        if (text.Length > count)
+        {
+            Text(X(col + count) - 0.15, Y(row) + 0.9, "*", 6.5, bold: true, color: Fill, align: XStringAlignment.Far, narrow: false);
+            Overflow?.Add($"{PageLabel}: \"{text[..count].TrimEnd()}…\"  in full:  {text}");
+        }
     }
+
+    /// <summary>Where this page sits (e.g. "Page 1" or "Form 2, page 3"), used in overflow notes.</summary>
+    public string PageLabel { get; init; } = "";
+
+    /// <summary>Values longer than their blocks, collected for the additional page (shared by every page of the PDF).</summary>
+    public List<string>? Overflow { get; init; }
 
     /// <summary>Tick block: a white block that shows an X when <paramref name="on"/>.</summary>
     public void Tick(double row, double col, bool on)

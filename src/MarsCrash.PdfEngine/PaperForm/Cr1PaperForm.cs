@@ -54,6 +54,8 @@ public static class Cr1PaperForm
         doc.Info.Creator = "MarsCrash";
 
         string? overflow = null;
+        var tooLong = new List<string>();
+        Cr1Sheet Sheet(XGraphics gfx, int form, int page) => new(gfx) { Overflow = tooLong, PageLabel = forms > 1 ? $"Form {form + 1}, page {page}" : $"Page {page}" };
         try
         {
             for (var f = 0; f < forms; f++)
@@ -67,7 +69,7 @@ public static class Cr1PaperForm
                 // Page 1
                 using (var gfx = XGraphics.FromPdfPage(NewPage(doc)))
                 {
-                    var sheet = new Cr1Sheet(gfx);
+                    var sheet = Sheet(gfx, f, 1);
                     Cr1Page1.Draw(sheet, report, provinceCode, f + 1, forms, dA, dB, vA, vB, rtmc, dot);
                     sheet.Barcode(106.7, Cr1Sheet.Y(59) + 5.5, 6.4, 42.7, barcode);
                     if (f == 0) Marks(sheet, report, certifiedCopy);
@@ -76,20 +78,20 @@ public static class Cr1PaperForm
                 // Page 2 (the sketch and description belong to the report, so they print on the first form)
                 using (var gfx = XGraphics.FromPdfPage(NewPage(doc)))
                 {
-                    var spill = Cr1Page2.Draw(new Cr1Sheet(gfx), report, [vA, vB], Picto, f == 0 ? sketch : null);
+                    var spill = Cr1Page2.Draw(Sheet(gfx, f, 2), report, [vA, vB], Picto, f == 0 ? sketch : null);
                     if (f == 0) overflow = spill;
                 }
 
                 // Page 3
                 using (var gfx = XGraphics.FromPdfPage(NewPage(doc)))
-                    Cr1Page3.Draw(new Cr1Sheet(gfx), report,
+                    Cr1Page3.Draw(Sheet(gfx, f, 3), report,
                         injured.Skip(f * Cr1Page3.InjuredPerPage).Take(Cr1Page3.InjuredPerPage).ToList(),
                         uninjured.Skip(f * Cr1Page3.UninjuredPerPage).Take(Cr1Page3.UninjuredPerPage).ToList());
 
                 // Page 4
                 using (var gfx = XGraphics.FromPdfPage(NewPage(doc)))
                 {
-                    var sheet = new Cr1Sheet(gfx);
+                    var sheet = Sheet(gfx, f, 4);
                     Cr1Page4.Draw(sheet, report, new Cr1Page4.Sheet(
                         pedestrians.ElementAtOrDefault(f), dgVehicles.ElementAtOrDefault(f),
                         vehicles.ElementAtOrDefault(f * 2), vehicles.ElementAtOrDefault(f * 2 + 1),
@@ -99,11 +101,10 @@ public static class Cr1PaperForm
                 }
             }
 
-            if (overflow is not null)
-            {
-                using var gfx = XGraphics.FromPdfPage(NewPage(doc));
-                Cr1Continuation.Draw(new Cr1Sheet(gfx), report, "BRIEF DESCRIPTION OF CRASH (continued from page 2)", overflow);
-            }
+            var sections = new List<(string, IReadOnlyList<string>)>();
+            if (overflow is not null) sections.Add(("BRIEF DESCRIPTION OF CRASH (continued from page 2)", [overflow]));
+            if (tooLong.Count > 0) sections.Add(("ENTRIES CONTINUED (marked * on the form: one character per block, the rest continues here)", tooLong));
+            if (sections.Count > 0) Cr1Continuation.Draw(doc, NewPage, report, sections);
         }
         finally
         {

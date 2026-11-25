@@ -25,11 +25,16 @@ public sealed class AttachmentService(
     IRepository<CrashReportAttachment, Guid> attachments,
     IFileStorageService storage,
     IAuditTrail audit,
+    IReportEventPublisher events,
     IUnitOfWork uow) : IAttachmentService
 {
     public async Task<ServiceResult<AttachmentUploadedResponse>> UploadAsync(
         Guid reportId, AttachmentUpload upload, AttachmentCategory category, Guid? vehicleId, Guid? personId, CancellationToken ct)
     {
+        // Page 4 signatures belong to the law-enforcement officials who inspect and complete the form.
+        if (category is AttachmentCategory.InspectedBySignature or AttachmentCategory.CompletedBySignature && !access.IsOfficial)
+            return ServiceResult<AttachmentUploadedResponse>.Forbidden("Only SAPS / MMT officials can sign the official-use block.");
+
         // Citizens can't add files to finished reports; officials still can.
         var loaded = await access.LoadAsync(reportId, track: false, requireEditable: !access.IsOfficial, ct);
         if (!loaded.IsSuccess) return loaded.As<AttachmentUploadedResponse>();
@@ -70,6 +75,7 @@ public sealed class AttachmentService(
         await attachments.AddAsync(attachment, ct);
         await audit.RecordAsync(report.Id, userId, "AttachmentUploaded", new { category = category.ToString(), sha256 }, ct: ct);
         await uow.SaveChangesAsync(ct);
+        await events.PublishAsync(report, "AttachmentUploaded", ct);
 
         return ServiceResult<AttachmentUploadedResponse>.Created(ToResponse(attachment));
     }
