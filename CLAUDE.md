@@ -14,7 +14,9 @@ Read it before changing any section screen, mapping or PDF field.
 
 ## Conventions
 - API: thin endpoints -> services returning `ServiceResult<T>` -> `ToHttpResult()`; contracts in `Application/Contracts`; Mapperly mappers; built-in DI via `AddApplication()`; EF Core migrations.
-- Web: HTTP only in `core/services`; URLs from `environment.apiUrl`; `@if`/`@for`; signals + OnPush; no inline styles; icons are Phosphor (`ph ph-<name>`), never hand-drawn SVG.
+- Web: HTTP only in `core/api`; URLs from `environment.apiUrl`; `@if`/`@for`; signals + OnPush; no inline styles; icons are Phosphor (`ph ph-<name>`), never hand-drawn SVG.
+- Web structure (`src/app`): `core/` app-wide singletons (`api`, `auth`, `models`, `ui`) — never imports from `features`; `shared/` reusable UI (`components`, `layout`, `styles`); `features/<feature>/<page>/` one folder per screen (component + facade), state in `features/<feature>/data-access`. Kebab-case folders. Import across areas with `@core/…`, `@shared/…`, `@features/…`, `@env/…`; relative only inside a feature.
+- Web design system: tokens in `src/styles.scss` (`--ui-*`, `--font-sans`, `--font-mono`; benchmark = admin workspace). Dropdowns show names only, never codes ("Limpopo", not "1. Limpopo").
 - Mobile: every write goes through the sync outbox.
 - One branch and PR per Open work item.
 

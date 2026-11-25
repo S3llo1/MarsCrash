@@ -46,7 +46,7 @@ Four items block a first release: uncommitted work, web sections C/E/G losing da
 | 7 | Analytics: confirm national count, aggregate in SQL | API | Showed 0; loads every report into memory | P2 — before release | Not started |
 | 8 | Seeder creates first NationalAdmin from config | API | New environments need manual SQL today | P2 — before release | Not started |
 | 9 | Smoke test against the real database + service unit tests | QA | Refactor only compiled against stand-ins | P2 — before release | Not started |
-| 10 | Move auth and lookup logic into services | API | Last fat endpoints | P2 — before release | Not started |
+| 10 | Move auth and lookup logic into services | API | Last fat endpoints | P2 — before release | Done |
 | 11 | DTOs for transfers and audit logs | API | Still return raw entities | P3 — later | Not started |
 | 12 | Endpoint to demote a user to Citizen | API / Web | Role picker leaves Citizen out on purpose | P3 — later | Not started |
 | 13 | Rule 29 data for the command centre | API / Web | Card left off: list has no injury data | P3 — later | Not started |
