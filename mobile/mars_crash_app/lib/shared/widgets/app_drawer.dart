@@ -9,7 +9,6 @@ import '../../features/scan/disc_info.dart';
 import '../../features/sync/sync_controller.dart';
 import '../format.dart';
 
-/// Profile-first side drawer: identity card on top, grouped menus, sign out at the bottom.
 class AppDrawer extends ConsumerStatefulWidget {
   const AppDrawer({super.key});
 
@@ -513,7 +512,6 @@ class _SignOutSheet extends StatelessWidget {
   }
 }
 
-/// "National scope", "Station scope"… from /api/auth/me. Null for citizens.
 final meScopeProvider = FutureProvider.autoDispose<String?>((ref) async {
   final me = await ref.watch(authRepositoryProvider).me();
   final level = me['scopeLevel'] as String?;

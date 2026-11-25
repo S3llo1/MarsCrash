@@ -17,8 +17,10 @@ class ReportsRepository {
   Future<List<CrashReportSummary>> list() async {
     List<dynamic> raw;
     try {
-      final res = await _dio.get('/api/crash-reports');
-      raw = res.data as List;
+      // Paged API: the phone keeps the newest 50 (pageSize 15, 25 or 50 is what the web offers).
+      final res = await _dio.get('/api/crash-reports', queryParameters: {'page': 1, 'pageSize': 50});
+      final data = res.data;
+      raw = data is Map ? (data['items'] as List? ?? const []) : data as List;
       await _store.put('reports.list', raw);
     } catch (e) {
       final err = ApiException.from(e);
@@ -37,6 +39,7 @@ class ReportsRepository {
     required int provinceId,
     String? districtId,
     String? stationId,
+    String? suggestedStationId,
     String? paperBookBarcode,
   }) async {
     final id = newGuid();
@@ -65,6 +68,7 @@ class ReportsRepository {
         'districtId': districtId,
         'occurredAtStationId': stationId,
         'reportedAtOfficeId': stationId,
+        'suggestedStationId': suggestedStationId,
         'paperBookBarcode': book,
       },
     ));

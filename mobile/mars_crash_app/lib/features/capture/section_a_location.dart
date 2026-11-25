@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
+import '../../shared/widgets/location_map.dart';
+import '../jurisdictions/jurisdiction_repository.dart';
 import '../../core/theme.dart';
 import '../sync/sync_controller.dart';
 import 'capture_models.dart';
@@ -65,7 +68,39 @@ class _SectionALocationState extends ConsumerState<SectionALocation> {
     _compassDir = v('compassDirection');
   }
 
-  void _set(String key, String value) => f[key] = value;
+  void _set(String key, String value) {
+    f[key] = value;
+    if (key == 'gpsX' || key == 'gpsY') setState(() {}); // keep the map pin on the typed co-ordinates
+  }
+
+  /// The pin from the GPS fields (X = longitude, Y = latitude), or null while either is blank or out of range.
+  LatLng? get _pin {
+    final lng = double.tryParse(f['gpsX']!), lat = double.tryParse(f['gpsY']!);
+    if (lat == null || lng == null || lat.abs() > 90 || lng.abs() > 180) return null;
+    return LatLng(lat, lng);
+  }
+
+  /// Up to 8 stations within 25 km of the pin, from the cached national list (works offline).
+  List<MapPlace> _nearbyStations() {
+    final pin = _pin;
+    final offices = ref.watch(officeDirectoryProvider).value;
+    if (pin == null || offices == null) return const [];
+    final near = [
+      for (final o in offices)
+        if (o.lat != null && o.lng != null) o.withDistance(haversineKm(pin.latitude, pin.longitude, o.lat!, o.lng!)),
+    ]..removeWhere((o) => o.distanceKm! > 25);
+    near.sort((a, b) => a.distanceKm!.compareTo(b.distanceKm!));
+    return [
+      for (final o in near.take(8))
+        MapPlace(point: LatLng(o.lat!, o.lng!), label: '${o.name} · ${o.distanceKm!.toStringAsFixed(1)} km', secondary: !o.isSaps),
+    ];
+  }
+
+  void _pickOnMap(LatLng p) => setState(() {
+        f['gpsX'] = p.longitude.toStringAsFixed(6);
+        f['gpsY'] = p.latitude.toStringAsFixed(6);
+        _rev++;
+      });
 
   Future<void> _pickDate() async {
     final d = await showDatePicker(
@@ -262,6 +297,7 @@ class _SectionALocationState extends ConsumerState<SectionALocation> {
               ),
             ],
           ),
+          LocationMap(point: _pin, onPick: editable ? _pickOnMap : null, places: _nearbyStations()),
         ]),
         if (_builtUp != false)
           FormCard(title: 'Town / city', children: [

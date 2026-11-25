@@ -10,6 +10,7 @@ import 'section_a_location.dart';
 import 'section_b_vehicles.dart';
 import 'section_d_environment.dart';
 import 'section_f_factors.dart';
+import 'section_g_official.dart';
 import 'section_persons.dart';
 
 const _sections = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
@@ -82,6 +83,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       'E' => SectionPersons(key: ValueKey('$id-E'), report: report, readOnly: widget.readOnly, pedestrians: true, onSaved: () => next('F')),
       'D' => SectionDEnvironment(key: ValueKey('$id-D'), report: report, readOnly: widget.readOnly, onSaved: () => next('E')),
       'F' => SectionFFactors(key: ValueKey('$id-F'), report: report, readOnly: widget.readOnly, onSaved: () => next('G')),
+      'G' => SectionGOfficial(key: ValueKey('$id-G'), report: report, readOnly: widget.readOnly, onSubmitted: () => context.pop()),
       _ => _ComingNext(section: section),
     };
   }

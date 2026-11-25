@@ -45,3 +45,34 @@ class AuthSession {
         user: AuthUser.fromJson(j['user'] as Map<String, dynamic>),
       );
 }
+
+/// Step 1 of sign-in: the password was right and a one-time PIN was sent. No session exists yet.
+class LoginChallenge {
+  const LoginChallenge({
+    required this.challengeId,
+    required this.channel,
+    required this.destination,
+    required this.expiresAt,
+    required this.resendAfterSeconds,
+    required this.canUseSms,
+  });
+
+  final String challengeId;
+  final String channel; // Email | Sms
+  final String destination; // masked, e.g. a•••n@example.org
+  final DateTime expiresAt;
+  final int resendAfterSeconds;
+  final bool canUseSms;
+
+  bool get bySms => channel.toLowerCase() == 'sms';
+
+  factory LoginChallenge.fromJson(Map<String, dynamic> j) => LoginChallenge(
+        challengeId: j['challengeId'].toString(),
+        channel: j['channel']?.toString() ?? 'Email',
+        destination: j['destination'] as String? ?? '',
+        expiresAt: DateTime.tryParse(j['expiresAtUtc']?.toString() ?? '')?.toLocal() ??
+            DateTime.now().add(const Duration(minutes: 10)),
+        resendAfterSeconds: (j['resendAfterSeconds'] as num?)?.toInt() ?? 30,
+        canUseSms: j['canUseSms'] as bool? ?? false,
+      );
+}
