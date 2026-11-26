@@ -39,19 +39,21 @@ builder.Services.AddPersistence(builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// CORS origins come from configuration (Cors:Origins). In Azure: app setting Cors__Origins=https://<web-host>
-// (comma-separated for several). Development falls back to ng serve; production with none set allows no origin.
+// CORS origins come from configuration section "Cors:Origins" (string array), e.g. appsettings
+// "Cors": { "Origins": [ "https://<web-host>" ] } or Azure app settings Cors__Origins__0=https://<web-host>.
+// A single comma-separated value (Cors__Origins=https://a,https://b) is accepted too.
+// Missing or empty: falls back to ng serve (http://localhost:4200).
 var corsOrigins = (builder.Configuration.GetSection("Cors:Origins").Get<string[]>()
                    ?? builder.Configuration["Cors:Origins"]?.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                    ?? [])
     .Select(o => o.Trim().TrimEnd('/'))
     .Where(o => o.Length > 0)
     .ToArray();
-if (corsOrigins.Length == 0 && builder.Environment.IsDevelopment()) corsOrigins = ["http://localhost:4200"];
+if (corsOrigins.Length == 0) corsOrigins = ["http://localhost:4200"];
 
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("Web", policy =>
+    options.AddPolicy("AngularDev", policy =>
         policy.WithOrigins(corsOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod());
@@ -114,9 +116,7 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
-if (corsOrigins.Length == 0)
-    app.Logger.LogWarning("No CORS origins configured (Cors:Origins): browsers on other hosts cannot call this API.");
-app.UseCors("Web");
+app.UseCors("AngularDev");
 app.UseAuthentication();
 app.UseAuthorization();
 
