@@ -4,6 +4,7 @@ import { DialogService } from '@core/ui/dialog.service';
 import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
 import { toInt, splitDate, joinDate, joinLines, splitLines } from '../form-values';
 import { CodeOption, ID_TYPES } from '../cr1-options';
+import { FormIssue, validatePersons, validateSectionA, validateSectionB, validateSectionF, validateSectionG } from '@core/validation/cr1-validators';
 
 export type PersonRole = 'Driver' | 'Passenger';
 
@@ -213,6 +214,16 @@ export class SectionCPersonsFacade {
   }
 
   async save(): Promise<void> {
+    const issues = validatePersons(
+      this.persons().map(p => ({
+        partyCode: p.partyCode, idType: p.idType, idNumber: p.idNumber ?? '', age: p.age ?? '',
+        ...(p.role === 'Driver'
+          ? { licenceIssueDay: p.licenceIssueDay ?? '', licenceIssueMonth: p.licenceIssueMonth ?? '', licenceIssueYear: p.licenceIssueYear ?? '' }
+          : {}),
+      })),
+      p => `Person ${p.partyCode}`);
+    this.store.setIssues('C', issues);
+    if (issues.length) return;
     await this.store.saveSection('C', {
       persons: this.persons().map(p => {
         const isDriver = p.role === 'Driver';

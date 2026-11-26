@@ -363,6 +363,7 @@
     </div>
   }
 
+  <app-form-issues [issues]="facade.store.issuesFor('C')" />
   <footer class="cr1-actions">
     <button type="button" class="btn-save" [disabled]="facade.store.isLocked() || facade.store.savingSection() === 'C'" (click)="facade.save()">
       {{ facade.store.savingSection() === 'C' ? 'Saving...' : 'Save Section C' }}

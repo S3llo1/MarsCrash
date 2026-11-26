@@ -5,6 +5,7 @@ import { CrashReportStore } from '@features/crash-reports/data-access/crash-repo
 import { SectionCode } from '@core/models/mars-crash.models';
 import { CrashReportContainerFacade } from '../../crash-report-container.facade';
 import { joinDate } from '../form-values';
+import { FormIssue, validatePersons, validateSectionA, validateSectionB, validateSectionF, validateSectionG } from '@core/validation/cr1-validators';
 
 export interface OfficialFormModel {
   // Office in which area the crash occurred
@@ -175,6 +176,9 @@ export class SectionGOfficialFacade {
 
   /** Signatures are uploaded first (as attachments, like the accident sketch), then the official fields. */
   async saveOfficial(signatures: Partial<Record<SignatureCategory, Blob | null>>): Promise<void> {
+    const issues = validateSectionG(this.form());
+    this.store.setIssues('G', issues);
+    if (issues.length) return; // nothing is uploaded or saved until the dates and time are valid
     this.savingOfficial.set(true);
     // Read the form before uploading: each signature upload reloads the report, which used to reset these
     // fields to the last saved (empty) values, so the save stored blanks.

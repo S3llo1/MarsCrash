@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
 import { SectionBVehiclesFacade } from './section-b-vehicles.facade';
+import { FormIssuesComponent } from '@shared/components/form-issues/form-issues.component';
 
 interface CarZone {
   code: string;
@@ -20,7 +21,7 @@ const CAR_ZONES: CarZone[] = [
 
 @Component({
   selector: 'app-section-b-vehicles',
-  imports: [CrBoxesComponent],
+  imports: [FormIssuesComponent, CrBoxesComponent],
   providers: [SectionBVehiclesFacade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './section-b-vehicles.component.html',

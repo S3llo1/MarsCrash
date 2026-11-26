@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
 import { DialogService } from '@core/ui/dialog.service';
 import { SectionDEnvironmentFacade } from './section-d-environment.facade';
+import { FormIssuesComponent } from '@shared/components/form-issues/form-issues.component';
 
 const SKETCH_W = 1200;
 const SKETCH_H = 460;
@@ -10,7 +11,7 @@ const UNDO_LIMIT = 25;
 
 @Component({
   selector: 'app-section-d-environment',
-  imports: [CrBoxesComponent, NgTemplateOutlet],
+  imports: [FormIssuesComponent, CrBoxesComponent, NgTemplateOutlet],
   providers: [SectionDEnvironmentFacade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './section-d-environment.component.html',

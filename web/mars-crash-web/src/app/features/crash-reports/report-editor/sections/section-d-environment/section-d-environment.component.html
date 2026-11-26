@@ -220,6 +220,7 @@
     </div>
   </section>
 
+  <app-form-issues [issues]="facade.store.issuesFor('D')" />
   <footer class="cr1-actions">
     <button type="button" class="btn-save" [disabled]="facade.store.isLocked() || facade.store.savingSection() === 'D'" (click)="facade.save(sketchCanvas)">
       {{ facade.store.savingSection() === 'D' ? 'Saving...' : 'Save Section D' }}

@@ -23,6 +23,8 @@ describe('SectionGOfficialFacade · save keeps what was typed', () => {
       isLocked: signal(false),
       savingSection: signal(null),
       markDirty: (s: SectionCode) => dirty.update(d => (d.includes(s) ? d : [...d, s])),
+      setIssues: () => undefined,
+      issuesFor: () => [],
       // Like the real store: an upload reloads the report from the server (still without the G fields).
       uploadAttachment: async () => { report.set({ ...savedReport }); TestBed.tick(); await Promise.resolve(); return true; },
       saveSection: async (_s: SectionCode, payload: unknown) => { saved.push(payload); return true; },

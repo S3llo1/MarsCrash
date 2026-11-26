@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { LookupService } from '@core/api/lookup.service';
 import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
 import { toInt } from '../form-values';
+import { FormIssue, validatePersons, validateSectionA, validateSectionB, validateSectionF, validateSectionG } from '@core/validation/cr1-validators';
 
 @Injectable()
 export class SectionALocationFacade {
@@ -129,7 +130,21 @@ export class SectionALocationFacade {
     this.touch();
   }
 
+  /** CR1 checks before saving; problems are listed above the Save button. */
+  private passesChecks(): boolean {
+    const issues: FormIssue[] = validateSectionA({
+      crashDay: this.crashDay(), crashMonth: this.crashMonth(), crashYear: this.crashYear(),
+      crashHour: this.crashHour(), crashMinute: this.crashMinute(),
+      gpsX: String(this.gpsX() ?? ''), gpsY: String(this.gpsY() ?? ''),
+      speedLimitKmh: String(this.speedLimitKmh() ?? ''), numberOfVehiclesInvolved: String(this.numberOfVehiclesInvolved() ?? ''),
+      formOfCurrent: String(this.formOfCurrent() ?? ''), formOfTotal: String(this.formOfTotal() ?? ''),
+    });
+    this.store.setIssues('A', issues);
+    return issues.length === 0;
+  }
+
   async save(): Promise<void> {
+    if (!this.passesChecks()) return;
     const cas = [this.casPart1(), this.casPart2(), this.casPart3()].filter(Boolean).join('/');
     const isoDate = `${this.crashYear().padStart(4, '20')}-${this.crashMonth().padStart(2, '0')}-${this.crashDay().padStart(2, '0')}`;
     const isoTime = `${this.crashHour().padStart(2, '0')}:${this.crashMinute().padStart(2, '0')}:00`;

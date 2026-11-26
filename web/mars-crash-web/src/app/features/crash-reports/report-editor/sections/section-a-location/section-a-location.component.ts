@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { SectionALocationFacade } from './section-a-location.facade';
 import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
+import { FormIssuesComponent } from '@shared/components/form-issues/form-issues.component';
 
 @Component({
   selector: 'app-section-a-location',
-  imports: [CrBoxesComponent],
+  imports: [FormIssuesComponent, CrBoxesComponent],
   providers: [SectionALocationFacade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './section-a-location.component.html',
