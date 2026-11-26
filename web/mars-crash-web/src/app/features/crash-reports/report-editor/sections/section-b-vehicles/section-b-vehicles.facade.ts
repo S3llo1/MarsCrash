@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { LookupService } from '@core/api/lookup.service';
 import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
 import { CodeOption } from '../cr1-options';
+import { FormIssue, validatePersons, validateSectionA, validateSectionB, validateSectionF, validateSectionG } from '@core/validation/cr1-validators';
 
 export interface VehicleFormModel {
   vehicleLetter: string;
@@ -138,6 +139,9 @@ export class SectionBVehiclesFacade {
   }
 
   async save(): Promise<void> {
+    const issues = validateSectionB(this.vehicles().map(v => ({ vehicleLetter: v.vehicleLetter, vinNumber: v.vinNumber ?? '' })));
+    this.store.setIssues('B', issues);
+    if (issues.length) return;
     await this.store.saveSection('B', {
       vehicles: this.vehicles().map(v => ({
         vehicleLetter: v.vehicleLetter,

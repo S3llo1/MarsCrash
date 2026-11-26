@@ -4,6 +4,7 @@ import { CrashReportDetail, SectionCode } from '@core/models/mars-crash.models';
 import { CrashReportApiService } from '@core/api/crash-report-api.service';
 import { problemMessage } from '@core/api/problem-message';
 import { ToastService } from '@core/ui/toast.service';
+import { FormIssue, issuesFromProblem } from '@core/validation/cr1-validators';
 
 
 interface CrashReportState {
@@ -14,6 +15,8 @@ interface CrashReportState {
   dirtySections: SectionCode[];
   error: string | null;
   bannerMessage: string | null;
+  /** Problems to fix per section: found before Save, or returned by the API (400 field errors). */
+  issues: Partial<Record<SectionCode, FormIssue[]>>;
 }
 
 const initialState: CrashReportState = {
@@ -24,6 +27,7 @@ const initialState: CrashReportState = {
   dirtySections: [],
   error: null,
   bannerMessage: null,
+  issues: {},
 };
 
 function openBlob(blob: Blob): void {
@@ -94,6 +98,15 @@ export const CrashReportStore = signalStore(
         }
       },
 
+      /** Shows the problems for a section (an empty list clears them). */
+      setIssues(section: SectionCode, list: FormIssue[]): void {
+        patchState(store, { issues: { ...store.issues(), [section]: list } });
+      },
+
+      issuesFor(section: SectionCode): FormIssue[] {
+        return store.issues()[section] ?? [];
+      },
+
       clearDirty(section: SectionCode): void {
         patchState(store, { dirtySections: store.dirtySections().filter(s => s !== section) });
       },
@@ -127,14 +140,24 @@ export const CrashReportStore = signalStore(
         try {
           await api.saveSection(id, section, payload);
           // Saved: the section is clean before the reload, so its form shows exactly what the server stored.
-          patchState(store, { dirtySections: store.dirtySections().filter(s => s !== section) });
+          patchState(store, {
+            dirtySections: store.dirtySections().filter(s => s !== section),
+            issues: { ...store.issues(), [section]: [] },
+          });
           await refresh(id);
           patchState(store, { savingSection: null });
           // Routine confirmation: a toast, not a dialog to dismiss seven times per report.
           toast.success(`Section ${section} saved`);
           return true;
         } catch (err) {
-          patchState(store, { savingSection: null, error: problemMessage(err, `Failed to save Section ${section}.`) });
+          // Field errors from the API go in the section's list, next to the Save button; anything else is a dialog.
+          const fieldIssues = issuesFromProblem(err);
+          if (fieldIssues.length > 0) {
+            patchState(store, { savingSection: null, issues: { ...store.issues(), [section]: fieldIssues } });
+            toast.error(`Section ${section} was not saved: fix the ${fieldIssues.length === 1 ? 'problem' : fieldIssues.length + ' problems'} listed above Save.`);
+          } else {
+            patchState(store, { savingSection: null, error: problemMessage(err, `Failed to save Section ${section}.`) });
+          }
           return false;
         }
       },

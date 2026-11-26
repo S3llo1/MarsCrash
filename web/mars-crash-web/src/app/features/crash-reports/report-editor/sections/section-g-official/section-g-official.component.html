@@ -206,6 +206,7 @@
       </div>
     </div>
 
+    <app-form-issues [issues]="facade.store.issuesFor('G')" />
     <div class="official-actions">
       <button type="button" class="btn-ghost solid" [disabled]="facade.store.isLocked() || facade.savingOfficial()" (click)="saveOfficial()">
         <i class="ph ph-check icon-sm" aria-hidden="true"></i>

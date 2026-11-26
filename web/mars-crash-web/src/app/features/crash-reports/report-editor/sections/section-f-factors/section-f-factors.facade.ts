@@ -2,6 +2,7 @@ import { Injectable, computed, effect, inject, signal, untracked } from '@angula
 import { DialogService } from '@core/ui/dialog.service';
 import { CrashReportStore } from '@features/crash-reports/data-access/crash-report.store';
 import { ID_TYPES } from '../cr1-options';
+import { FormIssue, validatePersons, validateSectionA, validateSectionB, validateSectionF, validateSectionG } from '@core/validation/cr1-validators';
 
 export type FactorCategory = 'Human' | 'Vehicle' | 'RoadEnvironmental';
 
@@ -202,6 +203,11 @@ export class SectionFFactorsFacade {
   }
 
   async save(): Promise<void> {
+    const issues = validateSectionF(this.majorCode() ? 1 : 0, this.witnesses().map(w => ({
+      surnameAndInitials: w.surnameAndInitials, idType: w.idType, idNumber: w.idNumber ?? '', cellOrOtherPhone: w.cellOrOtherPhone ?? '',
+    })));
+    this.store.setIssues('F', issues);
+    if (issues.length) return;
     const factors = this.selectedCodes().map(code => {
       const def = this.allDefs.find(d => d.code === code);
       return {

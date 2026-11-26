@@ -3,10 +3,11 @@ import { DatePipe } from '@angular/common';
 import { CrBoxesComponent } from '@shared/components/cr-boxes/cr-boxes.component';
 import { SectionGOfficialFacade } from './section-g-official.facade';
 import { SignaturePadComponent } from '@shared/components/signature-pad/signature-pad.component';
+import { FormIssuesComponent } from '@shared/components/form-issues/form-issues.component';
 
 @Component({
   selector: 'app-section-g-official',
-  imports: [DatePipe, CrBoxesComponent, SignaturePadComponent],
+  imports: [FormIssuesComponent, DatePipe, CrBoxesComponent, SignaturePadComponent],
   providers: [SectionGOfficialFacade],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './section-g-official.component.html',
