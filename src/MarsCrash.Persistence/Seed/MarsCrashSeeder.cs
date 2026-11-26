@@ -62,6 +62,9 @@ public static class MarsCrashSeeder
             await db.SaveChangesAsync(ct);
         }
 
+        // 3b. National SAPS / metro-police office list (versioned reference file, upserted by code on every start)
+        await ReferenceData.AuthorityOfficeImporter.ImportAsync(db, ct);
+
         // 4. Seed Core CR1 Lookup Codes (DRY across API, Angular & Flutter)
         if (!await db.LookupCodes.AnyAsync(ct))
         {

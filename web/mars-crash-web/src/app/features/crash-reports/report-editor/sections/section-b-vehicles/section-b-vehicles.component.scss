@@ -1,0 +1,116 @@
+@use '../../../../../shared/styles/cr1-form';
+
+.veh-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--cr-line);
+}
+.veh-tabs {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.veh-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.3rem;
+  background: color-mix(in srgb, #fff 55%, transparent);
+  border: 1px solid var(--cr-line);
+  border-radius: 8px;
+  color: var(--cr-label);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  &:hover:not(.active) { background: #fff; border-color: var(--cr-box-border); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+
+  &.active {
+    background: var(--cr-accent);
+    border-color: var(--cr-accent);
+    color: #fff;
+
+    .veh-letter { background: #fff; border-color: #fff; color: var(--cr-accent); }
+    .veh-meta { color: color-mix(in srgb, #fff 75%, transparent); }
+  }
+}
+.veh-letter {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: #fff;
+  border: 1px solid var(--cr-box-border);
+  border-radius: 5px;
+  color: var(--cr-ink);
+  font: 700 0.9rem var(--font-mono);
+}
+.veh-text { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
+.veh-name { font-size: 0.8rem; font-weight: 600; }
+.veh-meta { font-size: 0.66rem; color: var(--cr-muted); font-variant-numeric: tabular-nums; }
+
+// ── Panels ──
+.cr1-split { padding-top: 0.15rem; }
+.loc-fields { gap: 3px; }
+
+// ── Damage: car diagram + list ──
+.loc-half.damage { margin-top: 0.1rem; }
+
+.damage-body {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0 0.6rem 0.4rem;
+}
+
+// The printed CR1 diagram; each zone number carries a round marker you click (selected = ringed and tinted).
+.car {
+  position: relative;
+  width: 100%;
+  user-select: none;
+
+  img { display: block; width: 100%; height: auto; pointer-events: none; }
+
+  .zone {
+    position: absolute;
+    width: 9%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    background: transparent;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+
+    &.big { width: 14%; }
+    &:hover { background: color-mix(in srgb, var(--cr-accent) 14%, transparent); border-color: color-mix(in srgb, var(--cr-accent) 45%, transparent); }
+    &:focus-visible { outline: none; border-color: var(--cr-accent); }
+    &.on { background: color-mix(in srgb, var(--cr-accent) 30%, transparent); border-color: var(--cr-accent); }
+  }
+}
+
+.damage-list { padding: 0; align-content: center; }
+
+// ── Dangerous goods ──
+.dg-row {
+  flex-wrap: wrap;
+  margin: 0.35rem 0.5rem 0;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+.un-label { margin-left: 0.75rem; }
+
+@media (max-width: 1100px) {
+  .damage-body { grid-template-columns: 1fr; justify-items: center; }
+  .damage-list { width: 100%; }
+}
+@media (max-width: 760px) {
+  .tick-grid.cols-3, .tick-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .veh-bar { flex-direction: column; align-items: stretch; }
+}

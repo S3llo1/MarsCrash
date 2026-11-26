@@ -1,0 +1,35 @@
+<div class="page">
+  <div class="crumbs">
+    <h1 class="page-title">Station transfers</h1>
+    @if (store.transferCount()) { <span class="pill pill--amber">{{ store.transferCount() }} waiting</span> }
+  </div>
+
+  <p class="intro muted">Rule 28: a crash reported at one station but handled by another is transferred. Accepting moves the report to your station.</p>
+
+  <section class="card">
+    @for (t of store.transfers(); track t.id) {
+      <article class="row">
+        <span class="row__icon" aria-hidden="true"><i class="ph ph-arrow-up-right icon-lg" aria-hidden="true"></i></span>
+        <div class="row__text">
+          <strong>Transfer to your station</strong>
+          <span class="muted">
+            From office <span class="mono">{{ short(t.fromOfficeId) }}</span>
+            @if (t.createdAtUtc) { · requested {{ ago(t.createdAtUtc) }} }
+          </span>
+        </div>
+        <div class="row__actions">
+          <a class="btn btn--ghost btn--sm" [routerLink]="['/reports', t.crashReportId]">Open report</a>
+          <button type="button" class="btn btn--primary btn--sm" [disabled]="busyId() === t.id" (click)="accept(t)">Accept</button>
+        </div>
+      </article>
+    } @empty {
+      <div class="empty">
+        @if (store.loaded()) {
+          <i class="ph ph-arrow-up-right icon-xl" aria-hidden="true"></i>
+          <strong>No transfers waiting</strong>
+          <span>Reports transferred to your station show here.</span>
+        } @else { Loading… }
+      </div>
+    }
+  </section>
+</div>

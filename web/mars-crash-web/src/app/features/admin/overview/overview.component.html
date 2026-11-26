@@ -1,0 +1,140 @@
+<div class="page">
+  <div class="head">
+    <div>
+      <p class="date">{{ today | date: 'EEEE, d MMMM' }}</p>
+      <h1 class="title">Command centre</h1>
+    </div>
+    <div class="seg" role="group" aria-label="Period">
+      @for (p of periods; track p.value) {
+        <button type="button" class="seg__btn" [class.seg__btn--on]="store.period() === p.value"
+                [attr.aria-pressed]="store.period() === p.value" (click)="store.period.set(p.value)">{{ p.label }}</button>
+      }
+    </div>
+  </div>
+
+  <!-- Needs attention -->
+  <section class="block">
+    <h2 class="eyebrow">Needs your attention</h2>
+    <div class="attention">
+      @if (auth.isAdmin()) {
+        <a class="act card" [class.act--warn]="store.reviewCount() > 0" routerLink="/admin/review">
+          <span class="act__icon" [class.act__icon--ok]="!store.reviewCount()"><i class="ph ph-seal-check icon-lg" aria-hidden="true"></i></span>
+          <span class="act__body">
+            <span class="act__line"><span class="act__num">{{ store.reviewCount() }}</span><span class="act__title">Reports to review</span></span>
+            <span class="act__sub">{{ store.reviewCount() ? 'Oldest first · open queue →' : 'All clear' }}</span>
+          </span>
+        </a>
+      }
+      <a class="act card" [class.act--warn]="store.pendingCount() > 0" routerLink="/admin/review/uploads">
+        <span class="act__icon" [class.act__icon--ok]="!store.pendingCount()"><i class="ph ph-image icon-lg" aria-hidden="true"></i></span>
+        <span class="act__body">
+          <span class="act__line"><span class="act__num">{{ store.pendingCount() }}</span><span class="act__title">Uploads to review</span></span>
+          <span class="act__sub">
+            @if (store.pendingCount()) { <span class="warn">Oldest {{ store.oldestPendingDays() }}d</span> · Open queue → } @else { All clear }
+          </span>
+        </span>
+      </a>
+
+      @if (nextDraft(); as d) {
+        <a class="act card act--warn" [routerLink]="['/reports', d.id]">
+          <span class="act__icon"><i class="ph ph-clock icon-lg" aria-hidden="true"></i></span>
+          <span class="act__body">
+            <span class="act__line"><span class="act__num">{{ store.expiringDrafts().length }}</span><span class="act__title">Open {{ store.expiringDrafts().length === 1 ? 'draft' : 'drafts' }}</span></span>
+            <span class="act__sub"><span class="mono">{{ d.marsId }}</span> · <span class="warn">{{ timeLeft(d.expiresAtUtc!) }}</span></span>
+          </span>
+        </a>
+      } @else {
+        <div class="act card">
+          <span class="act__icon act__icon--ok"><i class="ph ph-clock icon-lg" aria-hidden="true"></i></span>
+          <span class="act__body">
+            <span class="act__line"><span class="act__num">0</span><span class="act__title">Open drafts</span></span>
+            <span class="act__sub">Nothing near the 72h limit</span>
+          </span>
+        </div>
+      }
+
+      <a class="act card" [class.act--warn]="store.transferCount() > 0" routerLink="/admin/transfers">
+        <span class="act__icon" [class.act__icon--ok]="!store.transferCount()"><i class="ph ph-arrow-up-right icon-lg" aria-hidden="true"></i></span>
+        <span class="act__body">
+          <span class="act__line"><span class="act__num">{{ store.transferCount() }}</span><span class="act__title">Transfers to accept</span></span>
+          <span class="act__sub">{{ store.transferCount() ? 'Rule 28 · open list →' : 'All clear' }}</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- KPIs + chart / provinces -->
+  <section class="split">
+    <div class="card panel panel--wide">
+      <div class="kpis">
+        <div class="kpi"><span class="kpi__label">Reports</span><span class="kpi__num">{{ store.kpis().total }}</span></div>
+        <div class="kpi"><span class="kpi__label">Submitted</span><span class="kpi__num kpi__num--green">{{ store.kpis().submitted }}</span></div>
+        <div class="kpi"><span class="kpi__label">In draft</span><span class="kpi__num kpi__num--amber">{{ store.kpis().drafts }}</span></div>
+        <div class="kpi"><span class="kpi__label">Fatalities</span><span class="kpi__num kpi__num--red">{{ store.kpis().fatalities }}</span></div>
+        <div class="kpi"><span class="kpi__label">CHOCOR</span><span class="kpi__num">{{ store.kpis().chocor }}</span></div>
+      </div>
+
+      <div class="chart">
+        <div class="chart__head">
+          <span class="sub-title">Reports opened</span>
+          <span class="legend">
+            <span><i class="sw sw--green"></i>Submitted</span>
+            <span><i class="sw sw--gold"></i>Draft</span>
+          </span>
+        </div>
+        <div class="chart__plot" [style.grid-template-columns]="'repeat(' + store.bars().length + ', minmax(0, 1fr))'">
+          @for (b of store.bars(); track $index) {
+            <div class="bar" [attr.title]="b.label + ': ' + b.total">
+              @if (b.total === 0) {
+                <span class="bar__zero"></span>
+              } @else {
+                <span class="bar__stack">
+                  <span class="bar__seg bar__seg--gold" [style.height.px]="barHeight(b.draft)"></span>
+                  <span class="bar__seg bar__seg--green" [style.height.px]="barHeight(b.submitted)"></span>
+                </span>
+              }
+            </div>
+          }
+        </div>
+        <div class="chart__axis" [style.grid-template-columns]="'repeat(' + store.bars().length + ', minmax(0, 1fr))'">
+          @for (b of store.bars(); track $index) { <span>{{ b.label }}</span> }
+        </div>
+      </div>
+    </div>
+
+    <div class="card panel">
+      <span class="sub-title">By province</span>
+      @for (p of store.activeProvinces(); track p.code) {
+        <div class="prov">
+          <div class="prov__line"><span>{{ p.name }}</span><strong>{{ p.count }}</strong></div>
+          <div class="prov__track"><span [style.width.%]="p.pct"></span></div>
+        </div>
+      } @empty {
+        <span class="muted">No reports in this period.</span>
+      }
+      @if (store.quietProvinces().length && store.activeProvinces().length) {
+        <p class="quiet"><strong>No reports:</strong> {{ store.quietProvinces().join(', ') }}</p>
+      }
+    </div>
+  </section>
+
+  <!-- Activity -->
+  <section class="card">
+    <div class="list-head">
+      <span class="sub-title">Recent activity</span>
+      <a routerLink="/reports">All reports →</a>
+    </div>
+    @for (a of store.activity(); track $index) {
+      <a class="feed" [routerLink]="['/reports', a.reportId]">
+        <i class="dot" [class.dot--ok]="a.tone === 'ok'" [class.dot--warn]="a.tone === 'warn'"></i>
+        <span class="ref">{{ a.ref }}</span>
+        <span class="feed__text">{{ a.text }}</span>
+        <span class="feed__when">{{ ago(a.at) }}</span>
+      </a>
+    } @empty {
+      <div class="empty">
+        @if (store.loaded()) { <strong>Nothing yet</strong><span>Activity shows here as reports come in.</span> } @else { Loading… }
+      </div>
+    }
+  </section>
+</div>

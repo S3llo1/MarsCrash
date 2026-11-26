@@ -2,11 +2,14 @@ import 'package:dio/dio.dart';
 
 /// One error type for the whole app. Repositories convert every failure into this.
 class ApiException implements Exception {
-  ApiException(this.message, {this.statusCode, this.code});
+  ApiException(this.message, {this.statusCode, this.code, this.fieldErrors = const {}});
 
   final String message;
   final int? statusCode;
   final String? code; // e.g. AccountPendingActivation, PasswordRequired
+
+  /// 400 ValidationProblem errors by field, e.g. {'MissingSections': ['Section A (Location)']}.
+  final Map<String, List<String>> fieldErrors;
 
   @override
   String toString() => message;
@@ -27,17 +30,25 @@ class ApiException implements Exception {
 
     String? message;
     String? code;
+    var fields = <String, List<String>>{};
     final data = res.data;
     if (data is Map) {
       code = data['code']?.toString();
-      if (data['error'] != null) {
-        message = data['error'].toString();
-      } else if (data['errors'] is Map) {
+      // Field errors (ValidationProblem) first, then legacy { error }, then ProblemDetails.
+      if (data['errors'] is Map && (data['errors'] as Map).isNotEmpty) {
+        fields = {
+          for (final e in (data['errors'] as Map).entries)
+            e.key.toString(): [for (final v in (e.value is List ? e.value as List : [e.value])) v.toString()],
+        };
         message = (data['errors'] as Map)
             .values
             .expand((v) => v is List ? v : [v])
             .map((v) => v.toString())
             .join('\n');
+      } else if (data['error'] != null) {
+        message = data['error'].toString();
+      } else if (data['detail'] != null) {
+        message = data['detail'].toString();
       } else if (data['title'] != null) {
         message = data['title'].toString();
       }
@@ -49,6 +60,6 @@ class ApiException implements Exception {
       404 => 'Not found.',
       _ => 'Something went wrong (${res.statusCode}).',
     };
-    return ApiException(message, statusCode: res.statusCode, code: code);
+    return ApiException(message, statusCode: res.statusCode, code: code, fieldErrors: fields);
   }
 }

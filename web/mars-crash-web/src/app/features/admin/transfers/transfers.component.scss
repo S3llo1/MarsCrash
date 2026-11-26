@@ -1,0 +1,27 @@
+@use '../admin-ui';
+
+.page { display: flex; flex-direction: column; gap: 18px; }
+.intro { margin: 0; max-width: 680px; line-height: 1.5; }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eef2e8;
+
+  &:last-child { border-bottom: 0; }
+}
+.row__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--a-amber);
+  background: var(--a-amber-soft);
+  border-radius: 10px;
+}
+.row__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; strong { font-size: 14px; } }
+.row__actions { margin-left: auto; display: flex; gap: 8px; }
+.mono { font-family: var(--a-mono); font-weight: 600; color: var(--a-ink); }

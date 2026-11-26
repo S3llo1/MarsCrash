@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped(typeof(IRepository<,>), typeof(EfRepository<,>));
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<MarsCrashDbContext>());
         services.AddScoped<IMarsIdGenerator, SqlMarsIdGenerator>();
+        services.AddScoped<IUserDirectory, Identity.UserDirectory>();
 
         return services;
     }

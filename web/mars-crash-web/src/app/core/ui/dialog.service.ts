@@ -89,7 +89,7 @@ export class DialogService {
     return this.open({ title, text, kind: 'warning', confirmText: 'OK' });
   }
 
-  /** Called by the host: confirm button, Enter → true; cancel, Escape, backdrop → false. */
+  /** Called by the host: confirm button, Enter → true; cancel or Escape → false. Clicking the backdrop does nothing. */
   close(confirmed: boolean): void {
     if (!this.active) return;
     if (this.timer) clearTimeout(this.timer);

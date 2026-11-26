@@ -1,0 +1,596 @@
+// Shared CR1 paper-form styles for sections A–G.
+// Colour tokens (--cr-paper, --cr-tan, --cr-accent …) are defined once on .container-shell.
+
+.cr1-paper {
+  --cr-cell: 1.35rem;
+  --cr-gap: 3px;
+
+  background: var(--cr-paper);
+  border: 1px solid var(--cr-line);
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--cr-ink);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px rgb(15 23 42 / 0.04);
+}
+
+// ── Instruction bar ──
+.cr1-top-instruction {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--cr-tan);
+  border-bottom: 1px solid var(--cr-line);
+  color: var(--cr-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+
+  span { flex: 1; }
+}
+.cr1-code-tag {
+  color: var(--cr-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.15rem 0.5rem;
+  background: #fff;
+  border: 1px solid var(--cr-line);
+  border-radius: 6px;
+}
+
+// ── A printed line: label + cells; the line you're typing on is softly highlighted ──
+.cr1-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: calc(var(--cr-cell) + 6px);
+  padding: 2px 1rem;
+  border-radius: 6px;
+  transition: background-color 120ms ease;
+
+  &:focus-within { background: color-mix(in srgb, var(--cr-accent) 5%, transparent); }
+  &.spread { justify-content: space-between; flex-wrap: wrap; row-gap: 4px; column-gap: 0.4rem; }
+
+  label {
+    white-space: nowrap;
+    color: var(--cr-label);
+    font-weight: 500;
+  }
+  .push { margin-left: 1rem; }
+}
+
+.grp { display: inline-flex; align-items: center; gap: 0.45rem; }
+.sep { color: var(--cr-muted); font-weight: 600; }
+.hint { color: var(--cr-muted); font-size: 0.72rem; white-space: nowrap; }
+
+// Highlighted labels from the paper form → quiet chips
+.tan {
+  background: var(--cr-tan);
+  color: var(--cr-ink);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+}
+.heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--cr-tan);
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: var(--cr-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+
+  &::before {
+    content: '';
+    width: 3px;
+    height: 1rem;
+    border-radius: 2px;
+    background: var(--cr-accent);
+  }
+}
+
+// ── Tick boxes: "1 [X] Yes" ──
+.tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--cr-label);
+}
+.tick-num { color: var(--cr-muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.tick-lbl { font-weight: 500; }
+.tick-box {
+  box-sizing: border-box;
+  width: calc(var(--cr-cell) - var(--cr-gap));
+  height: calc(var(--cr-cell) - var(--cr-gap));
+  display: inline-grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid var(--cr-box-border);
+  border-radius: 3px;
+  color: #fff;
+  font: 700 0.78rem var(--font-mono);
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  &:not(:empty) {
+    background: var(--cr-accent);
+    border-color: var(--cr-accent);
+  }
+}
+button.tick {
+  cursor: pointer;
+  &:hover .tick-box:empty { border-color: var(--cr-box-border-hover); }
+  &:hover .tick-lbl { color: var(--cr-ink); }
+  &:focus-visible { outline: none; }
+  &:focus-visible .tick-box { box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+}
+
+// ── Two-column blocks ──
+.cr1-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 0.5rem;
+}
+
+.loc-half {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr;
+  margin: 0.4rem 0.5rem;
+  border: 1px solid var(--cr-line);
+  border-radius: 8px;
+  overflow: hidden;
+
+  .cr1-row { padding-left: 0.6rem; padding-right: 0.6rem; flex-wrap: wrap; row-gap: 4px; }
+}
+.vertical-tag {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cr-paper-deep);
+  border-left: 1px solid var(--cr-line); // left after rotation = right edge
+  color: var(--cr-label);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 0.5rem 0;
+
+  &.tan { background: var(--cr-tan); border-radius: 0; padding: 0.5rem 0; }
+}
+.loc-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0.35rem 0;
+}
+.micro-help {
+  color: var(--cr-muted);
+  font-size: 0.65rem;
+  line-height: 1.35;
+  padding: 0 0.6rem 0.2rem 3.1rem;
+}
+
+// ── Buttons ──
+.cr1-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.6rem 0.9rem;
+  margin-top: 0.4rem;
+  background: var(--cr-paper-deep);
+  border-top: 1px solid var(--cr-line);
+}
+.btn-save {
+  height: var(--ui-control-h);
+  padding: 0 1rem;
+  background: var(--cr-accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--ui-radius-control);
+  font-family: inherit;
+  font-size: var(--ui-text);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.12);
+  transition: filter 120ms ease, transform 60ms ease;
+
+  &:hover:not(:disabled) { filter: brightness(1.12); }
+  &:active:not(:disabled) { transform: translateY(1px); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 30%, transparent); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+}
+
+// ── Shared controls (B, C, …) ──
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  height: var(--ui-control-h-sm);
+  padding: 0 0.7rem;
+  background: #fff;
+  border: 1px dashed var(--cr-box-border);
+  border-radius: 7px;
+  color: var(--cr-ink);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+
+  .ph { color: var(--cr-accent); }
+  .rule {
+    padding: 0.05rem 0.35rem;
+    background: var(--cr-tan);
+    border-radius: 4px;
+    color: var(--cr-muted);
+    font-size: 0.62rem;
+    font-weight: 600;
+  }
+  &:hover { border-style: solid; border-color: var(--cr-accent); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+}
+
+// Option lists laid out like the printed form columns
+.tick-grid {
+  display: grid;
+  gap: 4px 1rem;
+  padding: 0.1rem 0.6rem 0.35rem 0.9rem;
+
+  &.cols-1 { grid-template-columns: minmax(0, 1fr); }
+  &.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  &.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  &.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .tick { justify-content: flex-start; min-width: 0; }
+  .tick-num { min-width: 1.1rem; text-align: right; }
+  .tick-lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+// Native select dressed as a CR1 cell row
+.cr-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: calc(var(--cr-cell) - var(--cr-gap));
+  padding: 0 1.8rem 0 0.45rem;
+  appearance: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f5a3c' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    right 0.45rem center / 14px no-repeat,
+    #fff;
+  border: 1px solid var(--cr-box-border);
+  border-radius: 0;
+  color: var(--cr-ink);
+  font: 600 0.8rem var(--font-mono);
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover { border-color: var(--cr-box-border-hover); }
+  &:focus { outline: none; border-color: var(--cr-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 20%, transparent); }
+}
+
+// Tan section bar inside a panel (as printed above each option group)
+.bar-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.15rem 0.6rem 0.25rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--cr-tan);
+  border-radius: 4px;
+  color: var(--cr-ink);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+
+  &:not(:first-child) { margin-top: 0.5rem; }
+}
+.bar-hint {
+  color: var(--cr-muted);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (max-width: 1100px) {
+  .cr1-split { grid-template-columns: 1fr; }
+  .cr1-row:not(.spread) { flex-wrap: wrap; }
+}
+
+// Bordered panel holding one printed option group (D, F)
+.grp-panel {
+  padding: 0.35rem 0 0.45rem;
+  background: color-mix(in srgb, #fff 22%, transparent);
+  border: 1px solid var(--cr-line);
+  border-radius: 8px;
+  transition: background-color 120ms ease;
+
+  &:focus-within { background: color-mix(in srgb, var(--cr-accent) 4%, transparent); }
+
+  .bar-title { margin-top: 0; }
+  .tick-grid { padding: 0.15rem 0.6rem 0.1rem 0.7rem; gap: 5px 0.75rem; }
+
+  // Long printed labels wrap instead of truncating
+  .tick { align-items: flex-start; }
+  .tick-num { padding-top: 0.15rem; }
+  .tick-lbl {
+    padding-top: 0.12rem;
+    white-space: normal;
+    overflow: visible;
+    line-height: 1.25;
+  }
+}
+
+// Small secondary action (Undo, Clear, Download …)
+.btn-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.6rem;
+  padding: 0 0.55rem;
+  background: #fff;
+  border: 1px solid var(--cr-line);
+  border-radius: 6px;
+  color: var(--cr-ink);
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+
+  .ph { color: var(--cr-accent); }
+  &:hover:not(:disabled) { border-color: var(--cr-box-border); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+}
+
+// ═════════ Person particulars grid (C, E): [left person] [labels] [right person] ═════════
+// ── Block headings + notice ──
+.block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem 0.5rem;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0.6rem 0;
+  padding: 0.55rem 0.8rem;
+  background: #fdf6e7;
+  border: 1px solid #ecd3a0;
+  border-left: 3px solid var(--cr-amber, #b45309);
+  border-radius: 8px;
+  color: var(--cr-amber, #b45309);
+  font-size: 0.8rem;
+  font-weight: 500;
+
+  strong { font-weight: 700; }
+}
+
+// ── Particulars grid: [person left] [labels] [person right] — rows shared, like the paper ──
+.pr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px minmax(0, 1fr);
+  grid-auto-flow: dense;
+  margin: 0 0.6rem 0.8rem;
+  background: var(--cr-paper);
+  border: 1px solid var(--cr-line);
+  border-radius: 8px;
+  overflow: hidden;
+
+}
+
+.pr-label {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.55rem;
+  background: var(--cr-paper-deep);
+  border-inline: 1px solid var(--cr-line);
+  border-bottom: 1px solid var(--cr-line);
+  color: var(--cr-label);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+
+  &.head {
+    background: var(--cr-tan);
+    color: var(--cr-ink);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+  }
+}
+
+.pr-col { display: contents; }
+.pr-col > .pr-cell { grid-column: 1; }
+.pr-col.r > .pr-cell { grid-column: 3; }
+
+.pr-cell {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.45rem;
+  min-width: 0;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--cr-line);
+  transition: background-color 120ms ease;
+
+  &:focus-within { background: color-mix(in srgb, var(--cr-accent) 5%, transparent); }
+
+  &.stack {
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+
+    > app-cr-boxes { flex: none; }
+  }
+
+  &.head {
+    background: var(--cr-tan);
+    flex-wrap: nowrap;
+  }
+
+  .tick-grid { width: 100%; padding: 0; }
+
+  // Long printed labels wrap instead of truncating
+  .tick-grid .tick { align-items: flex-start; }
+  .tick-grid .tick-num { padding-top: 0.15rem; }
+  .tick-grid .tick-lbl {
+    padding-top: 0.12rem;
+    white-space: normal;
+    overflow: visible;
+    line-height: 1.25;
+  }
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.45rem;
+}
+
+.sep { padding: 0 0.05rem; }
+
+// Person header cell
+.head-title {
+  color: var(--cr-ink);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.letter {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--cr-accent);
+  border-radius: 4px;
+  color: #fff;
+  font: 700 0.85rem var(--font-mono);
+}
+.sub {
+  margin-left: 0.35rem;
+  color: var(--cr-muted);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+.cr-select.mini {
+  flex: none;
+  width: auto;
+  min-width: 3.4rem;
+
+  &.id-type { width: 6.4rem; font-size: 0.72rem; }
+}
+
+.btn-remove {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--cr-muted);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+
+  &:hover { background: #fbeceb; border-color: #ecc2bd; color: var(--cr-red, #9b2c22); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+}
+
+// Empty slot for the 2nd person of a pair
+.pr-empty {
+  grid-column: 3;
+  grid-row: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.6rem;
+  background: color-mix(in srgb, #fff 35%, transparent);
+  border: 1.5px dashed var(--cr-box-border);
+  border-radius: 8px;
+  color: var(--cr-label);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+
+  .ph { color: var(--cr-accent); }
+  &:hover { background: color-mix(in srgb, #fff 65%, transparent); border-color: var(--cr-accent); color: var(--cr-ink); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+
+  &.solo {
+    width: calc(100% - 1.2rem);
+    margin: 0 0.6rem 0.8rem;
+    padding: 1rem;
+  }
+}
+
+// Narrow screens: one person per column, labels move inline above each field
+@media (max-width: 1100px) {
+  .pr-grid,
+  .pr-grid[class] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .pr-label { display: none; }
+  .pr-col.r > .pr-cell { grid-column: 1; }
+  .pr-col.r > .pr-cell.head { border-top: 2px solid var(--cr-accent); }
+  .pr-cell::before {
+    content: attr(data-label);
+    flex-basis: 100%;
+    color: var(--cr-muted);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .pr-cell.stack::before { flex-basis: auto; }
+  .pr-cell.head::before { display: none; }
+  .pr-empty { grid-column: 1; grid-row: auto; padding: 1rem; }
+}
+
+@mixin tokens {
+  --cr-paper: #dfe7d6;        // form background (sage)
+  --cr-paper-deep: #d2ddc6;   // side strips, footers
+  --cr-tan: #f0e4c8;          // instruction bars, highlighted labels
+  --cr-line: #c2cfb4;         // dividers, panel outlines
+  --cr-accent: var(--ui-green); // deep form green — focus, ticks, primary buttons
+  --cr-ink: var(--ui-ink);
+  --cr-label: var(--ui-label);
+  --cr-muted: var(--ui-muted);
+  --cr-box-border: var(--ui-field-border); // cell outlines
+  --cr-box-border-hover: #5f6d55;
+  --cr-amber: var(--ui-amber);
+  --cr-red: var(--ui-red);
+  --cr-ring: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent);
+
+  color: var(--cr-ink);
+  font-family: var(--font-sans);
+}

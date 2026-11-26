@@ -26,6 +26,8 @@ public sealed class District : EntityBase<Guid>
     public string Code { get; private set; } = string.Empty;
     public string Name { get; private set; } = string.Empty;
     public ICollection<AuthorityOffice> Offices { get; private set; } = [];
+
+    public void Rename(string name) => Name = name;
 }
 
 public sealed class AuthorityOffice : EntityBase<Guid>
@@ -46,6 +48,15 @@ public sealed class AuthorityOffice : EntityBase<Guid>
     public double? Latitude { get; private set; }
     public double? Longitude { get; private set; }
     public bool IsActive { get; private set; } = true;
+
+    /// <summary>Corrects the office details (admin edit or a reference-data refresh).</summary>
+    public void Update(Guid districtId, OfficeType officeType, string name, double? lat, double? lng)
+    {
+        DistrictId = districtId; OfficeType = officeType; Name = name; Latitude = lat; Longitude = lng;
+    }
+
+    /// <summary>Closed or merged stations are deactivated, never deleted: old reports still point at them.</summary>
+    public void SetActive(bool active) => IsActive = active;
 }
 
 public sealed class UserOfficeAssignment : AuditableEntity<Guid>

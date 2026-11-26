@@ -1,0 +1,207 @@
+<div class="auth-split">
+  <!-- BRAND PANEL: same deep green and tan mark as the app header -->
+  <aside class="brand-panel">
+    <div class="brand-top">
+      <span class="logo-mark">MC</span>
+      <span class="brand-text">
+        <span class="brand-name">MarsCrash</span>
+        <span class="brand-tag">National CR1 Crash Reporting</span>
+      </span>
+    </div>
+
+    <div class="brand-copy">
+      <p class="brand-eyebrow">South Africa · CR1 (1) 2020/8.3</p>
+      <h1>National CR1 Crash Reporting System</h1>
+      <p class="brand-lead">Digital and printable crash intake aligned with SAPS, Municipal Traffic (MMT) and RTMC operational standards.</p>
+
+      <ul class="trust-list">
+        <li>
+          <span class="trust-icon"><i class="ph ph-shield-check" aria-hidden="true"></i></span>
+          <span><strong>POPIA-compliant</strong> identity &amp; OTP activation</span>
+        </li>
+        <li>
+          <span class="trust-icon"><i class="ph ph-clock" aria-hidden="true"></i></span>
+          <span><strong>Sections A–G</strong> with 72-hour draft persistence</span>
+        </li>
+        <li>
+          <span class="trust-icon"><i class="ph ph-file-text" aria-hidden="true"></i></span>
+          <span><strong>Official 4-page CR1 PDF</strong> &amp; additional pages</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="brand-foot">Departmental &amp; Public Intake Portal</div>
+  </aside>
+
+  <!-- FORM PANEL -->
+  <main class="form-panel">
+    <div class="auth-card">
+      <div class="mobile-brand">
+        <span class="logo-mark logo-sm">MC</span>
+        <span>MarsCrash</span>
+      </div>
+
+      @if (facade.stage() === 'credentials') {
+        <!-- STEP 1: credentials -->
+        <form class="step" novalidate (submit)="$event.preventDefault(); facade.submit()">
+
+        <p class="eyebrow">Step 1 of 2 · Secure access</p>
+        <h2>Welcome back</h2>
+        <p class="muted">Sign in with your 13-digit SA ID number or email address.</p>
+
+        <div class="field">
+          <label for="login-identifier">ID number or email</label>
+          <div class="input-wrap">
+            <i class="ph ph-identification-card" aria-hidden="true"></i>
+            <input
+              id="login-identifier"
+              type="text"
+              autocomplete="username"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="8504115868088 or name@example.com"
+              [value]="facade.identifier()"
+              (input)="facade.setIdentifier($any($event.target).value)"
+            />
+          </div>
+          @if (facade.identifierHint(); as hint) {
+            <span class="hint" [class.hint-ok]="facade.identifierValid()">{{ hint }}</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="input-wrap">
+            <i class="ph ph-lock-simple" aria-hidden="true"></i>
+            <input
+              id="login-password"
+              autocomplete="current-password"
+              placeholder="Enter your password"
+              [type]="facade.showPassword() ? 'text' : 'password'"
+              [value]="facade.password()"
+              (input)="facade.setPassword($any($event.target).value)"
+              (keydown)="facade.onPasswordKey($event)"
+              (keyup)="facade.onPasswordKey($event)"
+            />
+            <button
+              type="button"
+              class="eye-btn"
+              [attr.aria-label]="facade.showPassword() ? 'Hide password' : 'Show password'"
+              (click)="facade.togglePassword()">
+              <i class="ph" [class.ph-eye]="!facade.showPassword()" [class.ph-eye-slash]="facade.showPassword()" aria-hidden="true"></i>
+            </button>
+          </div>
+          @if (facade.capsLock()) {
+            <span class="hint hint-warn"><i class="ph ph-warning icon-sm" aria-hidden="true"></i> Caps Lock is on</span>
+          }
+          <a class="forgot-link" routerLink="/forgot-password">Forgot password?</a>
+        </div>
+
+        @if (facade.sessionExpired && !facade.error()) {
+          <div class="notice-box" role="status">
+            <i class="ph ph-clock-countdown" aria-hidden="true"></i>
+            <span>Your session ended. Sign in again to continue where you left off.</span>
+          </div>
+        }
+
+        @if (facade.error(); as err) {
+          <div class="error-box" role="alert">
+            <i class="ph ph-warning-circle" aria-hidden="true"></i>
+            <span>{{ err }}</span>
+          </div>
+        }
+
+        <button type="submit" class="btn-primary" [disabled]="!facade.canSubmit()">
+          @if (facade.loading()) {
+            <span class="spinner"></span> Signing in…
+          } @else {
+            Sign in
+            <i class="ph ph-arrow-right" aria-hidden="true"></i>
+          }
+        </button>
+
+        <p class="auth-links">
+          Don’t have an account? <a routerLink="/register">Register &amp; verify with OTP</a>
+        </p>
+        </form>
+      } @else {
+        <!-- STEP 2: one-time PIN (the password was correct; no session exists until this succeeds) -->
+        <form class="step step-otp" novalidate (submit)="$event.preventDefault(); facade.verify()">
+          <p class="eyebrow">Step 2 of 2 · Verify it’s you</p>
+          <h2>Enter your one-time PIN</h2>
+          @if (facade.challenge(); as c) {
+            <p class="muted">
+              We sent a 6-digit PIN to <strong>{{ c.destination }}</strong>{{ c.channel === 'Sms' ? ' by SMS' : '' }}.
+              It expires in 10 minutes.
+            </p>
+          }
+
+          <label class="otp" for="login-otp">
+            <span class="sr-only">One-time PIN</span>
+            <input
+              id="login-otp"
+              class="otp-input"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              pattern="[0-9]*"
+              autofocus
+              [value]="facade.otp()"
+              (input)="facade.setOtp($any($event.target).value)"
+            />
+            <span class="otp-boxes" aria-hidden="true">
+              @for (d of facade.otpDigits(); track $index) {
+                <span class="otp-box" [class.filled]="d !== ''" [class.active]="$index === facade.otp().length">{{ d }}</span>
+              }
+            </span>
+          </label>
+
+          @if (facade.error(); as err) {
+            <div class="error-box" role="alert">
+              <i class="ph ph-warning-circle" aria-hidden="true"></i>
+              <span>{{ err }}</span>
+            </div>
+          } @else if (facade.info(); as info) {
+            <div class="info-box" role="status">
+              <i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>
+              <span>{{ info }}</span>
+            </div>
+          }
+
+          <button type="submit" class="btn-primary" [disabled]="!facade.canVerify()">
+            @if (facade.loading()) {
+              <span class="spinner"></span> Verifying…
+            } @else {
+              Verify &amp; sign in
+              <i class="ph ph-arrow-right" aria-hidden="true"></i>
+            }
+          </button>
+
+          <div class="otp-actions">
+            <button type="button" class="link-btn" [disabled]="facade.resendIn() > 0 || facade.resending()" (click)="facade.resend()">
+              <i class="ph ph-arrow-clockwise" aria-hidden="true"></i>
+              @if (facade.resendIn() > 0) { Resend PIN in {{ facade.resendIn() }}s } @else { Resend PIN }
+            </button>
+            @if (facade.otherChannel(); as other) {
+              <button type="button" class="link-btn" [disabled]="facade.resending()" (click)="facade.resend(other)">
+                <i class="ph" [class.ph-device-mobile]="other === 'Sms'" [class.ph-envelope-simple]="other === 'Email'" aria-hidden="true"></i>
+                Send by {{ other === 'Sms' ? 'SMS' : 'email' }} instead
+              </button>
+            }
+          </div>
+
+          <button type="button" class="back-link" (click)="facade.backToCredentials()">
+            <i class="ph ph-caret-left icon-sm" aria-hidden="true"></i>
+            Use a different account
+          </button>
+        </form>
+      }
+
+      <div class="partners" aria-label="Issued under">
+        <img src="brand/rtmc-logo.png" alt="Road Traffic Management Corporation" width="646" height="580" />
+        <span class="partners-rule"></span>
+        <img src="brand/dot-transport-logo.png" alt="Department of Transport, Republic of South Africa" width="396" height="144" />
+      </div>
+    </div>
+  </main>
+</div>

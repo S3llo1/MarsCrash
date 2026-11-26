@@ -1,0 +1,47 @@
+<header class="bar">
+  <div class="bar__inner">
+    <a class="brand" routerLink="/reports">
+      <span class="brand__mark">MC</span>
+      <span class="brand__name">MarsCrash</span>
+      <span class="brand__env">CR1</span>
+    </a>
+
+    @if (auth.isOfficerOrAdmin()) {
+      <nav class="nav" aria-label="Main">
+        <a routerLink="/reports" routerLinkActive="is-active">Workspace</a>
+        <a routerLink="/admin" routerLinkActive="is-active">Admin</a>
+      </nav>
+    }
+
+    <div class="user">
+      <button type="button" class="user__btn" [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" (click)="toggleMenu()">
+        <span class="user__avatar">{{ initial() }}</span>
+        <span class="user__name">{{ name() }}</span>
+        <i class="ph ph-caret-down user__chev" [class.user__chev--up]="menuOpen()" aria-hidden="true"></i>
+      </button>
+
+      @if (menuOpen()) {
+        <div class="menu" role="menu">
+          <div class="menu__who">
+            <strong>{{ name() }}</strong>
+            <span>{{ roleLabel() ?? 'Citizen' }} · ID {{ maskedId() }}</span>
+          </div>
+          <a class="menu__item" role="menuitem" routerLink="/reports" (click)="closeMenu()">
+            <i class="ph ph-file-text icon-sm" aria-hidden="true"></i>
+            My workspace
+          </a>
+          @if (auth.isOfficerOrAdmin()) {
+            <a class="menu__item" role="menuitem" routerLink="/admin" (click)="closeMenu()">
+              <i class="ph ph-shield-check icon-sm" aria-hidden="true"></i>
+              Admin
+            </a>
+          }
+          <button type="button" class="menu__item menu__item--out" role="menuitem" (click)="signOut()">
+            <i class="ph ph-sign-out icon-sm" aria-hidden="true"></i>
+            Sign out
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</header>

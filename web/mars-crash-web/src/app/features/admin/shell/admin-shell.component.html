@@ -1,0 +1,44 @@
+<div class="layout">
+  <aside class="side">
+    <nav class="side__nav" aria-label="Admin">
+      <span class="side__group">Overview</span>
+      <a routerLink="/admin" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+        <i class="ph ph-squares-four" aria-hidden="true"></i> Command centre
+      </a>
+
+      <span class="side__group">Work</span>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin/review" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }">
+          <i class="ph ph-seal-check" aria-hidden="true"></i> Report review
+          @if (store.reviewCount()) { <span class="badge badge--amber">{{ store.reviewCount() }}</span> }
+        </a>
+      }
+      <a routerLink="/admin/review/uploads" routerLinkActive="is-active">
+        <i class="ph ph-images" aria-hidden="true"></i> Uploads
+        @if (store.pendingCount()) { <span class="badge">{{ store.pendingCount() }}</span> }
+      </a>
+      <a routerLink="/admin/transfers" routerLinkActive="is-active">
+        <i class="ph ph-arrows-left-right" aria-hidden="true"></i> Transfers
+        @if (store.transferCount()) { <span class="badge">{{ store.transferCount() }}</span> }
+      </a>
+
+      @if (auth.isAdmin()) {
+        <span class="side__group">Manage</span>
+        <a routerLink="/admin/users" routerLinkActive="is-active">
+          <i class="ph ph-users" aria-hidden="true"></i> Users &amp; access
+        </a>
+        <a routerLink="/admin/stations" routerLinkActive="is-active">
+          <i class="ph ph-police-car" aria-hidden="true"></i> Stations
+        </a>
+      }
+    </nav>
+
+    <p class="side__scope" [attr.title]="scopeText()">
+      <i class="ph ph-shield-check" aria-hidden="true"></i> {{ roleLabel() }}
+    </p>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

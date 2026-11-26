@@ -1,0 +1,403 @@
+<main class="shell">
+  <!-- HEADER & PRIMARY CTA -->
+  <section class="page-head">
+    <div>
+      <p class="eyebrow">{{ facade.greeting() }}, {{ facade.auth.user()?.firstName || 'Officer' }}</p>
+      <h1>Crash Report Workspace</h1>
+      <p class="muted">Create, resume within 72 hours, or download official 4-page CR1 documents.</p>
+    </div>
+    <button type="button" class="btn-primary btn-lg" (click)="facade.openCreate()">
+      <i class="ph ph-plus" aria-hidden="true"></i>
+      New CR1 report
+    </button>
+  </section>
+
+  <!-- KPI SUMMARY -->
+  <section class="kpi-grid">
+    <article class="kpi-card kpi-hero">
+      <div class="kpi-head">
+        <span class="kpi-label">Total records</span>
+        <span class="kpi-chip">All time</span>
+      </div>
+      <strong class="kpi-value">{{ facade.totalCount() }}</strong>
+
+      <div class="stack-bar" role="img" [attr.aria-label]="'Drafts ' + facade.composition().draft + '%, submitted ' + facade.composition().submitted + '%, closed ' + facade.composition().closed + '%'">
+        <span class="seg seg-draft" [style.width.%]="facade.composition().draft"></span>
+        <span class="seg seg-submitted" [style.width.%]="facade.composition().submitted"></span>
+        <span class="seg seg-closed" [style.width.%]="facade.composition().closed"></span>
+      </div>
+      <ul class="legend">
+        <li><span class="dot dot-draft"></span>Drafts <b>{{ facade.composition().draft }}%</b></li>
+        <li><span class="dot dot-submitted"></span>Submitted <b>{{ facade.composition().submitted }}%</b></li>
+        <li><span class="dot dot-closed"></span>Closed <b>{{ facade.composition().closed }}%</b></li>
+      </ul>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-head">
+        <span class="kpi-label">Active drafts</span>
+        <span class="kpi-icon tone-amber">
+          <i class="ph ph-clock" aria-hidden="true"></i>
+        </span>
+      </div>
+      <strong class="kpi-value">{{ facade.draftCount() }}</strong>
+      @if (facade.urgentCount() > 0) {
+        <span class="kpi-foot foot-warn">{{ facade.urgentCount() }} expiring within 24h</span>
+      } @else {
+        <span class="kpi-foot">72-hour draft window</span>
+      }
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-head">
+        <span class="kpi-label">Submitted</span>
+        <span class="kpi-icon tone-green">
+          <i class="ph ph-lock-simple" aria-hidden="true"></i>
+        </span>
+      </div>
+      <strong class="kpi-value">{{ facade.submittedCount() }}</strong>
+      <span class="kpi-foot">Locked &amp; immutable</span>
+    </article>
+
+    <article class="kpi-card">
+      <div class="kpi-head">
+        <span class="kpi-label">Expired / cancelled</span>
+        <span class="kpi-icon tone-slate">
+          <i class="ph ph-minus-circle" aria-hidden="true"></i>
+        </span>
+      </div>
+      <strong class="kpi-value">{{ facade.closedCount() }}</strong>
+      <span class="kpi-foot">No further action</span>
+    </article>
+  </section>
+
+  <!-- CREATE NEW REPORT MODAL -->
+  @if (facade.showCreate()) {
+    <div class="modal-overlay">
+      <div class="modal-backdrop"></div>
+
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="create-title">
+        <header class="modal-head">
+          <div>
+            <h3 id="create-title">Start new CR1 report</h3>
+            <p class="muted-sm">Assigns a province-prefixed MARS_ID with a 72-hour draft window.</p>
+          </div>
+          <button type="button" class="icon-close" aria-label="Close" (click)="facade.closeCreate()">
+            <i class="ph ph-x" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <div class="modal-body">
+          <div class="gps-row">
+            <div>
+              <strong>Use my location</strong>
+              <span>Find the SAPS station responsible for this spot (CR1 Rule 6)</span>
+            </div>
+            <button type="button" class="btn-secondary" [disabled]="facade.locating()" (click)="facade.detectNearestStations()">
+              @if (facade.locating()) {
+                <span class="spinner"></span> Locating…
+              } @else {
+                <i class="ph ph-crosshair" aria-hidden="true"></i>
+                Locate
+              }
+            </button>
+          </div>
+
+          @if (facade.gpsError(); as err) {
+            <div class="inline-alert">{{ err }}</div>
+          }
+
+          @if (facade.match()?.station; as st) {
+            <div class="match-card" role="status">
+              <i class="ph ph-shield-check icon-lg" aria-hidden="true"></i>
+              <div class="match-text">
+                <strong>{{ st.name }}</strong>
+                <span>
+                  @if (facade.match()?.method === 'Precinct') { Crash point is inside this precinct }
+                  @else { Nearest SAPS station · {{ st.distanceKm }} km — confirm it covers this area }
+                  @if (st.districtName) { · {{ st.districtName }} }
+                </span>
+                @if (facade.match()?.metro; as metro) {
+                  <span class="match-metro"><i class="ph ph-car-profile icon-sm" aria-hidden="true"></i> Metro / traffic: {{ metro.name }}</span>
+                }
+              </div>
+              @if (facade.selectedStationId() !== st.id) {
+                <span class="match-override">Changed</span>
+              }
+            </div>
+          }
+
+          @if (facade.nearestOffices().length > 0) {
+            <div class="gps-chips">
+              <span class="chips-label">Or choose</span>
+              @for (n of facade.nearestOffices(); track n.id) {
+                <button type="button" class="chip" [class.active]="facade.selectedStationId() === n.id" (click)="facade.pickNearest(n)">
+                  {{ n.name }} <span class="chip-meta">{{ n.distanceKm }} km</span>
+                </button>
+              }
+            </div>
+          }
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="mr-province">Province</label>
+              <select id="mr-province" (change)="facade.onProvinceChange(+$any($event.target).value)">
+                @for (p of facade.provinces(); track p.id) {
+                  <option [value]="p.id" [selected]="p.id === facade.selectedProvinceId()">{{ p.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="mr-district">District / Metro</label>
+              <select id="mr-district" (change)="facade.onDistrictChange($any($event.target).value)">
+                @for (d of facade.districts(); track d.id) {
+                  <option [value]="d.id" [selected]="d.id === facade.selectedDistrictId()">{{ d.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field field-full">
+              <label for="mr-station">SAPS Station / MMT Office</label>
+              <select id="mr-station" (change)="facade.selectedStationId.set($any($event.target).value)">
+                @for (o of facade.offices(); track o.id) {
+                  <option [value]="o.id" [selected]="o.id === facade.selectedStationId()">{{ o.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field field-full">
+              <label for="mr-barcode">Paper CR1 barcode <span class="optional">Optional</span></label>
+              <input id="mr-barcode" class="mono" placeholder="GP1711945" [value]="facade.paperBarcode()" (input)="facade.paperBarcode.set($any($event.target).value)" />
+            </div>
+          </div>
+        </div>
+
+        <footer class="modal-foot">
+          <p class="muted-sm">
+            @if (facade.selectedProvince(); as p) {
+              Issued as <span class="mono strong">{{ p.code }}-••••••</span>
+            }
+          </p>
+          <div class="row-actions-end">
+            <button type="button" class="btn-text" [disabled]="facade.creating()" (click)="facade.closeCreate()">Cancel</button>
+            <button type="button" class="btn-primary" [disabled]="facade.creating() || !facade.selectedStationId()" (click)="facade.createReport()">
+              @if (facade.creating()) {
+                <span class="spinner spinner-light"></span> Generating MARS_ID…
+              } @else {
+                Create &amp; open sections A–G
+              }
+            </button>
+          </div>
+        </footer>
+      </section>
+    </div>
+  }
+
+  <!-- FILTER & SEARCH BAR -->
+  <div class="toolbar">
+    <div class="tabs" role="tablist">
+      @for (tab of facade.tabs(); track tab.key) {
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="facade.statusFilter() === tab.key"
+          [attr.aria-selected]="facade.statusFilter() === tab.key"
+          (click)="facade.setStatus(tab.key)">
+          {{ tab.label }}
+          <span class="tab-count">{{ tab.count }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="search">
+      <i class="ph ph-magnifying-glass search-ico" aria-hidden="true"></i>
+      <input
+        type="search"
+        class="search-input"
+        placeholder="Search MARS_ID, ID number or barcode"
+        [value]="facade.searchQuery()"
+        (input)="facade.setSearch($any($event.target).value)"
+      />
+      @if (facade.searchQuery()) {
+        <button type="button" class="search-clear" aria-label="Clear search" (click)="facade.setSearch('')">×</button>
+      }
+    </div>
+
+    <button type="button" class="tab-btn" [class.active]="facade.mineOnly()" [attr.aria-pressed]="facade.mineOnly()" (click)="facade.toggleMine()">
+      <i class="ph ph-user icon-sm" aria-hidden="true"></i> My reports
+    </button>
+    @if (facade.auth.isAdmin()) {
+      <button type="button" class="tab-btn" [disabled]="facade.exporting()" (click)="facade.exportCsv()" title="Download the filtered list as a spreadsheet (no personal data)">
+        <i class="ph ph-file-csv icon-sm" aria-hidden="true"></i> {{ facade.exporting() ? 'Exporting…' : 'Export CSV' }}
+      </button>
+    }
+  </div>
+
+  <!-- MAIN RECORD TABLE -->
+  <div class="card table-card" [class.is-busy]="facade.loading() && facade.filteredRows().length > 0" [attr.aria-busy]="facade.loading()">
+    @if (facade.loading() && facade.filteredRows().length > 0) {
+      <div class="ui-busy-overlay" role="status">
+        <span class="ui-spinner-lg"></span>
+        <span class="sr-only">Loading reports…</span>
+      </div>
+    }
+    @if (!facade.loading() && facade.filteredRows().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <i class="ph ph-file-text icon-xl" aria-hidden="true"></i>
+        </div>
+        @if (facade.hasActiveFilters()) {
+          <strong>No reports match your filters</strong>
+          <p class="muted">Try a different status or search term.</p>
+          <button type="button" class="btn-secondary" (click)="facade.resetFilters()">Clear filters</button>
+        } @else {
+          <strong>No crash reports yet</strong>
+          <p class="muted">Start capturing your first CR1 report.</p>
+          <button type="button" class="btn-primary" (click)="facade.openCreate()">New CR1 report</button>
+        }
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th [attr.aria-sort]="facade.ariaSort('marsId')">
+                <button type="button" class="ui-sort" [class.is-sorted]="facade.sortKey() === 'marsId'" (click)="facade.sortBy('marsId')">
+                  Reference <i class="ph" [class.ph-caret-up]="facade.sortKey() === 'marsId' && !facade.sortDesc()" [class.ph-caret-down]="facade.sortKey() !== 'marsId' || facade.sortDesc()" aria-hidden="true"></i>
+                </button>
+              </th>
+              <th>Reporter</th>
+              <th>Progress</th>
+              <th [attr.aria-sort]="facade.ariaSort('status')">
+                <button type="button" class="ui-sort" [class.is-sorted]="facade.sortKey() === 'status'" (click)="facade.sortBy('status')">
+                  Status <i class="ph" [class.ph-caret-up]="facade.sortKey() === 'status' && !facade.sortDesc()" [class.ph-caret-down]="facade.sortKey() !== 'status' || facade.sortDesc()" aria-hidden="true"></i>
+                </button>
+              </th>
+              <th [attr.aria-sort]="facade.ariaSort('updated')">
+                <button type="button" class="ui-sort" [class.is-sorted]="facade.sortKey() === 'updated'" (click)="facade.sortBy('updated')">
+                  Updated <i class="ph" [class.ph-caret-up]="facade.sortKey() === 'updated' && !facade.sortDesc()" [class.ph-caret-down]="facade.sortKey() !== 'updated' || facade.sortDesc()" aria-hidden="true"></i>
+                </button>
+              </th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (facade.loading() && facade.filteredRows().length === 0) {
+              @for (s of facade.skeletonRows; track s) {
+                <tr class="skeleton-row">
+                  <td><span class="skel skel-lg"></span><span class="skel skel-sm"></span></td>
+                  <td><span class="skel"></span></td>
+                  <td><span class="skel"></span></td>
+                  <td><span class="skel skel-pill"></span></td>
+                  <td><span class="skel"></span></td>
+                  <td class="right"><span class="skel skel-btn"></span></td>
+                </tr>
+              }
+            } @else {
+              @for (row of facade.filteredRows(); track row.id) {
+                <tr>
+                  <td class="cell-ref" data-label="Reference">
+                    <div class="ref-line">
+                      <span class="mars-ref mono">{{ row.marsId }}</span>
+                      <button type="button" class="icon-btn" [class.copied]="facade.copiedId() === row.id" [attr.aria-label]="'Copy ' + row.marsId" (click)="facade.copyRef(row)">
+                        @if (facade.copiedId() === row.id) {
+                          <i class="ph ph-check icon-sm" aria-hidden="true"></i>
+                        } @else {
+                          <i class="ph ph-copy icon-sm" aria-hidden="true"></i>
+                        }
+                      </button>
+                    </div>
+                    @if (row.paperBookBarcode) {
+                      <div class="sub-code mono">Paper · {{ row.paperBookBarcode }}</div>
+                    }
+                  </td>
+                  <td data-label="Reporter"><span class="mono">{{ facade.maskId(row.reporterIdNumber) }}</span></td>
+                  <td data-label="Progress">
+                    <div class="progress-wrap">
+                      <div class="progress-bar" [class.complete]="facade.getProgressPct(row) === 100">
+                        <div class="progress-fill" [style.width.%]="facade.getProgressPct(row)"></div>
+                      </div>
+                      <span class="progress-val">{{ row.savedSections }}/{{ row.totalSections }}</span>
+                    </div>
+                  </td>
+                  <td data-label="Status">
+                    <span class="status-pill status-{{ row.status.toLowerCase() }}"><span class="pill-dot"></span>{{ row.status }}</span>
+                    @if (facade.getExpiryLabel(row); as exp) {
+                      <div class="expiry-note expiry-{{ facade.getExpiryTone(row) }}">{{ exp }}</div>
+                    }
+                  </td>
+                  <td data-label="Updated">
+                    <div class="date-main">{{ row.updatedAtUtc | date:'d MMM y' }}</div>
+                    <div class="sub-code">{{ facade.getRelativeTime(row.updatedAtUtc) }}</div>
+                  </td>
+                  <td class="right cell-actions">
+                    <div class="row-actions">
+                      <button type="button" class="row-btn row-btn--ghost" [disabled]="facade.downloadingId() === row.id" (click)="facade.downloadPdf(row)">
+                        @if (facade.downloadingId() === row.id) {
+                          <span class="spinner"></span>
+                        } @else {
+                          <i class="ph ph-download-simple icon-sm" aria-hidden="true"></i>
+                        }
+                        PDF
+                      </button>
+                      @if (facade.isDraft(row)) {
+                        <button type="button" class="row-btn row-btn--primary" (click)="facade.openReport(row.id)">
+                          <i class="ph ph-pencil-simple icon-sm" aria-hidden="true"></i>
+                          Resume
+                        </button>
+                      } @else {
+                        <button type="button" class="row-btn row-btn--ghost" (click)="facade.openReport(row.id)">
+                          <i class="ph ph-eye icon-sm" aria-hidden="true"></i>
+                          View
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (facade.total() > 0) {
+        <nav class="table-foot ui-pager" aria-label="Reports pages">
+          <span class="ui-pager-range">
+            <b>{{ facade.firstRow() }}–{{ facade.lastRow() }}</b> of <b>{{ facade.total() }}</b> reports
+          </span>
+
+          <label class="ui-pager-size">
+            Rows per page
+            <select [value]="facade.pageSize()" (change)="facade.setPageSize(+$any($event.target).value)" [disabled]="facade.loading()">
+              @for (n of facade.pageSizes; track n) {
+                <option [value]="n" [selected]="n === facade.pageSize()">{{ n }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="ui-pager-pages">
+            <button type="button" class="ui-pager-btn" aria-label="Previous page"
+                    [disabled]="facade.loading() || facade.page() === 1" (click)="facade.goToPage(facade.page() - 1)">
+              <i class="ph ph-caret-left icon-sm" aria-hidden="true"></i>
+            </button>
+            @for (p of facade.pageNumbers(); track $index) {
+              @if (p === null) {
+                <span class="ui-pager-gap" aria-hidden="true">…</span>
+              } @else {
+                <button type="button" class="ui-pager-btn" [class.active]="p === facade.page()"
+                        [attr.aria-current]="p === facade.page() ? 'page' : null"
+                        [disabled]="facade.loading()" (click)="facade.goToPage(p)">{{ p }}</button>
+              }
+            }
+            <button type="button" class="ui-pager-btn" aria-label="Next page"
+                    [disabled]="facade.loading() || facade.page() === facade.pageCount()" (click)="facade.goToPage(facade.page() + 1)">
+              <i class="ph ph-caret-right icon-sm" aria-hidden="true"></i>
+            </button>
+          </div>
+        </nav>
+      }
+    }
+  </div>
+</main>

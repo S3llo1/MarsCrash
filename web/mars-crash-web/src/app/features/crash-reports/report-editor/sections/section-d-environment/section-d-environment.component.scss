@@ -1,0 +1,144 @@
+@use '../../../../../shared/styles/cr1-form';
+
+// ── Three columns of option groups, like CR1 page 2 ──
+.env-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.6rem 0.6rem 0;
+}
+.env-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.specify {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  margin: 0.35rem 0.6rem 0 0.7rem;
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--cr-line);
+
+  .hint { white-space: nowrap; }
+
+  &.hit-run .q {
+    margin-right: 0.25rem;
+    color: var(--cr-label);
+    font-size: 0.76rem;
+    font-weight: 600;
+  }
+}
+
+// Road segment grade — one line of ticks per vehicle
+.grade-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  padding: 0.2rem 0 0.2rem 0.7rem;
+
+  & + & { border-top: 1px dashed var(--cr-line); }
+  .tick-grid { padding-left: 0; }
+}
+.veh-letter {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.1rem;
+  background: var(--cr-accent);
+  border-radius: 4px;
+  color: #fff;
+  font: 700 0.78rem var(--font-mono);
+}
+
+// ── Accident sketch ──
+.sketch-panel,
+.sketch-panel + .grp-panel {
+  margin: 0.6rem 0.6rem 0;
+}
+.sketch-tools {
+  display: inline-flex;
+  gap: 0.35rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.sketch-wrap {
+  margin: 0.15rem 0.6rem 0;
+  border: 1px solid var(--cr-box-border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.sketch-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 460;
+  cursor: crosshair;
+  touch-action: none;
+}
+.sketch-help {
+  margin: 0.4rem 0.7rem 0;
+  color: var(--cr-muted);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+// ── Brief description on ruled lines ──
+.lined {
+  --line: 1.7rem;
+  position: relative;
+  margin: 0.1rem 0.6rem 0;
+  padding: 0 0.6rem;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--line) - 1px),
+      var(--cr-line) calc(var(--line) - 1px) var(--line)
+    ),
+    #fff;
+  border: 1px solid var(--cr-box-border);
+  border-radius: 4px;
+
+  &:focus-within {
+    border-color: var(--cr-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 18%, transparent);
+  }
+
+  .lead {
+    position: absolute;
+    top: 0;
+    left: 0.6rem;
+    line-height: var(--line);
+    color: var(--cr-muted);
+    font-size: 0.8rem;
+    font-style: italic;
+    pointer-events: none;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-height: calc(var(--line) * 4);
+    padding: 0;
+    text-indent: 7.6rem; // leave room for "It is alleged that"
+    background: transparent;
+    border: 0;
+    outline: 0;
+    resize: vertical;
+    color: var(--cr-ink);
+    font: 500 0.85rem/var(--line) var(--font-sans);
+  }
+}
+
+@media (max-width: 1100px) {
+  .env-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .env-cols { grid-template-columns: minmax(0, 1fr); }
+}

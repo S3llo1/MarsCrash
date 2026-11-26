@@ -1,0 +1,146 @@
+<div class="container-shell">
+  @if (facade.store.loading()) {
+    <div class="card loading">
+      <span class="spinner" aria-hidden="true"></span>
+      Loading CR1 Crash Report…
+    </div>
+  } @else if (facade.store.report(); as r) {
+    @let cs = facade.store.casualtySummary();
+
+    <header class="cr-header">
+      <div class="title-block">
+        <button type="button" class="back-link" (click)="facade.backToGrid()">
+          <i class="ph ph-caret-left icon-sm" aria-hidden="true"></i>
+          Back to Main Records
+        </button>
+        <div class="title-row">
+          <h1>CR1 Report <span class="mars-id">{{ r.marsId }}</span></h1>
+          <span class="status-pill status-{{ r.status.toLowerCase() }}">{{ r.status }}</span>
+          @if (facade.expiryLabel(); as exp) {
+            <span class="expiry-pill tone-{{ facade.expiryTone() }}">
+              <i class="ph ph-clock icon-xs" aria-hidden="true"></i>
+              Expires in {{ exp }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="casualty-strip" aria-label="Casualty summary">
+          <div class="cas-tile fatal" [class.has]="cs.fatal > 0">
+            <strong>{{ cs.fatal }}</strong><span>Fatal</span>
+          </div>
+          <div class="cas-tile serious" [class.has]="cs.serious > 0">
+            <strong>{{ cs.serious }}</strong><span>Serious</span>
+          </div>
+          <div class="cas-tile">
+            <strong>{{ cs.slight }}</strong><span>Slight</span>
+          </div>
+          <div class="cas-tile">
+            <strong>{{ cs.uninjured }}</strong><span>Uninjured</span>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary" (click)="facade.store.downloadPdf(false)">
+          <i class="ph ph-download-simple" aria-hidden="true"></i>
+          Download CR1 PDF
+        </button>
+      </div>
+    </header>
+
+    @if (r.status === 'Returned') {
+      <section class="rework-panel" aria-labelledby="rework-title">
+        <div class="rework-head">
+          <i class="ph ph-arrow-u-up-left icon-md" aria-hidden="true"></i>
+          <div>
+            <h2 id="rework-title">Returned for corrections</h2>
+            <p>
+              A reviewer sent this report back{{ r.returnedAtUtc ? ' on ' + (r.returnedAtUtc | date: 'd MMM, HH:mm') : '' }}.
+              Fix the points below, save each section, then submit again from Section G.
+              @if (r.expiresAtUtc) {
+                <strong [class.overdue]="r.isReworkOverdue">
+                  {{ r.isReworkOverdue ? 'The rework deadline has passed' : 'Due ' + (r.expiresAtUtc | date: 'd MMM, HH:mm') }}.
+                </strong>
+              }
+            </p>
+          </div>
+        </div>
+        <ul class="rework-notes">
+          @for (n of facade.store.reworkNotes(); track $index) {
+            <li>
+              @if (n.section) {
+                <button type="button" class="rework-section" (click)="facade.selectSection(n.section)">Section {{ n.section }}</button>
+              } @else {
+                <span class="rework-section rework-section--all">Overall</span>
+              }
+              <span>{{ n.note }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (facade.externalChangeText(); as changeText) {
+      <div class="change-banner" role="status">
+        <i class="ph ph-arrows-clockwise icon-sm" aria-hidden="true"></i>
+        <span>{{ changeText }} You are looking at an older version.</span>
+        <button type="button" class="btn-secondary btn-sm" [disabled]="facade.reloading()" (click)="facade.reloadLatest()">
+          {{ facade.reloading() ? 'Loading…' : 'Load latest' }}
+        </button>
+        <button type="button" class="change-dismiss" aria-label="Dismiss" (click)="facade.externalChange.set(null)">
+          <i class="ph ph-x icon-xs" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
+
+    <div class="cr-layout">
+      <aside class="section-nav" aria-label="CR1 sections">
+        <div class="nav-head">
+          <span>Sections</span>
+          <span class="nav-progress">{{ facade.store.savedSectionSet().size }}/{{ facade.sections.length }} saved</span>
+        </div>
+        <progress class="nav-progress-bar" [value]="facade.store.savedSectionSet().size" [max]="facade.sections.length" aria-hidden="true"></progress>
+        <div class="section-tabs">
+          @for (s of facade.sections; track s.code) {
+            <button
+              type="button"
+              class="sec-tab"
+              [class.active]="facade.store.activeSection() === s.code"
+              [class.saved]="facade.store.savedSectionSet().has(s.code)"
+              [attr.aria-current]="facade.store.activeSection() === s.code ? 'step' : null"
+              (click)="facade.selectSection(s.code)">
+              <span class="sec-code">{{ s.code }}</span>
+              <span class="sec-title">
+                {{ s.title }}
+                @if (facade.store.lastSavedAt().get(s.code); as savedAt) {
+                  <span class="sec-time">Saved {{ savedAt | date: 'd MMM, HH:mm' }}</span>
+                }
+              </span>
+              @if (facade.store.reworkSections().has(s.code)) {
+                <i class="ph ph-flag icon-sm flag-rework" role="img" aria-label="The reviewer asked for changes here"></i>
+              }
+              @if (facade.store.dirtySections().includes(s.code)) {
+                <span class="dot-dirty" title="Unsaved changes"></span>
+              } @else if (facade.store.savedSectionSet().has(s.code)) {
+                <i class="ph ph-check icon-sm check" role="img" aria-label="Saved"></i>
+              }
+            </button>
+          }
+        </div>
+      </aside>
+
+      <div class="cr-main">
+        <main class="section-stage">
+          @switch (facade.store.activeSection()) {
+            @case ('A') { <app-section-a-location /> }
+            @case ('B') { <app-section-b-vehicles /> }
+            @case ('C') { <app-section-c-persons /> }
+            @case ('D') { <app-section-d-environment /> }
+            @case ('E') { <app-section-e-pedestrians /> }
+            @case ('F') { <app-section-f-factors /> }
+            @case ('G') { <app-section-g-official /> }
+          }
+        </main>
+      </div>
+    </div>
+  }
+</div>

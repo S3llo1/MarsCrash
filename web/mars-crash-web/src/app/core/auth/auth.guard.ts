@@ -3,7 +3,10 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
-export const authGuard: CanActivateFn = () => {
+/** Signed-out visitors go to the login page, which brings them back here afterwards. */
+export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
-  return auth.isAuthenticated() ? true : inject(Router).createUrlTree(['/login']);
+  if (auth.isAuthenticated()) return true;
+  const returnUrl = state.url && state.url !== '/' ? { returnUrl: state.url } : undefined;
+  return inject(Router).createUrlTree(['/login'], { queryParams: returnUrl });
 };

@@ -18,4 +18,14 @@ public abstract class BaseSpecification<TEntity> : ISpecification<TEntity> where
     protected void ApplyOrderBy(Expression<Func<TEntity, object>> orderBy) => OrderBy = orderBy;
     protected void ApplyOrderByDescending(Expression<Func<TEntity, object>> orderByDesc) => OrderByDescending = orderByDesc;
     protected void EnableTracking() => AsNoTracking = false;
+
+    public int? Skip { get; private set; }
+    public int? Take { get; private set; }
+
+    /// <summary>Database paging: page is 1-based.</summary>
+    protected void ApplyPaging(int page, int pageSize)
+    {
+        Skip = (Math.Max(1, page) - 1) * pageSize;
+        Take = pageSize;
+    }
 }

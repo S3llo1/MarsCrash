@@ -1,0 +1,88 @@
+<section class="ra">
+  <header class="ra__head">
+    <h3 class="ra__title">Officer actions</h3>
+    <span class="ra__status">{{ status() }}</span>
+  </header>
+
+  <div class="ra__actions">
+    @if (canExtend()) {
+      <button type="button" class="btn btn--ghost" [disabled]="busy()" (click)="extendOpen.set(true)">Extend draft</button>
+    }
+    <button type="button" class="btn btn--ghost" (click)="toggleAudit()">
+      {{ auditOpen() ? 'Hide' : 'Show' }} audit trail
+    </button>
+  </div>
+
+  <!-- Rule 29 -->
+  @if (living().length) {
+    <div class="ra__block">
+      <p class="ra__label">Rule 29 · fatal update (within 30 days of crash)</p>
+      @for (p of living(); track p.id) {
+        <div class="ra__person">
+          <span>{{ label(p) }} @if (p.role) { <small>· {{ p.role }}</small> }</span>
+          <button type="button" class="btn btn--danger-ghost btn--sm" [disabled]="busy()" (click)="openFatal(p)">Mark fatal</button>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Audit trail -->
+  @if (auditOpen()) {
+    <div class="ra__block">
+      <p class="ra__label">Audit trail</p>
+      @if (auditLogs(); as logs) {
+        <ol class="audit">
+          @for (log of logs; track log.id) {
+            <li class="audit__item">
+              <span class="audit__action">{{ log.action ?? 'Event' }}</span>
+              @if (log.createdAtUtc) { <span class="audit__time">{{ log.createdAtUtc | date: 'd MMM y, HH:mm' }}</span> }
+            </li>
+          } @empty {
+            <li class="audit__empty">No entries.</li>
+          }
+        </ol>
+      } @else {
+        <p class="audit__empty">Loading…</p>
+      }
+    </div>
+  }
+</section>
+
+<!-- Extend popup -->
+@if (extendOpen()) {
+  <div class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <h2 class="sheet__title">Extend draft</h2>
+      <p class="muted">Overrides the 3-day rule. Expired drafts are reopened.</p>
+      <div class="seg">
+        @for (h of hourOptions; track h) {
+          <button type="button" class="seg__btn" [class.seg__btn--on]="extendHours() === h" (click)="extendHours.set(h)">
+            {{ h < 168 ? h + ' h' : '7 days' }}
+          </button>
+        }
+      </div>
+      <div class="sheet__actions">
+        <button type="button" class="btn btn--ghost" (click)="extendOpen.set(false)">Cancel</button>
+        <button type="button" class="btn btn--primary" [disabled]="busy()" (click)="confirmExtend()">Extend</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Rule 29 popup -->
+@if (fatalPerson(); as person) {
+  <div class="overlay">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <h2 class="sheet__title">Mark {{ label(person) }} as fatal?</h2>
+      <p class="muted">Sets injury severity to 1 (Fatal). This is recorded in the audit trail.</p>
+      <label class="field">
+        <span class="field__label">Reason / source (e.g. hospital, mortuary ref)</span>
+        <textarea class="input" rows="3" [value]="fatalReason()" (input)="fatalReason.set(value($event))"></textarea>
+      </label>
+      <div class="sheet__actions">
+        <button type="button" class="btn btn--ghost" (click)="fatalPerson.set(null)">Cancel</button>
+        <button type="button" class="btn btn--danger" [disabled]="busy() || !fatalReason().trim()" (click)="confirmFatal()">Mark fatal</button>
+      </div>
+    </div>
+  </div>
+}

@@ -15,4 +15,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- National SAPS / metro-police office list (see Seed/ReferenceData/README.md) -->
+    <EmbeddedResource Include="Seed/ReferenceData/za-authority-offices.json" />
+  </ItemGroup>
+
 </Project>

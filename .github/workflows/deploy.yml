@@ -1,0 +1,113 @@
+# Build, test and deploy MarsCrash: API -> Azure Web App, Angular web -> Azure Static Web Apps.
+# The Flutter app is not deployed from here.
+#
+# Repository secrets (Settings > Secrets and variables > Actions > Secrets):
+#   AZURE_WEBAPP_PUBLISH_PROFILE      publish profile XML of the API Web App
+#   JWT_SIGNING_KEY                   random key, 32+ characters (never the one in appsettings.json)
+#   AZURE_STATIC_WEB_APPS_API_TOKEN   deployment token of the Static Web App
+# Repository variables (same page > Variables):
+#   AZURE_WEBAPP_NAME                 the API Web App name, e.g. marscrash-api
+#   API_URL                           the deployed API with /api/, e.g. https://marscrash-api.azurewebsites.net/api/
+#
+# Set on the API Web App itself (not here): Cors__Origins and the DefaultConnection connection string.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'tests/**', 'web/**', 'MarsCrash.slnx', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false # never stop a deployment half-way
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore MarsCrash.slnx
+
+      - name: Build
+        run: dotnet build MarsCrash.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test MarsCrash.slnx -c Release --no-build --verbosity normal
+
+      - name: Publish
+        run: dotnet publish src/MarsCrash.Api/MarsCrash.Api.csproj -c Release --no-build -o publish
+
+      # The signing key goes into the published folder only (never the repo or a stored artifact).
+      # An app setting Jwt__SigningKey on the Web App, if you add one, still wins over this file.
+      - name: Production settings
+        env:
+          JWT_SIGNING_KEY: ${{ secrets.JWT_SIGNING_KEY }}
+        run: |
+          if [ "${#JWT_SIGNING_KEY}" -lt 32 ]; then
+            echo "::error::Secret JWT_SIGNING_KEY is missing or shorter than 32 characters."
+            exit 1
+          fi
+          jq -n --arg key "$JWT_SIGNING_KEY" '{ Jwt: { SigningKey: $key } }' > publish/appsettings.Production.json
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: web/mars-crash-web
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/mars-crash-web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      # environment.prod.ts carries a placeholder; the real API address comes from the API_URL variable.
+      - name: Point at the deployed API
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          case "$API_URL" in
+            https://*/api/) ;;
+            *) echo "::error::Variable API_URL must look like https://<host>/api/ (got '$API_URL')."; exit 1 ;;
+          esac
+          sed -i "s#https://<api-app>.azurewebsites.net/api/#${API_URL}#" src/environments/environment.prod.ts
+          grep -q "$API_URL" src/environments/environment.prod.ts
+
+      - name: Build
+        run: npx ng build --configuration production
+
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: upload
+          app_location: web/mars-crash-web/dist/mars-crash-web/browser
+          skip_app_build: true
+          skip_api_build: true

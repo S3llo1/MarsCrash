@@ -12,8 +12,17 @@ class AuthRepository {
   final Dio _dio;
   final TokenStorage _storage;
 
-  Future<AuthUser> login(String identifier, String password) =>
-      _issue('/api/auth/login', {'identifier': identifier, 'password': password});
+  /// Step 1: checks the password; the server sends a one-time PIN. No tokens yet.
+  Future<LoginChallenge> login(String identifier, String password) =>
+      _challenge('/api/auth/login', {'identifier': identifier, 'password': password});
+
+  /// Step 2: the PIN for the challenge starts the session.
+  Future<AuthUser> verifyLogin(String challengeId, String otpCode) =>
+      _issue('/api/auth/login/verify', {'challengeId': challengeId, 'otpCode': otpCode});
+
+  /// A new PIN for an open challenge (optionally by the other channel); the old PIN stops working.
+  Future<LoginChallenge> resendLogin(String challengeId, {String? channel}) =>
+      _challenge('/api/auth/login/resend', {'challengeId': challengeId, 'channel': channel});
 
   Future<AuthUser> verifyOtp(String identifier, String otpCode, {String? newPassword}) =>
       _issue('/api/auth/verify-otp', {
@@ -34,7 +43,37 @@ class AuthRepository {
     }
   }
 
-  Future<void> logout() => _storage.clear();
+  /// Ends the session on the server too (the refresh token stops working), then forgets it here.
+  Future<void> logout() async {
+    final refresh = await _storage.readRefresh();
+    if (refresh != null) {
+      try {
+        await _dio.post('/api/auth/logout', data: {'refreshToken': refresh});
+      } catch (_) {
+        // Offline or already expired: signing out on the phone must never fail.
+      }
+    }
+    await _storage.clear();
+  }
+
+  /// GET /api/auth/me: scope and jurisdiction of the signed-in user.
+  Future<Map<String, dynamic>> me() async {
+    try {
+      final res = await _dio.get('/api/auth/me');
+      return res.data as Map<String, dynamic>;
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
+
+  Future<LoginChallenge> _challenge(String path, Map<String, dynamic> body) async {
+    try {
+      final res = await _dio.post(path, data: body);
+      return LoginChallenge.fromJson(res.data as Map<String, dynamic>);
+    } catch (e) {
+      throw ApiException.from(e);
+    }
+  }
 
   Future<AuthUser> _issue(String path, Map<String, dynamic> body) async {
     try {

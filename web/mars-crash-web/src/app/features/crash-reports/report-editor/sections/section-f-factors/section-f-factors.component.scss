@@ -1,0 +1,150 @@
+@use '../../../../../shared/styles/cr1-form';
+
+// Row count must match the label column in the template (side-by-side layout only)
+@media (min-width: 1101px) {
+  .pr-grid.wit { grid-template-rows: repeat(5, auto); }
+}
+
+// ── Major factor status strip ──
+.major-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.6rem 0.6rem 0;
+  padding: 0.5rem 0.8rem;
+  background: #fdf6e7;
+  border: 1px solid #ecd3a0;
+  border-radius: 8px;
+  color: var(--cr-amber, #b45309);
+  font-size: 0.8rem;
+
+  strong { font-weight: 700; }
+
+  .ring-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+  .count {
+    margin-left: auto;
+    color: var(--cr-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &.set {
+    background: color-mix(in srgb, var(--cr-accent) 8%, #fff);
+    border-color: color-mix(in srgb, var(--cr-accent) 35%, transparent);
+    color: var(--cr-accent);
+  }
+}
+
+// ── Three printed columns of factors ──
+.factor-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  padding: 0.6rem 0.6rem 0;
+}
+
+.factor-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.1rem 0.45rem 0;
+}
+
+.factor-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 3px 0.3rem;
+  border-radius: 6px;
+  transition: background-color 120ms ease;
+
+  &:hover { background: color-mix(in srgb, #fff 45%, transparent); }
+
+  .tick {
+    flex: 1;
+    min-width: 0;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .tick-lbl {
+    padding-top: 0.12rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  &.on .tick-lbl { color: var(--cr-ink); font-weight: 600; }
+
+  // The encircled ONE major factor — ring around its box, as drawn on paper
+  &.major {
+    background: color-mix(in srgb, var(--cr-accent) 8%, transparent);
+
+    .tick-box {
+      box-shadow:
+        0 0 0 3px var(--cr-paper),
+        0 0 0 5px var(--cr-accent);
+      border-radius: 50%;
+    }
+  }
+}
+
+.encircle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
+  height: 1.45rem;
+  padding: 0 0.45rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--cr-muted);
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+
+  .factor-row:hover &,
+  .factor-row.on &,
+  &:focus-visible { opacity: 1; }
+
+  &:hover { border-color: var(--cr-box-border); color: var(--cr-ink); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+
+  &.on {
+    opacity: 1;
+    background: var(--cr-accent);
+    border-color: var(--cr-accent);
+    color: #fff;
+
+  }
+}
+
+.other-line {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.1rem 0.3rem 0.3rem 2rem;
+}
+
+// ── Witnesses ──
+.req {
+  color: var(--cr-amber, #b45309);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+@media (hover: none) {
+  .encircle { opacity: 1; }
+}
+@media (max-width: 1100px) {
+  .factor-cols { grid-template-columns: minmax(0, 1fr); }
+}

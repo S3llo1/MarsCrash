@@ -1,0 +1,81 @@
+@use '../../../../../shared/styles/cr1-form';
+
+// Row count must match the label column in the template (side-by-side layout only)
+@media (min-width: 1101px) {
+  .pr-grid.ped { grid-template-rows: repeat(19, auto); }
+}
+
+.add-group { display: inline-flex; gap: 0.4rem; flex-wrap: wrap; }
+
+// Page 4 rows start here — heavier rule, like the page break on paper
+.pr-label.sec-start,
+.pr-cell.sec-start { border-top: 2px solid var(--cr-box-border); }
+
+// Pedestrian / Bicyclist segmented switch in the person header
+.role-switch {
+  display: inline-flex;
+  padding: 2px;
+  background: #fff;
+  border: 1px solid var(--cr-box-border);
+  border-radius: 6px;
+}
+.role-opt {
+  padding: 0.2rem 0.6rem;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  color: var(--cr-label);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+
+  &:hover:not(.on) { background: color-mix(in srgb, var(--cr-accent) 10%, #fff); }
+  &.on { background: var(--cr-accent); color: #fff; }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+}
+
+.na {
+  color: var(--cr-muted);
+  font-size: 0.74rem;
+  font-style: italic;
+}
+
+// Empty states
+.pr-empty.static {
+  cursor: default;
+
+  .ph { color: var(--cr-accent); }
+  &:hover { background: color-mix(in srgb, #fff 35%, transparent); border-color: var(--cr-box-border); color: var(--cr-label); }
+}
+
+.pr-empty.two {
+  flex-direction: column;
+  gap: 0.6rem;
+  cursor: default;
+
+  &:hover { background: color-mix(in srgb, #fff 35%, transparent); border-color: var(--cr-box-border); }
+}
+.slot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 11rem;
+  justify-content: center;
+  height: 2.2rem;
+  padding: 0 0.9rem;
+  background: #fff;
+  border: 1px solid var(--cr-box-border);
+  border-radius: 8px;
+  color: var(--cr-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+
+  .ph { color: var(--cr-accent); }
+  &:hover { border-color: var(--cr-accent); }
+  &:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cr-accent) 25%, transparent); }
+}

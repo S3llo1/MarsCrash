@@ -1,0 +1,172 @@
+// Slim top bar (fintech density): white surface, hairline border, compact nav and account button.
+:host {
+  --mc-container: 1440px;
+  --mc-gutter: 24px;
+
+  display: block;
+  font-family: var(--font-sans);
+}
+
+.bar {
+  height: 56px;
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: saturate(160%) blur(8px);
+  border-bottom: 1px solid var(--ui-line-soft);
+}
+
+.bar__inner {
+  height: 100%;
+  max-width: var(--mc-container);
+  margin: 0 auto;
+  padding: 0 var(--mc-gutter);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-sizing: border-box;
+}
+
+// ───────────── Brand ─────────────
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ui-ink);
+  text-decoration: none;
+
+  &:focus-visible { outline: none; box-shadow: var(--ui-ring); border-radius: 8px; }
+}
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font: 700 11px var(--font-mono);
+  color: #fff;
+  background: var(--ui-green);
+  border-radius: 7px;
+}
+.brand__name { font-size: 14px; font-weight: 700; letter-spacing: -.01em; }
+.brand__env {
+  padding: 1px 6px;
+  font: 600 10.5px var(--font-mono);
+  color: var(--ui-label);
+  background: var(--ui-line-soft);
+  border-radius: 5px;
+}
+
+// ───────────── Main nav ─────────────
+.nav {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #f1f3ef;
+  border-radius: 9px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ui-label);
+    text-decoration: none;
+    border-radius: 7px;
+
+    &:hover { color: var(--ui-ink); }
+    &:focus-visible { outline: none; box-shadow: var(--ui-ring); }
+    &.is-active { color: var(--ui-ink); background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 8%); }
+  }
+
+  @media (max-width: 640px) { display: none; }
+}
+
+// ───────────── Account ─────────────
+.user { position: relative; margin-left: auto; }
+
+.user__btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px 0 3px;
+  font: inherit;
+  color: var(--ui-ink);
+  background: #fff;
+  border: 1px solid var(--ui-line-soft);
+  border-radius: 999px;
+  cursor: pointer;
+
+  &:hover { border-color: var(--ui-line); }
+  &:focus-visible { outline: none; box-shadow: var(--ui-ring); }
+}
+.user__avatar {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ui-green);
+  background: var(--ui-sage);
+  border-radius: 50%;
+}
+.user__name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+
+  @media (max-width: 520px) { display: none; }
+}
+.user__chev { font-size: 12px; color: var(--ui-muted); transition: transform .15s; &--up { transform: rotate(180deg); } }
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 220px;
+  padding: 4px;
+  color: var(--ui-ink);
+  background: #fff;
+  border: 1px solid var(--ui-line-soft);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgb(16 24 16 / 14%);
+}
+.menu__who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--ui-line-soft);
+
+  strong { font-size: 13px; }
+  span { font-size: 11.5px; color: var(--ui-muted); }
+}
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ui-ink);
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+
+  .ph { color: var(--ui-muted); }
+  &:hover { background: #f4f6f2; }
+  &:focus-visible { outline: none; box-shadow: var(--ui-ring); }
+  &--out, &--out .ph { color: var(--ui-red); }
+}

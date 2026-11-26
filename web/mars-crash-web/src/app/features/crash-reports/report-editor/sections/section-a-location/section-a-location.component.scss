@@ -1,0 +1,51 @@
+@use '../../../../../shared/styles/cr1-form';
+
+// ── Header: rows 1–2 left, brand block right ──
+.cr1-head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--cr-line);
+
+  > .cr1-row { grid-column: 1; }
+}
+
+// As on the paper CR1: both logos and the title block share one bottom line,
+// level with the "No. of Appendices" row, with no divider in front of them.
+.cr1-brand {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  margin-left: 0.5rem;
+}
+.logo-lockup { display: flex; align-items: flex-end; gap: 0.6rem; }
+// Official RTMC artwork (rtmc.co.za); it carries its own "Road Traffic Management Corporation" wordmark.
+.rtmc-logo { display: block; width: auto; height: 42px; }
+// Official Department of Transport lockup (coat of arms + "transport"), from transport.gov.za.
+.dot-logo { display: block; width: auto; height: 42px; }
+.cr-title-block {
+  text-align: right;
+  line-height: 1.2;
+  .big-title { font-weight: 700; font-size: 1rem; letter-spacing: -0.01em; }
+  .sub-title { font-weight: 600; font-size: 0.8rem; color: var(--cr-label); }
+  .ver-tag { font-size: 0.65rem; color: var(--cr-muted); font-variant-numeric: tabular-nums; }
+}
+
+.prov { gap: 0.6rem; }
+.compass { gap: 0.5rem; }
+
+@media (max-width: 1100px) {
+  .cr1-head { grid-template-columns: 1fr; }
+  .cr1-brand {
+    grid-column: 1; grid-row: auto; order: -1;
+    justify-content: space-between;
+    margin: 0 0 0.4rem; padding: 0.4rem 1rem;
+    border-left: 0; border-bottom: 1px solid var(--cr-line);
+  }
+}

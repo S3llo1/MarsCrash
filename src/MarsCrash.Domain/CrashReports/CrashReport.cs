@@ -39,6 +39,17 @@ public sealed class CrashReport : AuditableEntity<Guid>
     public DateTimeOffset? SubmittedAtUtc { get; private set; }
     public DateTimeOffset? CancelledAtUtc { get; private set; }
     public string? CancelledReason { get; private set; }
+
+    // Review (every submission is reviewed by an admin of the area)
+    public Guid? SubmittedByUserId { get; private set; }
+    /// <summary>The submitter was a member of the public, not an official (decided at submission).</summary>
+    public bool SubmittedByCitizen { get; private set; }
+    /// <summary>1 on first submission, +1 each time a returned report is submitted again.</summary>
+    public int ReviewRound { get; private set; }
+    public DateTimeOffset? ReturnedAtUtc { get; private set; }
+    public string? ReturnReason { get; private set; }
+    public DateTimeOffset? VerifiedAtUtc { get; private set; }
+    public Guid? VerifiedByUserId { get; private set; }
     public byte[] RowVersion { get; private set; } = []; // Optimistic Concurrency
 
     // Navigation Properties
@@ -51,6 +62,10 @@ public sealed class CrashReport : AuditableEntity<Guid>
     public ICollection<CrashContributoryFactor> ContributoryFactors { get; private set; } = [];
     public ICollection<CrashWitness> Witnesses { get; private set; } = [];
     public ICollection<CrashReportAttachment> Attachments { get; private set; } = [];
+    public ICollection<CrashReportReviewNote> ReviewNotes { get; private set; } = [];
+
+    /// <summary>A returned report whose rework deadline has passed (flagged for the reviewer, never deleted).</summary>
+    public bool IsReworkOverdue => Status == CrashReportStatus.Returned && ExpiresAtUtc < DateTimeOffset.UtcNow;
 
     public void AssignJurisdiction(int provinceId, Guid? districtId, Guid? occurredStationId, Guid? reportedOfficeId)
     {
@@ -72,6 +87,9 @@ public sealed class CrashReport : AuditableEntity<Guid>
 
     public void Submit(Guid userId, bool hasFatalitiesOrSevere, bool submittedByCitizen)
     {
+        SubmittedByUserId = userId;
+        SubmittedByCitizen = submittedByCitizen;
+        ReviewRound++;
         Status = CrashReportStatus.Submitted;
         SubmittedAtUtc = DateTimeOffset.UtcNow;
         ExpiresAtUtc = null;
@@ -108,6 +126,52 @@ public sealed class CrashReport : AuditableEntity<Guid>
     }
 
     public void SetPaperBookBarcode(string? barcode) => PaperBookBarcode = barcode?.Trim().ToUpperInvariant();
+
+    /// <summary>Reviewer accepts the submission: final and locked.</summary>
+    public void Verify(Guid reviewerId)
+    {
+        if (Status != CrashReportStatus.Submitted) throw new InvalidOperationException("Only a submitted report can be verified.");
+        Status = CrashReportStatus.Verified;
+        VerifiedAtUtc = DateTimeOffset.UtcNow;
+        VerifiedByUserId = reviewerId;
+        Touch(reviewerId);
+    }
+
+    /// <summary>
+    /// Reviewer sends the report back to the submitter with notes (overall and per section). It becomes editable
+    /// again with a fresh rework deadline; notes from earlier rounds are kept.
+    /// </summary>
+    /// <returns>The notes added in this round (to be stored as new rows).</returns>
+    public IReadOnlyList<CrashReportReviewNote> ReturnForRework(Guid reviewerId, string reason, IEnumerable<(SectionCode? Section, string Note)> notes, int reworkDays)
+    {
+        if (Status != CrashReportStatus.Submitted) throw new InvalidOperationException("Only a submitted report can be returned.");
+        Status = CrashReportStatus.Returned;
+        ReturnedAtUtc = DateTimeOffset.UtcNow;
+        ReturnReason = reason;
+        ExpiresAtUtc = DateTimeOffset.UtcNow.AddDays(reworkDays);
+        var added = notes.Select(n => new CrashReportReviewNote(Guid.NewGuid(), Id, ReviewRound, n.Section, n.Note, reviewerId)).ToList();
+        foreach (var note in added) ReviewNotes.Add(note);
+        Touch(reviewerId);
+        return added;
+    }
+}
+
+/// <summary>What a reviewer asked to fix, per round; Section null = about the whole report.</summary>
+public sealed class CrashReportReviewNote : EntityBase<Guid>
+{
+    private CrashReportReviewNote() { }
+    public CrashReportReviewNote(Guid id, Guid crashReportId, int round, SectionCode? section, string note, Guid reviewerId)
+    {
+        Id = id; CrashReportId = crashReportId; Round = round; Section = section; Note = note;
+        ReviewerUserId = reviewerId; CreatedAtUtc = DateTimeOffset.UtcNow;
+    }
+
+    public Guid CrashReportId { get; private set; }
+    public int Round { get; private set; }
+    public SectionCode? Section { get; private set; }
+    public string Note { get; private set; } = string.Empty;
+    public Guid ReviewerUserId { get; private set; }
+    public DateTimeOffset CreatedAtUtc { get; private set; }
 }
 
 public sealed class CrashReportSectionProgress : EntityBase<Guid>

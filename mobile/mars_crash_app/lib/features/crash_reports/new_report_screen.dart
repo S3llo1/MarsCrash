@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/api_error.dart';
 import '../../core/theme.dart';
 import '../jurisdictions/jurisdiction_repository.dart';
 import '../scan/disc_info.dart';
+import '../sync/sync_controller.dart';
 import 'reports_repository.dart';
 
 class NewReportScreen extends ConsumerStatefulWidget {
@@ -24,7 +24,9 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
   bool _locating = true;
 
   List<Office> _nearest = const [];
+  JurisdictionMatch? _match; // CR1 Rule 6 suggestion from GPS
   Office? _selected;
+  bool _showAllStations = false;
 
   // Manual fallback
   bool _manual = false;
@@ -66,14 +68,30 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 20)),
       );
-      final offices = await _repo.nearestOffices(pos.latitude, pos.longitude);
+      final match = await _repo.match(pos.latitude, pos.longitude);
+      // By district, not distance: the crash point's district decides which stations are offered.
+      var offices = <Office>[];
+      final districtId = match.isConfident ? match.station!.districtId : null;
+      if (districtId != null) {
+        List<Office> all;
+        try {
+          all = await _repo.directory();
+        } catch (_) {
+          all = await _repo.offices(districtId);
+        }
+        offices = officesInDistrict(all, districtId, lat: pos.latitude, lng: pos.longitude);
+        // The suggested station leads (a precinct match may not be the closest one).
+        final suggested = offices.where((o) => o.id == match.station!.id).firstOrNull ?? match.station!;
+        offices = [suggested, ...offices.where((o) => o.id != suggested.id)];
+      }
       if (!mounted) return;
       setState(() {
         _position = pos;
+        _match = match;
         _nearest = offices;
         _selected = offices.isNotEmpty ? offices.first : null;
       });
-      if (offices.isEmpty) _switchToManual();
+      if (offices.isEmpty) await _switchToManual(prefillFrom: match.station);
     } catch (e) {
       if (!mounted) return;
       setState(() => _locationError = e.toString());
@@ -83,12 +101,24 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
     }
   }
 
-  Future<void> _switchToManual() async {
+  /// Opens the province / district / station lists, pre-filled with the crash point's district when known.
+  Future<void> _switchToManual({Office? prefillFrom}) async {
     setState(() => _manual = true);
-    if (_provinces.isNotEmpty) return;
     try {
-      final list = await _repo.provinces();
-      if (mounted) setState(() => _provinces = list);
+      if (_provinces.isEmpty) {
+        final list = await _repo.provinces();
+        if (!mounted) return;
+        setState(() => _provinces = list);
+      }
+      final from = prefillFrom ?? (_match?.isConfident == true ? _match!.station : null);
+      if (from?.provinceId == null || _province != null) return;
+      final province = _provinces.where((p) => p.id == from!.provinceId).firstOrNull;
+      if (province == null) return;
+      await _pickProvince(province);
+      final district = _districts.where((d) => d.id == from!.districtId).firstOrNull;
+      if (district == null) return;
+      await _pickDistrict(district);
+      if (mounted && _selected == null) setState(() => _selected = _offices.where((o) => o.id == from!.id).firstOrNull);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     }
@@ -136,16 +166,18 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
       _error = null;
     });
     try {
-      final id = await ref.read(reportsRepositoryProvider).create(
+      // Queued: the report exists on the phone at once and syncs on its own.
+      final id = await ref.read(reportsRepositoryProvider).createQueued(
+            ref.read(syncProvider.notifier),
             provinceId: provinceId,
             districtId: districtId,
             stationId: _selected?.id,
+            suggestedStationId: _manual ? null : _match?.station?.id,
             paperBookBarcode: _bookCtrl.text,
           );
-      ref.invalidate(reportsProvider);
       if (mounted) context.pushReplacement('/reports/$id/capture', extra: widget.initialDisc);
-    } on ApiException catch (e) {
-      if (mounted) setState(() => _error = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _creating = false);
     }
@@ -198,10 +230,21 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
             Row(
               children: [
                 const Expanded(child: Text('Occurred at station', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
-                TextButton(onPressed: _switchToManual, child: const Text('Choose manually')),
+                TextButton(onPressed: () => _switchToManual(), child: const Text('Choose manually')),
               ],
             ),
             const SizedBox(height: 4),
+            if (_match?.station != null && !_locating) ...[
+              _MatchNote(match: _match!, overridden: _selected?.id != _match!.station!.id),
+              const SizedBox(height: 8),
+            ],
+            if (!_locating && _nearest.isNotEmpty && (_match?.station?.districtName ?? _nearest.first.districtName) != null) ...[
+              Padding(
+                padding: const EdgeInsets.only(left: 4, bottom: 6),
+                child: Text('Stations in ${_match?.station?.districtName ?? _nearest.first.districtName}',
+                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: CrColors.label)),
+              ),
+            ],
             if (_locating)
               const _CardBox(child: Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())))
             else
@@ -211,7 +254,15 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
                   groupValue: _selected,
                   onChanged: (o) => setState(() => _selected = o),
                   child: Column(
-                    children: [for (final o in _nearest.take(3)) _StationTile(office: o, selected: _selected?.id == o.id, onTap: () => setState(() => _selected = o))],
+                    children: [
+                      for (final o in _nearest.take(_showAllStations ? _nearest.length : 4))
+                        _StationTile(office: o, selected: _selected?.id == o.id, onTap: () => setState(() => _selected = o)),
+                      if (!_showAllStations && _nearest.length > 4)
+                        TextButton(
+                          onPressed: () => setState(() => _showAllStations = true),
+                          child: Text('Show all ${_nearest.length} offices in this district'),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -279,7 +330,7 @@ class _NewReportScreenState extends ConsumerState<NewReportScreen> {
                     : const Text('Create report'),
               ),
               const SizedBox(height: 8),
-              const Text('A MARS ID is issued when you continue',
+              const Text('Works offline · the MARS ID arrives once it syncs',
                   style: TextStyle(fontSize: 12, color: CrColors.muted)),
             ],
           ),
@@ -405,7 +456,7 @@ class _StationTile extends StatelessWidget {
                   children: [
                     Text(office.name, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                     if (office.officeType != null)
-                      Text(office.officeType!, style: const TextStyle(fontSize: 12, color: CrColors.label)),
+                      Text(office.typeLabel, style: const TextStyle(fontSize: 12, color: CrColors.label)),
                   ],
                 ),
               ),
@@ -459,5 +510,42 @@ class _InlineError extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: const Color(0xFFFBEDEB), borderRadius: BorderRadius.circular(12)),
         child: Text(message, style: const TextStyle(color: CrColors.danger)),
+      );
+}
+
+/// Why the first station was picked (precinct or nearest), the metro / traffic office, and whether the officer changed it.
+class _MatchNote extends StatelessWidget {
+  const _MatchNote({required this.match, required this.overridden});
+  final JurisdictionMatch match;
+  final bool overridden;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: overridden ? CrColors.amberSoft : CrColors.accentSoft,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(overridden ? Icons.edit_location_alt_outlined : Icons.verified_user_outlined,
+                size: 20, color: overridden ? CrColors.amberInk : CrColors.accent),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(overridden ? 'You chose a different station than suggested' : 'Suggested: ${match.station!.name}',
+                      style: const TextStyle(fontWeight: FontWeight.w700, color: CrColors.ink)),
+                  const SizedBox(height: 2),
+                  Text(match.reason, style: const TextStyle(fontSize: 12.5, color: CrColors.label)),
+                  if (match.metro != null)
+                    Text('Metro / traffic: ${match.metro!.name}', style: const TextStyle(fontSize: 12.5, color: CrColors.muted)),
+                ],
+              ),
+            ),
+          ],
+        ),
       );
 }

@@ -6,7 +6,7 @@ namespace MarsCrash.Domain.Enums;
 public enum OtpChannel : byte { Email = 1, Sms = 2 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<OtpPurpose>))]
-public enum OtpPurpose : byte { RegistrationActivation = 1, PopiaAccountRecovery = 2, PasswordReset = 3, PasswordlessLogin = 4 }
+public enum OtpPurpose : byte { RegistrationActivation = 1, PopiaAccountRecovery = 2, PasswordReset = 3, PasswordlessLogin = 4, LoginVerification = 5 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<OfficeType>))]
 public enum OfficeType : byte { Saps = 1, Mmt = 2, Rtmc = 3 }
@@ -21,7 +21,11 @@ public enum CrashReportStatus : byte
     Incomplete = 1,
     Submitted = 2,
     Expired = 3,
-    Cancelled = 4
+    Cancelled = 4,
+    /// <summary>Sent back by a reviewer: the submitter fixes what the review notes list and submits again.</summary>
+    Returned = 5,
+    /// <summary>Reviewed and accepted: final and locked.</summary>
+    Verified = 6
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<SectionCode>))]
@@ -45,6 +49,8 @@ public enum AttachmentCategory : byte
     VehicleDamagePhoto = 4,
     LicenceOrIdCopy = 5,
     CertifiedCopy = 6,
+    InspectedBySignature = 7,   // CR1 page 4 "Inspected by" signature (officials only)
+    CompletedBySignature = 8,   // CR1 page 4 "Completed by" signature (officials only)
     Other = 99
 }
 

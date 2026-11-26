@@ -19,6 +19,8 @@ public sealed class CrashReportConfiguration : IEntityTypeConfiguration<CrashRep
         b.HasIndex(x => x.MarsId).IsUnique();
         b.HasIndex(x => new { x.ProvinceId, x.DistrictId, x.OccurredAtStationId, x.Status });
         b.HasIndex(x => new { x.Status, x.ExpiresAtUtc });
+        b.HasIndex(x => new { x.Status, x.SubmittedByUserId });
+        b.Property(x => x.ReturnReason).HasMaxLength(1000);
 
         b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<Province>().WithMany().HasForeignKey(x => x.ProvinceId).OnDelete(DeleteBehavior.NoAction);
@@ -34,6 +36,19 @@ public sealed class CrashReportConfiguration : IEntityTypeConfiguration<CrashRep
         b.HasMany(x => x.ContributoryFactors).WithOne().HasForeignKey(f => f.CrashReportId).OnDelete(DeleteBehavior.Cascade);
         b.HasMany(x => x.Witnesses).WithOne().HasForeignKey(w => w.CrashReportId).OnDelete(DeleteBehavior.Cascade);
         b.HasMany(x => x.Attachments).WithOne().HasForeignKey(a => a.CrashReportId).OnDelete(DeleteBehavior.Cascade);
+        b.HasMany(x => x.ReviewNotes).WithOne().HasForeignKey(n => n.CrashReportId).OnDelete(DeleteBehavior.Cascade);
+        b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.SubmittedByUserId).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public sealed class CrashReportReviewNoteConfiguration : IEntityTypeConfiguration<CrashReportReviewNote>
+{
+    public void Configure(EntityTypeBuilder<CrashReportReviewNote> b)
+    {
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Note).HasMaxLength(1000).IsRequired();
+        b.HasIndex(x => new { x.CrashReportId, x.Round });
+        b.HasOne<ApplicationUser>().WithMany().HasForeignKey(x => x.ReviewerUserId).OnDelete(DeleteBehavior.NoAction);
     }
 }
 

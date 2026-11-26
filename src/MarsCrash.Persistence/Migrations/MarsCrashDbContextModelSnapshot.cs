@@ -296,6 +296,9 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("CrashTypeCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CrashTypeSpecify")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsHitAndRun")
                         .HasColumnType("bit");
 
@@ -308,10 +311,16 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("ObstructionCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ObstructionOther")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("OvertakingControlCode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RoadFunctionalClassCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RoadFunctionalOther")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("RoadLayoutCode")
@@ -323,6 +332,9 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("RoadSignsConditionCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("RoadSignsOther")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RoadSurfaceConditionCode")
                         .HasColumnType("nvarchar(max)");
 
@@ -332,7 +344,13 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("RoadSurfaceTypeCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TrafficControlSpecify")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("TrafficControlTypeCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("WeatherOther")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -349,6 +367,9 @@ namespace MarsCrash.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("BetweenTowns")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CapturingNumber")
                         .HasColumnType("nvarchar(max)");
 
@@ -356,6 +377,9 @@ namespace MarsCrash.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CityOrTown")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CompassDirection")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CrNumber")
@@ -369,6 +393,12 @@ namespace MarsCrash.Persistence.Migrations
 
                     b.Property<TimeOnly>("CrashTime")
                         .HasColumnType("time");
+
+                    b.Property<int?>("FormOfCurrent")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FormOfTotal")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("GpsX")
                         .HasPrecision(11, 7)
@@ -390,13 +420,34 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("KmMarkerNumber")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("NoOfAppendices")
+                        .HasColumnType("int");
+
                     b.Property<int>("NumberOfVehiclesInvolved")
                         .HasColumnType("int");
 
                     b.Property<string>("RoadNumber")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal?>("RuralApproxKm")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("RuralAtIntersection")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RuralFromDescription")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RuralFromPoint")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RuralMarkerKm")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RuralMarkerRoadSection")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("RuralNextCityTown")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SapsArea")
@@ -409,6 +460,12 @@ namespace MarsCrash.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Suburb")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TownAtIntersection")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TownOrBetween")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -514,6 +571,9 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("AmbulanceAndHospital")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool?>("AnyPassengersOrPedestrians")
+                        .HasColumnType("bit");
+
                     b.Property<string>("CellPhone")
                         .HasColumnType("nvarchar(max)");
 
@@ -557,6 +617,9 @@ namespace MarsCrash.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("OtherPhone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OtherPhoneType")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PartyCode")
@@ -652,6 +715,16 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<bool>("RequiresOfficerVerification")
                         .HasColumnType("bit");
 
+                    b.Property<string>("ReturnReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset?>("ReturnedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ReviewRound")
+                        .HasColumnType("int");
+
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -664,10 +737,22 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<DateTimeOffset?>("SubmittedAtUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<bool>("SubmittedByCitizen")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("SubmittedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTimeOffset?>("UpdatedAtUtc")
                         .HasColumnType("datetimeoffset");
 
                     b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("VerifiedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("VerifiedByUserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -681,11 +766,50 @@ namespace MarsCrash.Persistence.Migrations
 
                     b.HasIndex("ReportedAtOfficeId");
 
+                    b.HasIndex("SubmittedByUserId");
+
                     b.HasIndex("Status", "ExpiresAtUtc");
+
+                    b.HasIndex("Status", "SubmittedByUserId");
 
                     b.HasIndex("ProvinceId", "DistrictId", "OccurredAtStationId", "Status");
 
                     b.ToTable("CrashReports");
+                });
+
+            modelBuilder.Entity("MarsCrash.Domain.CrashReports.CrashReportReviewNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CrashReportId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("ReviewerUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Round")
+                        .HasColumnType("int");
+
+                    b.Property<byte?>("Section")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewerUserId");
+
+                    b.HasIndex("CrashReportId", "Round");
+
+                    b.ToTable("ReviewNotes");
                 });
 
             modelBuilder.Entity("MarsCrash.Domain.CrashReports.CrashReportSectionProgress", b =>
@@ -740,6 +864,9 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("ManoeuvreCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ManoeuvreOther")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Model")
                         .HasColumnType("nvarchar(max)");
 
@@ -759,6 +886,9 @@ namespace MarsCrash.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SpecialFunctionCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SpecialFunctionOther")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SpecialObservationComment")
@@ -854,6 +984,15 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("IdType")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("OtherPhone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OtherPhoneType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostalCode")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("SurnameAndInitials")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -881,6 +1020,9 @@ namespace MarsCrash.Persistence.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("LicenceCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LicenceCodeOther")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("LicenceNumber")
@@ -912,7 +1054,13 @@ namespace MarsCrash.Persistence.Migrations
                     b.Property<string>("ActionCode")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ActionOther")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ClothingColourCode")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ClothingOther")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("CrashPersonId")
@@ -1533,6 +1681,26 @@ namespace MarsCrash.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ReportedAtOfficeId")
                         .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("MarsCrash.Persistence.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("SubmittedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+                });
+
+            modelBuilder.Entity("MarsCrash.Domain.CrashReports.CrashReportReviewNote", b =>
+                {
+                    b.HasOne("MarsCrash.Domain.CrashReports.CrashReport", null)
+                        .WithMany("ReviewNotes")
+                        .HasForeignKey("CrashReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MarsCrash.Persistence.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewerUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("MarsCrash.Domain.CrashReports.CrashReportSectionProgress", b =>
@@ -1726,6 +1894,8 @@ namespace MarsCrash.Persistence.Migrations
                     b.Navigation("OfficialReview");
 
                     b.Navigation("Persons");
+
+                    b.Navigation("ReviewNotes");
 
                     b.Navigation("SectionProgress");
 

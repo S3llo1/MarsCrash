@@ -1,0 +1,40 @@
+// Shared pieces for paged data tables (records list, admin lists). Global on purpose: loaded once from
+// styles.scss, so they don't count against each component's style budget. Prefixed ui- to avoid clashes.
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Loading over a table that is already on screen (page change, filter) */
+.ui-busy-overlay { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; }
+.ui-spinner-lg {
+  width: 28px; height: 28px;
+  border: 3px solid var(--ui-line); border-top-color: var(--ui-green); border-radius: 50%;
+  animation: ui-spin 0.7s linear infinite;
+}
+@keyframes ui-spin { to { transform: rotate(360deg); } }
+
+/* Pagination footer */
+.ui-pager { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.ui-pager-range { margin-right: auto; }
+.ui-pager-size {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  select { font: inherit; font-size: 0.78rem; padding: 0.2rem 0.4rem; border: 1px solid var(--ui-line); border-radius: 6px; background: #fff; color: var(--ui-ink); }
+}
+.ui-pager-pages { display: inline-flex; align-items: center; gap: 0.25rem; }
+.ui-pager-btn {
+  min-width: 30px; height: 30px; padding: 0 0.45rem; display: inline-grid; place-items: center;
+  border: 1px solid var(--ui-line); border-radius: 6px; background: #fff; color: var(--ui-ink);
+  font: inherit; font-size: 0.78rem; font-family: var(--font-mono); cursor: pointer;
+  &:hover:not(:disabled) { border-color: var(--ui-green); color: var(--ui-green); }
+  &.active { background: var(--ui-green); border-color: var(--ui-green); color: #fff; }
+  &:disabled { opacity: 0.45; cursor: default; }
+}
+.ui-pager-gap { padding: 0 0.2rem; color: var(--ui-label); }
+
+/* Sortable column header */
+.ui-sort {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer;
+  .ph { opacity: 0.35; }
+  &.is-sorted .ph { opacity: 1; color: var(--ui-green); }
+  &:focus-visible { outline: none; box-shadow: var(--ui-ring); border-radius: 4px; }
+}
