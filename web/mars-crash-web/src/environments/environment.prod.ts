@@ -3,4 +3,7 @@
 export const environment = {
   production: true,
   apiUrl: 'https://<api-app>.azurewebsites.net/api/',
+  // Grafana Faro collector URL; the deploy workflow fills it from the FARO_URL variable (empty = off).
+  faroUrl: '',
+  appVersion: '1.0.0',
 };

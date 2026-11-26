@@ -34,6 +34,9 @@
               "node_modules/@fontsource-variable/jetbrains-mono/index.css",
               "node_modules/@phosphor-icons/web/src/regular/style.css",
               "src/styles.scss"
+            ],
+            "allowedCommonJsDependencies": [
+              "ua-parser-js"
             ]
           },
           "configurations": {

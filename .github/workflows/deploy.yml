@@ -8,6 +8,7 @@
 # Repository variables (same page > Variables):
 #   AZURE_WEBAPP_NAME                 the API Web App name, e.g. marscrash-api
 #   API_URL                           the deployed API with /api/, e.g. https://marscrash-api.azurewebsites.net/api/
+#   FARO_URL                          optional: Grafana Faro collector URL (browser monitoring); empty = off
 #
 # Set on the API Web App itself (not here): Cors__Origins and the DefaultConnection connection string.
 
@@ -99,6 +100,18 @@ jobs:
           esac
           sed -i "s#https://<api-app>.azurewebsites.net/api/#${API_URL}#" src/environments/environment.prod.ts
           grep -q "$API_URL" src/environments/environment.prod.ts
+
+      - name: Browser monitoring (Grafana Faro)
+        if: ${{ vars.FARO_URL != '' }}
+        env:
+          FARO_URL: ${{ vars.FARO_URL }}
+        run: |
+          case "$FARO_URL" in
+            https://*) ;;
+            *) echo "::error::Variable FARO_URL must be the https:// collector URL from Grafana Cloud."; exit 1 ;;
+          esac
+          sed -i "s#  faroUrl: '',#  faroUrl: '${FARO_URL}',#" src/environments/environment.prod.ts
+          grep -q "$FARO_URL" src/environments/environment.prod.ts
 
       - name: Build
         run: npx ng build --configuration production

@@ -19,6 +19,10 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Logs, traces and metrics to Grafana Cloud (off until Grafana:OtlpEndpoint / InstanceId / Token are set).
+builder.AddGrafanaTelemetry();
+builder.Services.AddHttpClient("grafana-probe", c => c.Timeout = TimeSpan.FromSeconds(10));
+
 builder.Services.AddOpenApi();
 builder.Services.AddMemoryCache();
 builder.Services.AddHttpContextAccessor();
@@ -92,6 +96,26 @@ builder.Services.AddPdfEngine();
 
 var app = builder.Build();
 
+var grafanaSettings = app.Services.GetRequiredService<GrafanaOptions>();
+app.Logger.LogInformation(grafanaSettings.IsConfigured
+    ? "Grafana telemetry on: sending logs, traces and metrics to {Host} as {Service}"
+    : "Grafana telemetry off: set Grafana:OtlpEndpoint, Grafana:InstanceId and Grafana:Token to enable it",
+    grafanaSettings.IsConfigured ? new Uri(grafanaSettings.OtlpEndpoint!.Trim()).Host : "-", grafanaSettings.ServiceName);
+if (!string.IsNullOrWhiteSpace(grafanaSettings.OtlpEndpoint) && !grafanaSettings.HasValidEndpoint)
+    app.Logger.LogWarning("Grafana:OtlpEndpoint is not a valid http(s) URL ({Value}); telemetry stays off.", grafanaSettings.OtlpEndpoint);
+
+// Once the app is up: ask Grafana whether it accepts the credentials (a wrong token would otherwise fail silently).
+if (grafanaSettings.IsConfigured)
+{
+    app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(async () =>
+    {
+        var http = app.Services.GetRequiredService<IHttpClientFactory>().CreateClient("grafana-probe");
+        var (ok, status, detail) = await Telemetry.ProbeAsync(grafanaSettings, $"startup-{Environment.MachineName}", http, CancellationToken.None);
+        if (ok) app.Logger.LogInformation("Grafana connection check: accepted (HTTP {Status})", status);
+        else app.Logger.LogError("Grafana connection check: rejected (HTTP {Status}) {Detail}. Check Grafana:OtlpEndpoint, InstanceId and Token.", status, detail);
+    }));
+}
+
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment()) app.MapOpenApi();
@@ -127,6 +151,7 @@ app.MapCrashReportEndpoints();
 app.MapCrashSectionEndpoints();
 app.MapAttachmentEndpoints();
 app.MapAdminGovernanceEndpoints();
+app.MapTelemetryEndpoints();
 app.MapHub<ReportsHub>(ReportsHub.Path);
 
 app.Run();

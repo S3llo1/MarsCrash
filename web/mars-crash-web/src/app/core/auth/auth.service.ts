@@ -1,4 +1,5 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { setFaroUser } from '@core/observability/faro';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -81,6 +82,9 @@ export class AuthService {
   private refreshing: Promise<string | null> | null = null;
 
   constructor() {
+    // Browser monitoring knows which user (id only) an error happened for.
+    effect(() => setFaroUser(this.user()?.id ?? null));
+
     // Another tab refreshed or signed out: follow it, so this tab never sends a refresh token that was already used.
     window.addEventListener('storage', e => {
       if (e.key !== TOKEN_KEY && e.key !== REFRESH_KEY && e.key !== null) return;
